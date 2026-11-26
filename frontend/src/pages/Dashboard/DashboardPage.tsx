@@ -10,12 +10,14 @@ import { SeasonOverview } from '@/components/dashboard/SeasonOverview';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useClubCompetitions, useClubFixtures, useProviderInfo } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
+import { useI18n } from '@/i18n';
 import { pickFeaturedFixture } from '@/services/fixtureService';
 import { computeSeasonStats, recentForm } from '@/services/statisticsService';
 
 function DashboardSkeleton() {
+  const { t } = useI18n();
   return (
-    <div className="grid grid-cols-1 gap-7 lg:grid-cols-3 lg:gap-x-6" aria-busy="true" aria-label="Loading dashboard">
+    <div className="grid grid-cols-1 gap-7 lg:grid-cols-3 lg:gap-x-6" aria-busy="true" aria-label={t.dashboard.loading}>
       <Skeleton className="h-72 rounded-hero lg:col-span-2" />
       <div className="flex flex-col gap-7">
         <Skeleton className="h-40 rounded-card" />
@@ -34,6 +36,7 @@ export function DashboardPage() {
   const fixturesQuery = useClubFixtures(club.id, season);
   const competitionsQuery = useClubCompetitions(club.id, season);
   const { data: provider } = useProviderInfo();
+  const { t } = useI18n();
 
   const fixtures = fixturesQuery.data?.data;
   const derived = useMemo(() => {
@@ -49,7 +52,7 @@ export function DashboardPage() {
   if (fixturesQuery.isPending) return <DashboardSkeleton />;
   if (fixturesQuery.isError || !derived) {
     return (
-      <Card title="Your dashboard could not load">
+      <Card title={t.dashboard.loadError}>
         <ErrorState error={fixturesQuery.error} onRetry={() => void fixturesQuery.refetch()} />
       </Card>
     );
@@ -69,14 +72,18 @@ export function DashboardPage() {
       </div>
 
       <div className="lg:col-span-3">
-        <SeasonOverview stats={derived.stats} fullSeason={provider?.coverage.fullSeason ?? true} />
+        <SeasonOverview
+          stats={derived.stats}
+          fullSeason={provider?.coverage.fullSeason ?? true}
+          leagueOnly={fixturesQuery.data?.meta.notice === 'league-only'}
+        />
       </div>
 
       <div className="lg:col-span-2">
         {competitionsQuery.isPending ? (
           <Skeleton className="h-64 rounded-card" />
         ) : competitionsQuery.isError ? (
-          <Card title="Competitions">
+          <Card title={t.competitions.title}>
             <ErrorState compact error={competitionsQuery.error} onRetry={() => void competitionsQuery.refetch()} />
           </Card>
         ) : (

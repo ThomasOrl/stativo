@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { useI18n } from '@/i18n';
 import type { Result } from '@/services/statisticsService';
 
 const STYLES: Record<Result, string> = {
@@ -7,9 +8,8 @@ const STYLES: Record<Result, string> = {
   L: 'bg-loss/10 text-loss',
 };
 
-export const RESULT_LABEL: Record<Result, string> = { W: 'Win', D: 'Draw', L: 'Loss' };
-
 export function ResultBadge({ result, size = 'md', className }: { result: Result; size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  const { t } = useI18n();
   return (
     <span
       className={clsx(
@@ -20,10 +20,10 @@ export function ResultBadge({ result, size = 'md', className }: { result: Result
         size === 'lg' && 'size-9 text-sm',
         className,
       )}
-      title={RESULT_LABEL[result]}
+      title={t.result[result]}
     >
-      <span aria-hidden="true">{result}</span>
-      <span className="sr-only">{RESULT_LABEL[result]}</span>
+      <span aria-hidden="true">{t.result.letter[result]}</span>
+      <span className="sr-only">{t.result[result]}</span>
     </span>
   );
 }

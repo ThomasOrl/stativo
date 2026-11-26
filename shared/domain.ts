@@ -217,7 +217,15 @@ export interface ApiMeta {
   isDemo: boolean;
   /** When the backend obtained this data from the provider (ISO). */
   fetchedAt: string;
+  /** Set when the data for this club is knowingly incomplete. */
+  notice?: DataNotice;
 }
+
+/**
+ * - `league-only`: the source's own schedule for the club is unusable, so it
+ *   was rebuilt from league opponents' schedules (cups and Europe may be missing).
+ */
+export type DataNotice = 'league-only';
 
 export interface ApiSuccess<T> {
   data: T;

@@ -29,8 +29,17 @@
   --club-accent-dark: #4da3ff;
   --club-on-accent-light: #ffffff;
   --club-on-accent-dark: #0b1220;
+  --club-band-1-light: #1d63d6;
+  --club-band-2-light: #4da3ff;
+  --club-band-1-dark: #4da3ff;
+  --club-band-2-dark: #7cc4ff;
   --club-accent: var(--club-accent-light);
   --club-on-accent: var(--club-on-accent-light);
+  --club-band-1: var(--club-band-1-light);
+  --club-band-2: var(--club-band-2-light);
+  /* Club presence, kept faint: header/browser tint and the hero wash. */
+  --club-tint: color-mix(in srgb, var(--club-accent) 7%, var(--bg));
+  --club-wash: color-mix(in srgb, var(--club-accent) 6%, var(--card));
   color-scheme: light;
 }
 
@@ -52,6 +61,10 @@
   --shadow-hero: 0 1px 0 rgb(255 255 255 / 0.03) inset;
   --club-accent: var(--club-accent-dark);
   --club-on-accent: var(--club-on-accent-dark);
+  --club-band-1: var(--club-band-1-dark);
+  --club-band-2: var(--club-band-2-dark);
+  --club-tint: color-mix(in srgb, var(--club-accent) 12%, var(--bg));
+  --club-wash: color-mix(in srgb, var(--club-accent) 10%, var(--card));
   color-scheme: dark;
 }
 
@@ -74,6 +87,7 @@
   --color-club-2: var(--club-secondary);
   --color-accent: var(--club-accent);
   --color-on-accent: var(--club-on-accent);
+  --color-club-tint: var(--club-tint);
   --shadow-hero: var(--shadow-hero);
 }
 
@@ -134,8 +148,16 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 6px;
-    background: linear-gradient(to right, var(--club-primary) 0 4px, var(--club-secondary) 4px 6px);
+    background: linear-gradient(to right, var(--club-band-1) 0 4px, var(--club-band-2) 4px 6px);
     box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
+  }
+  /* Kit stripe across the top of the header: two club colours, 3px. */
+  .club-stripe {
+    background: linear-gradient(to right, var(--club-band-1) 0 70%, var(--club-band-2) 70% 100%);
+  }
+  /* Faint club wash fading down a hero card. */
+  .club-wash {
+    background: linear-gradient(to bottom, var(--club-wash), var(--card) 65%);
   }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);

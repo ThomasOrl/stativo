@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { RequireClub } from '@/components/layout/RequireClub';
 import { ClubProvider } from '@/context/ClubContext';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { I18nProvider, useI18n } from '@/i18n';
 import { ApiError } from '@/services/footballApi';
 import { DashboardPage } from '@/pages/Dashboard/DashboardPage';
 import { MatchDetailsPage } from '@/pages/MatchDetails/MatchDetailsPage';
@@ -23,12 +24,13 @@ const queryClient = new QueryClient({
 });
 
 function NotFound() {
+  const { t } = useI18n();
   return (
     <div className="mx-auto max-w-md py-20 text-center">
       <p className="figure text-6xl">404</p>
-      <p className="mt-2 text-muted">This page does not exist.</p>
+      <p className="mt-2 text-muted">{t.notFound}</p>
       <Link to="/" className="mt-6 inline-block font-medium text-accent hover:underline">
-        Go to the dashboard
+        {t.common.backToDashboard}
       </Link>
     </div>
   );
@@ -43,34 +45,10 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { index: true, element: <DashboardPage /> },
-          {
-            path: 'season',
-            element: (
-              <UpcomingPage
-                title="Season"
-                features={['Every match of the season', 'Filters by competition and result', 'Upcoming and completed matches', 'Previous seasons']}
-              />
-            ),
-          },
-          {
-            path: 'calendar',
-            element: (
-              <UpcomingPage title="Calendar" features={['Monthly match calendar', 'Competition colour coding', 'Match status at a glance', 'One tap to match details']} />
-            ),
-          },
-          {
-            path: 'statistics',
-            element: (
-              <UpcomingPage
-                title="Statistics"
-                features={['Goals scored and conceded', 'Results distribution', 'League points progression', 'Home and away comparison']}
-              />
-            ),
-          },
-          {
-            path: 'squad',
-            element: <UpcomingPage title="Squad" features={['Players by position', 'Shirt numbers and nationalities', 'Player profiles', 'Season statistics per player']} />,
-          },
+          { path: 'season', element: <UpcomingPage section="season" /> },
+          { path: 'calendar', element: <UpcomingPage section="calendar" /> },
+          { path: 'statistics', element: <UpcomingPage section="statistics" /> },
+          { path: 'squad', element: <UpcomingPage section="squad" /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'match/:fixtureId', element: <MatchDetailsPage /> },
           { path: '*', element: <NotFound /> },
@@ -82,12 +60,14 @@ const router = createBrowserRouter([
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ClubProvider>
-        <ThemeProvider>
-          <RouterProvider router={router} />
-        </ThemeProvider>
-      </ClubProvider>
-    </QueryClientProvider>
+    <I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <ClubProvider>
+          <ThemeProvider>
+            <RouterProvider router={router} />
+          </ThemeProvider>
+        </ClubProvider>
+      </QueryClientProvider>
+    </I18nProvider>
   );
 }

@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
+import { useI18n } from '@/i18n';
 
 interface CardProps {
   title?: ReactNode;
@@ -30,10 +31,11 @@ export function Card({ title, action, children, className, bodyClassName, flush 
 }
 
 /** Rendered wherever the provider does not supply a value. Never a fake zero. */
-export function Unavailable({ label = 'Not available' }: { label?: string }) {
+export function Unavailable({ label }: { label?: string }) {
+  const { t } = useI18n();
   return (
-    <span className="text-sm font-normal text-faint" title="This information is not provided by the data source">
-      {label}
+    <span className="text-sm font-normal text-faint" title={t.common.notProvided}>
+      {label ?? t.common.notAvailable}
     </span>
   );
 }

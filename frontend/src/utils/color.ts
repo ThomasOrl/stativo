@@ -69,37 +69,61 @@ export interface ResolvedClubTheme {
   /** Accent legible on dark surfaces (≥ 3:1). */
   accentDark: string;
   onAccentDark: string;
+  /** Two kit colours that stay visible as a stripe on each theme's surface. */
+  bandLight: [string, string];
+  bandDark: [string, string];
+  /** Faint club tint of each theme's page background (header, browser bar). */
+  tintLight: string;
+  tintDark: string;
+}
+
+const LIGHT_BG: Rgb = [245, 246, 248];
+const DARK_BG: Rgb = [11, 18, 32];
+
+/**
+ * Kit colours for a stripe, in kit order, skipping any colour that would
+ * vanish on the surface (a white kit on a white card). Falls back to the
+ * accent so the stripe never disappears.
+ */
+function bandColors(rgbs: Rgb[], surface: Rgb, accent: Rgb): [string, string] {
+  const visible = rgbs.filter((c) => contrast(c, surface) >= 1.6);
+  const first = visible[0] ?? accent;
+  const second = visible.find((c) => c !== first) ?? first;
+  return [toHex(first), toHex(second)];
+}
+
+/** `amount` of `color` over `base`, as an opaque hex (for <meta name="theme-color">). */
+export function tint(color: string, base: Rgb, amount: number): string {
+  const rgb = hexToRgb(color) ?? hexToRgb(BRAND_ACCENT_LIGHT)!;
+  return toHex(mix(base, rgb, amount));
 }
 
 /**
- * Turns raw club colours into accents that keep STATIVO readable in both
- * themes. Monochrome kits (white/black) keep the STATIVO brand blue.
+ * Turns raw club colours into accents, stripes and tints that keep STATIVO
+ * readable in both themes. Monochrome kits (white/black) keep the brand blue.
  */
 export function resolveClubTheme(colors: ClubColors | null | undefined): ResolvedClubTheme {
-  const brand: ResolvedClubTheme = {
-    primary: BRAND_ACCENT_LIGHT,
-    secondary: BRAND_ACCENT_DARK,
-    accentLight: BRAND_ACCENT_LIGHT,
-    onAccentLight: '#FFFFFF',
-    accentDark: BRAND_ACCENT_DARK,
-    onAccentDark: '#0B1220',
-  };
-  if (!colors) return brand;
-
-  const rgbs = [colors.primary, colors.secondary, colors.accent]
-    .filter((c): c is string => Boolean(c))
-    .map(hexToRgb)
-    .filter((c): c is Rgb => c !== null);
+  const rgbs = colors
+    ? [colors.primary, colors.secondary, colors.accent]
+        .filter((c): c is string => Boolean(c))
+        .map(hexToRgb)
+        .filter((c): c is Rgb => c !== null)
+    : [];
 
   const light = legibleAccent(rgbs, LIGHT_SURFACE, [0, 0, 0], 4.5) ?? hexToRgb(BRAND_ACCENT_LIGHT)!;
   const dark = legibleAccent(rgbs, DARK_SURFACE, [255, 255, 255], 3) ?? hexToRgb(BRAND_ACCENT_DARK)!;
+  const kit = rgbs.length ? rgbs : [hexToRgb(BRAND_ACCENT_LIGHT)!, hexToRgb(BRAND_ACCENT_DARK)!];
 
   return {
-    primary: colors.primary,
-    secondary: colors.secondary,
+    primary: colors?.primary ?? BRAND_ACCENT_LIGHT,
+    secondary: colors?.secondary ?? BRAND_ACCENT_DARK,
     accentLight: toHex(light),
     onAccentLight: onColor(light),
     accentDark: toHex(dark),
     onAccentDark: onColor(dark),
+    bandLight: bandColors(kit, LIGHT_SURFACE, light),
+    bandDark: bandColors(kit, DARK_SURFACE, dark),
+    tintLight: tint(toHex(light), LIGHT_BG, 0.07),
+    tintDark: tint(toHex(dark), DARK_BG, 0.12),
   };
 }

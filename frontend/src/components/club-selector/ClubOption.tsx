@@ -3,6 +3,8 @@ import clsx from 'clsx';
 import { Check } from 'lucide-react';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { CountryFlag } from '@/components/common/CountryFlag';
+import { useI18n } from '@/i18n';
+import { countryName } from '@/i18n/country';
 
 interface Props {
   club: ClubSummary;
@@ -14,6 +16,7 @@ interface Props {
 
 /** One row of a grouped list. Separators come from the parent list. */
 export function ClubOption({ club, selected, onSelect, showMeta = true }: Props) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -30,11 +33,11 @@ export function ClubOption({ club, selected, onSelect, showMeta = true }: Props)
         {showMeta && (
           <span className="flex items-center gap-1.5 truncate text-[0.8rem] text-muted">
             <CountryFlag flag={club.countryFlag} />
-            <span className="truncate">{[club.country, club.league?.name].filter(Boolean).join(', ') || 'Country unavailable'}</span>
+            <span className="truncate">{[countryName(club.country, t), club.league?.name].filter(Boolean).join(', ') || t.picker.countryUnavailable}</span>
           </span>
         )}
       </span>
-      {selected && <Check className="size-4.5 shrink-0 text-accent" strokeWidth={2.4} aria-label="Selected" />}
+      {selected && <Check className="size-4.5 shrink-0 text-accent" strokeWidth={2.4} aria-label={t.common.selected} />}
     </button>
   );
 }

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Card, Unavailable } from '@/components/common/Card';
 import type { Record3, SeasonStats } from '@/services/statisticsService';
+import { useI18n } from '@/i18n';
+import type { Messages } from '@/i18n/en';
 import { formatDecimal, formatPercent } from '@/utils/format';
 
 function Row({ label, value, detail }: { label: string; value: ReactNode; detail?: ReactNode }) {
@@ -27,32 +29,33 @@ function RecordBar({ r }: { r: Record3 }) {
   );
 }
 
-const recordText = (r: Record3) => (r.played ? `${r.won}W ${r.drawn}D ${r.lost}L, goals ${r.goalsFor}–${r.goalsAgainst}` : 'No match yet');
+const recordText = (r: Record3, t: Messages) => (r.played ? t.quick.record(r.won, r.drawn, r.lost, r.goalsFor, r.goalsAgainst) : t.quick.noMatch);
 
 export function QuickStats({ stats }: { stats: SeasonStats }) {
   const dash = <Unavailable label="–" />;
+  const { t } = useI18n();
   return (
-    <Card title="Quick stats" flush>
+    <Card title={t.quick.title} flush>
       <ul className="divide-y divide-line">
-        <Row label="Scored per match" value={formatDecimal(stats.avgScored) ?? dash} />
-        <Row label="Conceded per match" value={formatDecimal(stats.avgConceded) ?? dash} />
-        <Row label="Clean sheets" value={stats.played ? stats.cleanSheets : dash} detail={stats.played ? `in ${stats.played} matches` : undefined} />
+        <Row label={t.quick.scoredPer} value={formatDecimal(stats.avgScored) ?? dash} />
+        <Row label={t.quick.concededPer} value={formatDecimal(stats.avgConceded) ?? dash} />
+        <Row label={t.quick.cleanSheets} value={stats.played ? stats.cleanSheets : dash} detail={stats.played ? t.quick.inMatches(stats.played) : undefined} />
         <Row
-          label="At home"
+          label={t.quick.atHome}
           value={formatPercent(stats.home.winRate) ?? dash}
           detail={
             <>
-              {recordText(stats.home)}
+              {recordText(stats.home, t)}
               <RecordBar r={stats.home} />
             </>
           }
         />
         <Row
-          label="Away"
+          label={t.quick.away}
           value={formatPercent(stats.away.winRate) ?? dash}
           detail={
             <>
-              {recordText(stats.away)}
+              {recordText(stats.away, t)}
               <RecordBar r={stats.away} />
             </>
           }

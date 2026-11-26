@@ -7,6 +7,7 @@ import { useSelectedClub } from '@/context/ClubContext';
 import { useLastSync } from '@/hooks/useLastSync';
 import { useNow } from '@/hooks/useNow';
 import { useCurrentSeason } from '@/hooks/useSeason';
+import { useI18n } from '@/i18n';
 import { formatDate, formatRelative, formatToday, shortAge } from '@/utils/format';
 
 export function Header() {
@@ -16,10 +17,12 @@ export function Header() {
   const lastSync = useLastSync();
   const fetching = useIsFetching() > 0;
   const queryClient = useQueryClient();
-  const synced = lastSync ? `Synced ${formatRelative(lastSync, now)}` : 'Not synced yet';
+  const { t } = useI18n();
+  const synced = lastSync ? t.header.synced(formatRelative(lastSync, now)) : t.header.notSynced;
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl supports-backdrop-filter:bg-bg/70">
+    <header className="sticky top-0 z-20 border-b border-line bg-club-tint/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl supports-backdrop-filter:bg-club-tint/75">
+      <div className="club-stripe h-[3px]" aria-hidden="true" />
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-10 lg:py-4">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <ClubLogo src={club.logo} name={club.name} className="size-9 sm:size-10" />
@@ -30,7 +33,7 @@ export function Header() {
                 {seasonLabel(season)}, {formatDate(new Date(now).toISOString())}
               </span>
               <span className="hidden sm:inline">
-                Season {seasonLabel(season)}, {formatToday(new Date(now))}
+                {t.header.season(seasonLabel(season))}, {formatToday(new Date(now))}
               </span>
             </p>
           </div>
@@ -42,15 +45,15 @@ export function Header() {
             type="button"
             onClick={() => void queryClient.invalidateQueries()}
             className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs text-muted transition-colors hover:text-ink"
-            title={lastSync ? `Last sync ${new Date(lastSync).toLocaleString()}` : undefined}
-            aria-label={`Refresh data. ${synced}`}
+            title={lastSync ? t.header.lastSync(new Date(lastSync).toLocaleString(t.locale)) : undefined}
+            aria-label={t.header.refresh(synced)}
           >
             <RefreshCw className={fetching ? 'size-3.5 animate-spin motion-reduce:animate-none' : 'size-3.5'} aria-hidden="true" />
             <span className="tabular sm:hidden" aria-hidden="true">
-              {lastSync ? shortAge(lastSync, now) : '–'}
+              {lastSync ? shortAge(lastSync, t.header.age, now) : '–'}
             </span>
             <span className="hidden sm:inline" aria-hidden="true">
-              {synced}
+              {synced.charAt(0).toUpperCase() + synced.slice(1)}
             </span>
           </button>
         </div>

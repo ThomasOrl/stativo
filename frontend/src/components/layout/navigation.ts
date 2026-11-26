@@ -1,16 +1,17 @@
 import { BarChart3, CalendarDays, History, LayoutDashboard, Settings, Users, type LucideIcon } from 'lucide-react';
+import type { Messages } from '@/i18n/en';
 
 export interface NavItem {
   to: string;
-  label: string;
+  labelKey: keyof Omit<Messages['nav'], 'main'>;
   icon: LucideIcon;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/season', label: 'Season', icon: History },
-  { to: '/calendar', label: 'Calendar', icon: CalendarDays },
-  { to: '/statistics', label: 'Statistics', icon: BarChart3 },
-  { to: '/squad', label: 'Squad', icon: Users },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/', labelKey: 'dashboard', icon: LayoutDashboard },
+  { to: '/season', labelKey: 'season', icon: History },
+  { to: '/calendar', labelKey: 'calendar', icon: CalendarDays },
+  { to: '/statistics', labelKey: 'statistics', icon: BarChart3 },
+  { to: '/squad', labelKey: 'squad', icon: Users },
+  { to: '/settings', labelKey: 'settings', icon: Settings },
 ];

@@ -5,6 +5,7 @@ import { useId, useState } from 'react';
 import { ErrorState, Skeleton } from '@/components/common/States';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useClubSearch } from '@/hooks/useFootballData';
+import { useI18n } from '@/i18n';
 import { ClubOption } from './ClubOption';
 import { LeagueBrowser } from './LeagueBrowser';
 
@@ -19,6 +20,7 @@ const hasFinePointer = () => typeof window !== 'undefined' && window.matchMedia?
 
 function SearchResults({ query, onSelect, selectedId }: { query: string; onSelect: Props['onSelect']; selectedId: string | null }) {
   const { data, isPending, isError, error, refetch, isFetching } = useClubSearch(query);
+  const { t } = useI18n();
   const clubs = data?.data ?? [];
 
   if (isPending) {
@@ -34,7 +36,7 @@ function SearchResults({ query, onSelect, selectedId }: { query: string; onSelec
   if (clubs.length === 0) {
     return (
       <p className="px-1 py-4 text-sm text-muted">
-        {query.length < 3 ? 'Type at least three letters to search.' : `No club matches "${query}". Check the spelling or browse by league.`}
+        {query.length < 2 ? t.picker.typeMore : t.picker.noMatch(query)}
       </p>
     );
   }
@@ -42,7 +44,7 @@ function SearchResults({ query, onSelect, selectedId }: { query: string; onSelec
     <ul
       className={clsx('divide-y divide-line overflow-hidden rounded-card border border-line bg-card transition-opacity', isFetching && 'opacity-70')}
       role="list"
-      aria-label="Search results"
+      aria-label={t.picker.results}
     >
       {clubs.map((club) => (
         <li key={club.id}>
@@ -62,12 +64,13 @@ export function ClubSearch({ onSelect, selected = null, autoFocus }: Props) {
   const debounced = useDebouncedValue(query.trim(), 250);
   const inputId = useId();
   const searching = query.trim().length > 0;
+  const { t } = useI18n();
 
   return (
     <div className="flex flex-col gap-5">
       <div className="relative">
         <label htmlFor={inputId} className="sr-only">
-          Search for a club
+          {t.picker.searchLabel}
         </label>
         <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-faint" aria-hidden="true" />
         <input
@@ -75,7 +78,7 @@ export function ClubSearch({ onSelect, selected = null, autoFocus }: Props) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search a club"
+          placeholder={t.picker.searchPlaceholder}
           autoFocus={autoFocus === 'desktop' ? hasFinePointer() : autoFocus}
           enterKeyHint="search"
           autoComplete="off"
@@ -86,7 +89,7 @@ export function ClubSearch({ onSelect, selected = null, autoFocus }: Props) {
             type="button"
             onClick={() => setQuery('')}
             className="absolute top-1/2 right-1 grid size-10 -translate-y-1/2 place-items-center rounded-full text-faint hover:text-ink"
-            aria-label="Clear search and browse leagues"
+            aria-label={t.picker.clear}
           >
             <X className="size-4.5" aria-hidden="true" />
           </button>
@@ -98,7 +101,7 @@ export function ClubSearch({ onSelect, selected = null, autoFocus }: Props) {
         {/* Stays mounted while searching so the open league is still open after clearing the search. */}
         <section hidden={searching} aria-labelledby={`${inputId}-leagues`}>
           <h3 id={`${inputId}-leagues`} className="mb-2 px-1 text-[0.8rem] font-medium text-muted">
-            Leagues
+            {t.picker.leagues}
           </h3>
           <LeagueBrowser onSelect={onSelect} selected={selected} />
         </section>

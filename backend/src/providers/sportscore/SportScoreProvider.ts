@@ -6,7 +6,16 @@
  *   the leagues in config/sportscore.ts;
  * - a team's schedule is a recent window (about 15 past + 8 upcoming
  *   matches), not the whole season, and there are no previous seasons;
- * - no squads, venues, rounds or assists; match statistics are usually empty.
+ * - no squads, venues, rounds or assists; match statistics are usually empty;
+ * - match detail is looked up by "home-vs-away" only and returns an older
+ *   meeting when the teams have met before (almost always for league games),
+ *   so details are only shown when the returned id matches; otherwise the
+ *   basic fixture from the schedule is returned without events or lineups;
+ * - betting odds only appear on some past matches, never on upcoming ones;
+ * - some team slugs resolve to a duplicate "ghost" team (e.g. "arsenal",
+ *   "chelsea": no logo, a single match), even though league standings and
+ *   other teams' matches use that same slug for the real club. Such schedules
+ *   are rebuilt from the league opponents' schedules (see `rebuiltSchedule`).
  * Free tier terms: a visible "Powered by SportScore" link on pages showing data.
  */
 import type {
@@ -14,6 +23,7 @@ import type {
   ClubSummary,
   Fixture,
   FixtureDetail,
+  DataNotice,
   LeagueSummary,
   Player,
   ProviderInfo,
@@ -33,6 +43,8 @@ import {
   mapStatistics,
   parseMatchUrl,
   splitFixtureId,
+  fixtureIdFor,
+  type RawMatch,
   type RawMatchDetail,
   type RawStandings,
   type RawTeamSchedule,
@@ -50,6 +62,10 @@ export class SportScoreProvider implements FootballProvider {
   private readonly client: SportScoreClient;
   /** Raw standings are reused by several methods (league lists, search, positions). */
   private readonly raw = new MemoryCache(200);
+  /** Fixtures seen in schedules, so a match page still works when the detail lookup cannot reach it. */
+  private readonly known = new Map<string, RawMatch>();
+  /** Clubs whose schedule had to be rebuilt from league opponents. */
+  private readonly rebuilt = new Set<string>();
 
   constructor(baseUrl: string, userAgent: string) {
     this.client = new SportScoreClient(baseUrl, userAgent);
@@ -75,7 +91,45 @@ export class SportScoreProvider implements FootballProvider {
     const { value } = await this.raw.getOrLoad(`team:${slug}`, (v) => (v?.matches.some((m) => /live|play/i.test(m.status)) ? 30_000 : 5 * MIN), () =>
       this.client.get<RawTeamSchedule>('team', { slug, limit: 50 }),
     );
+    for (const m of value?.matches ?? []) this.remember(m);
     return value;
+  }
+
+  /** A schedule that belongs to a duplicate "ghost" team rather than the real club. */
+  private static looksBroken(s: RawTeamSchedule | null): boolean {
+    return !s || s.matches.length < 5 || !s.team.logo;
+  }
+
+  /**
+   * Rebuilds a club's schedule from the schedules of its league opponents
+   * (their windows include their meetings with the club). Covers league
+   * matches, plus any other meeting with those same opponents.
+   */
+  private async rebuiltSchedule(clubId: string): Promise<RawMatch[] | null> {
+    const { value } = await this.raw.getOrLoad(`rebuilt:${clubId}`, 10 * MIN, async () => {
+      const entry = (await this.directory()).find(({ standings }) => standings.tables.some((t) => t.rows.some((r) => r.team_slug === clubId)));
+      if (!entry) return null;
+      const opponents = entry.standings.tables.flatMap((t) => t.rows.map((r) => r.team_slug)).filter((s) => s !== clubId);
+      const schedules = await Promise.allSettled(opponents.map((o) => this.schedule(o)));
+      const byId = new Map<string, RawMatch>();
+      for (const r of schedules) {
+        if (r.status !== 'fulfilled' || SportScoreProvider.looksBroken(r.value)) continue;
+        for (const m of r.value!.matches) if (m.home_slug === clubId || m.away_slug === clubId) byId.set(fixtureIdFor(m), m);
+      }
+      return [...byId.values()];
+    });
+    return value;
+  }
+
+  clubNotice(clubId: string): DataNotice | null {
+    return this.rebuilt.has(clubId) ? 'league-only' : null;
+  }
+
+  private remember(m: RawMatch) {
+    const id = fixtureIdFor(m);
+    this.known.delete(id);
+    this.known.set(id, m);
+    if (this.known.size > 5000) this.known.delete(this.known.keys().next().value!);
   }
 
   /** Clubs of every browsable league, with the league they belong to. */
@@ -162,17 +216,28 @@ export class SportScoreProvider implements FootballProvider {
   async getClubFixtures(clubId: string, season: number): Promise<Fixture[]> {
     if (season !== this.info().currentSeason) return [];
     const schedule = await this.schedule(clubId);
-    if (!schedule) return [];
-    return schedule.matches.map(mapMatch).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+    let matches = schedule?.matches ?? [];
+    if (SportScoreProvider.looksBroken(schedule)) {
+      const rebuilt = await this.rebuiltSchedule(clubId);
+      if (rebuilt && rebuilt.length > matches.length) {
+        matches = rebuilt;
+        this.rebuilt.add(clubId);
+      }
+    } else {
+      this.rebuilt.delete(clubId);
+    }
+    return matches.map(mapMatch).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   }
 
   async getFixture(fixtureId: string): Promise<FixtureDetail | null> {
     const parts = splitFixtureId(fixtureId);
     if (!parts) return null;
     const raw = await this.client.get<RawMatchDetail>('match', { slug: parts.pair });
-    if (!raw) return null;
-    // The endpoint looks matches up by "home-vs-away" only; make sure it is the same meeting.
-    if (parseMatchUrl(raw.match.url)?.matchId !== parts.matchId) return null;
+    // The endpoint looks matches up by "home-vs-away" only and may return an older meeting.
+    if (!raw || parseMatchUrl(raw.match.url)?.matchId !== parts.matchId) {
+      const base = this.known.get(fixtureId);
+      return base ? { ...mapMatch(base), events: null, lineups: null, statistics: null } : null;
+    }
 
     const m = raw.match;
     return {

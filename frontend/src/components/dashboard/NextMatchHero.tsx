@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { LiveIndicator } from '@/components/common/LiveIndicator';
 import { useNow } from '@/hooks/useNow';
+import { useI18n } from '@/i18n';
 import { countdownTo, formatDate, formatLongDate, formatTime } from '@/utils/format';
 
 interface Props {
@@ -32,36 +33,35 @@ function Unit({ value, label }: { value: number; label: string }) {
 }
 
 function Centre({ fixture, now }: { fixture: Fixture; now: number }) {
+  const { t } = useI18n();
   if (isLive(fixture.status) || fixture.status === 'finished') {
     return (
       <div className="flex flex-col items-center gap-2">
-        {isLive(fixture.status) ? <LiveIndicator status={fixture.status} minute={fixture.minute} /> : <span className="text-xs text-muted">Full time</span>}
-        <p className="figure text-[3.25rem] whitespace-nowrap sm:text-7xl" aria-label={`Score ${fixture.score.home ?? 0} to ${fixture.score.away ?? 0}`}>
+        {isLive(fixture.status) ? <LiveIndicator status={fixture.status} minute={fixture.minute} /> : <span className="text-xs text-muted">{t.common.fullTime}</span>}
+        <p className="figure text-[3.25rem] whitespace-nowrap sm:text-7xl" aria-label={t.hero.score(fixture.score.home ?? 0, fixture.score.away ?? 0)}>
           {fixture.score.home ?? '–'}
           <span className="mx-1.5 text-faint sm:mx-3">–</span>
           {fixture.score.away ?? '–'}
         </p>
         {fixture.penalties && (
-          <p className="text-xs text-muted">
-            {fixture.penalties.home}–{fixture.penalties.away} on penalties
-          </p>
+          <p className="text-xs text-muted">{t.hero.penalties(fixture.penalties.home, fixture.penalties.away)}</p>
         )}
       </div>
     );
   }
   if (fixture.status === 'postponed' || fixture.status === 'cancelled') {
-    return <p className="text-sm font-medium text-muted capitalize">{fixture.status}</p>;
+    return <p className="text-sm font-medium text-muted">{fixture.status === 'postponed' ? t.hero.postponed : t.hero.cancelled}</p>;
   }
   const c = countdownTo(fixture.kickoff, now);
-  if (c.done) return <p className="text-sm font-medium text-muted">Kick-off</p>;
+  if (c.done) return <p className="text-sm font-medium text-muted">{t.common.kickOff}</p>;
   return (
     <div className="flex flex-col items-center gap-2">
-      <span className="text-xs text-muted">Kick-off in</span>
-      <div className="flex items-start gap-2.5 sm:gap-5" role="timer" aria-label={`${c.days} days ${c.hours} hours ${c.minutes} minutes until kick-off`}>
-        {c.days > 0 && <Unit value={c.days} label={c.days === 1 ? 'day' : 'days'} />}
-        <Unit value={c.hours} label="hrs" />
-        <Unit value={c.minutes} label="min" />
-        {c.days === 0 && <Unit value={c.seconds} label="sec" />}
+      <span className="text-xs text-muted">{t.hero.kickoffIn}</span>
+      <div className="flex items-start gap-2.5 sm:gap-5" role="timer" aria-label={t.hero.countdown(c.days, c.hours, c.minutes)}>
+        {c.days > 0 && <Unit value={c.days} label={t.hero.days(c.days)} />}
+        <Unit value={c.hours} label={t.hero.hrs} />
+        <Unit value={c.minutes} label={t.hero.min} />
+        {c.days === 0 && <Unit value={c.seconds} label={t.hero.sec} />}
       </div>
     </div>
   );
@@ -69,25 +69,26 @@ function Centre({ fixture, now }: { fixture: Fixture; now: number }) {
 
 export function NextMatchHero({ fixture, clubId }: Props) {
   const now = useNow(1000);
+  const { t } = useI18n();
 
   if (!fixture) {
     return (
-      <section className="club-band overflow-hidden rounded-hero border border-line bg-card p-6 pl-8 shadow-hero" aria-label="Next match">
-        <p className="text-lg font-semibold">No upcoming match scheduled</p>
-        <p className="mt-1 max-w-md text-sm text-muted">New fixtures appear here as soon as they are published.</p>
+      <section className="club-band club-wash overflow-hidden rounded-hero border border-line p-6 pl-8 shadow-hero" aria-label={t.hero.next}>
+        <p className="text-lg font-semibold">{t.hero.none}</p>
+        <p className="mt-1 max-w-md text-sm text-muted">{t.hero.noneHint}</p>
       </section>
     );
   }
 
   const isHome = fixture.home.id === clubId;
-  const heading = isLive(fixture.status) ? 'Live now' : fixture.status === 'finished' ? 'Latest result' : 'Next match';
+  const heading = isLive(fixture.status) ? t.hero.live : fixture.status === 'finished' ? t.hero.latest : t.hero.next;
   const when = (long: boolean) => `${long ? formatLongDate(fixture.kickoff) : formatDate(fixture.kickoff)}, ${formatTime(fixture.kickoff)}`;
 
   return (
-    <section className="club-band overflow-hidden rounded-hero border border-line bg-card shadow-hero" aria-labelledby="hero-heading">
+    <section className="club-band club-wash overflow-hidden rounded-hero border border-line shadow-hero" aria-labelledby="hero-heading">
       <div className="flex items-start justify-between gap-3 px-5 pt-5 pl-7 sm:px-8 sm:pt-6 sm:pl-10">
         <div className="min-w-0">
-          <h2 id="hero-heading" className="text-[0.95rem] font-semibold">
+          <h2 id="hero-heading" className="text-[0.95rem] font-semibold text-accent">
             {heading}
           </h2>
           <p className="mt-0.5 truncate text-[0.8rem] text-muted">
@@ -95,7 +96,7 @@ export function NextMatchHero({ fixture, clubId }: Props) {
             {fixture.competition.round && `, ${fixture.competition.round}`}
           </p>
         </div>
-        <span className="shrink-0 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">{isHome ? 'Home' : 'Away'}</span>
+        <span className="shrink-0 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">{isHome ? t.common.home : t.common.away}</span>
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 pt-7 pb-7 pl-6 sm:gap-6 sm:px-8 sm:py-10 sm:pl-10">
@@ -115,9 +116,9 @@ export function NextMatchHero({ fixture, clubId }: Props) {
         </p>
         <Link
           to={`/match/${fixture.id}`}
-          className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-full bg-ink pr-3 pl-4 text-sm font-medium text-bg transition-opacity hover:opacity-85 active:opacity-75"
+          className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-full bg-accent pr-3 pl-4 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 active:opacity-80"
         >
-          Details
+          {t.common.details}
           <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       </div>

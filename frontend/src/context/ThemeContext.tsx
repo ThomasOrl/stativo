@@ -33,10 +33,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = appearance;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', appearance === 'dark' ? '#0B1220' : '#F5F6F8');
-  }, [appearance]);
+    document.documentElement.dataset.theme = appearance;
+    // The mobile browser bar takes the same club tint as the app header.
+    const bar = club ? (appearance === 'dark' ? theme.tintDark : theme.tintLight) : appearance === 'dark' ? '#0B1220' : '#F5F6F8';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
+  }, [appearance, club, theme]);
 
   useLayoutEffect(() => {
     const s = document.documentElement.style;
@@ -46,6 +47,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     s.setProperty('--club-on-accent-light', theme.onAccentLight);
     s.setProperty('--club-accent-dark', theme.accentDark);
     s.setProperty('--club-on-accent-dark', theme.onAccentDark);
+    s.setProperty('--club-band-1-light', theme.bandLight[0]);
+    s.setProperty('--club-band-2-light', theme.bandLight[1]);
+    s.setProperty('--club-band-1-dark', theme.bandDark[0]);
+    s.setProperty('--club-band-2-dark', theme.bandDark[1]);
   }, [theme]);
 
   const value = useMemo(() => ({ club: theme, appearance, setAppearance }), [theme, appearance, setAppearance]);

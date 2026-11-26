@@ -7,6 +7,8 @@ import { CountryFlag } from '@/components/common/CountryFlag';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { useLeagueClubs, useLeagues } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
+import { useI18n } from '@/i18n';
+import { countryName } from '@/i18n/country';
 import { ClubOption } from './ClubOption';
 
 interface Props {
@@ -16,6 +18,7 @@ interface Props {
 
 function LeagueClubs({ league, onSelect, selectedId }: { league: LeagueSummary; onSelect: Props['onSelect']; selectedId: string | null }) {
   const season = useCurrentSeason();
+  const { t } = useI18n();
   const { data, isPending, isError, error, refetch } = useLeagueClubs(league.id, season, true);
 
   if (isPending) {
@@ -37,13 +40,13 @@ function LeagueClubs({ league, onSelect, selectedId }: { league: LeagueSummary; 
   if (data.data.length === 0) {
     return (
       <div className="px-4">
-        <EmptyState>No club is listed for this league this season.</EmptyState>
+        <EmptyState>{t.picker.noClubs}</EmptyState>
       </div>
     );
   }
 
   return (
-    <ul className="divide-y divide-line" role="list" aria-label={`${league.name} clubs`}>
+    <ul className="divide-y divide-line" role="list" aria-label={t.picker.leagueClubs(league.name)}>
       {data.data.map((club) => (
         <li key={club.id} className="pl-6">
           <ClubOption club={club} selected={club.id === selectedId} onSelect={onSelect} showMeta={false} />
@@ -59,6 +62,7 @@ function LeagueClubs({ league, onSelect, selectedId }: { league: LeagueSummary; 
  */
 export function LeagueBrowser({ onSelect, selected }: Props) {
   const { data, isPending, isError, error, refetch } = useLeagues();
+  const { t } = useI18n();
   // Start on the current club's league so changing club in Settings is one tap away.
   const [openId, setOpenId] = useState<string | null>(selected?.league?.id ?? null);
   const baseId = useId();
@@ -80,10 +84,10 @@ export function LeagueBrowser({ onSelect, selected }: Props) {
     );
   }
   if (isError) return <ErrorState error={error} onRetry={() => void refetch()} />;
-  if (data.data.length === 0) return <EmptyState>No league is available. Use the search to find your club.</EmptyState>;
+  if (data.data.length === 0) return <EmptyState>{t.picker.noLeagues}</EmptyState>;
 
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card" role="list" aria-label="Leagues">
+    <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card" role="list" aria-label={t.picker.leagues}>
       {data.data.map((league) => {
         const open = openId === league.id;
         const panelId = `${baseId}-${league.id}`;
@@ -106,8 +110,8 @@ export function LeagueBrowser({ onSelect, selected }: Props) {
                 <span className="block truncate text-[0.95rem] font-medium">{league.name}</span>
                 <span className="flex items-center gap-1.5 text-[0.8rem] text-muted">
                   <CountryFlag flag={league.countryFlag} />
-                  {league.country ?? 'International'}
-                  {holdsSelected && <span className="text-accent">, your club</span>}
+                  {countryName(league.country, t) ?? t.picker.international}
+                  {holdsSelected && <span className="text-accent">, {t.picker.yourClub}</span>}
                 </span>
               </span>
               <ChevronRight

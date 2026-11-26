@@ -10,14 +10,25 @@ import { LiveIndicator } from '@/components/common/LiveIndicator';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useFixture } from '@/hooks/useFootballData';
+import { useI18n } from '@/i18n';
+import type { Messages } from '@/i18n/en';
 import { formatDate, formatLongDate, formatRelative, formatTime } from '@/utils/format';
 
 /* ---------- Header ---------- */
 
 function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
+  const { t } = useI18n();
+  const statusText =
+    f.status === 'finished'
+      ? t.common.fullTime
+      : f.status === 'scheduled'
+        ? formatTime(f.kickoff)
+        : f.status === 'postponed' || f.status === 'cancelled'
+          ? t.match.status[f.status]
+          : t.match.status.unknown;
   const started = f.status !== 'scheduled' && f.score.home !== null;
   return (
-    <section className="club-band overflow-hidden rounded-hero border border-line bg-card shadow-hero">
+    <section className="club-band club-wash overflow-hidden rounded-hero border border-line shadow-hero">
       <p className="truncate px-5 pt-5 pl-7 text-[0.8rem] text-muted sm:px-8 sm:pl-10">
         {f.competition.name}
         {f.competition.round && `, ${f.competition.round}`}
@@ -36,7 +47,7 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
               {isLive(f.status) ? (
                 <LiveIndicator status={f.status} minute={f.minute} />
               ) : (
-                <span className="text-xs text-muted">{f.status === 'finished' ? 'Full time' : f.status === 'scheduled' ? formatTime(f.kickoff) : f.status}</span>
+                <span className="text-xs text-muted">{statusText}</span>
               )}
               <p className="figure text-[3.25rem] whitespace-nowrap sm:text-7xl">
                 {started ? (
@@ -46,13 +57,11 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
                     {f.score.away}
                   </>
                 ) : (
-                  <span className="text-2xl font-normal tracking-normal text-faint">vs</span>
+                  <span className="text-2xl font-normal tracking-normal text-faint">{t.common.vsShort}</span>
                 )}
               </p>
               {f.penalties && (
-                <p className="text-xs text-muted">
-                  Penalties {f.penalties.home}–{f.penalties.away}
-                </p>
+                <p className="text-xs text-muted">{t.match.penalties(f.penalties.home, f.penalties.away)}</p>
               )}
             </div>
           ),
@@ -83,36 +92,39 @@ const EVENT_ICON: Record<MatchEvent['type'], ReactNode> = {
   substitution: <ArrowLeftRight className="size-4 text-brand" />,
 };
 
-function describe(e: MatchEvent): { main: string; sub: string | null } {
-  const name = e.player?.name ?? 'Unknown player';
+function describe(e: MatchEvent, t: Messages): { main: string; sub: string | null } {
+  const ev = t.match.event;
+  const name = e.player?.name ?? ev.unknownPlayer;
   switch (e.type) {
     case 'goal':
-      return { main: name, sub: e.related ? `Assist: ${e.related.name}` : null };
+      return { main: name, sub: e.related ? ev.assist(e.related.name) : null };
     case 'penalty-goal':
-      return { main: name, sub: 'Penalty' };
+      return { main: name, sub: ev.penalty };
     case 'own-goal':
-      return { main: name, sub: 'Own goal' };
+      return { main: name, sub: ev.ownGoal };
     case 'missed-penalty':
-      return { main: name, sub: 'Missed penalty' };
+      return { main: name, sub: ev.missedPenalty };
     case 'yellow':
-      return { main: name, sub: 'Yellow card' };
+      return { main: name, sub: ev.yellow };
     case 'second-yellow':
-      return { main: name, sub: 'Second yellow, sent off' };
+      return { main: name, sub: ev.secondYellow };
     case 'red':
-      return { main: name, sub: 'Red card' };
+      return { main: name, sub: ev.red };
     case 'substitution':
-      return { main: `${name} on`, sub: e.related ? `${e.related.name} off` : null };
+      return { main: ev.on(name), sub: e.related ? ev.off(e.related.name) : null };
   }
 }
 
 function Timeline({ f }: { f: FixtureDetail }) {
-  if (f.events === null) return <Unavailable label="The data source does not provide match events." />;
-  if (f.events.length === 0) return <EmptyState>{f.status === 'scheduled' ? 'Events appear here once the match starts.' : 'No events recorded.'}</EmptyState>;
+  const { t } = useI18n();
+  if (f.status === 'scheduled') return <EmptyState>{t.match.eventsLater}</EmptyState>;
+  if (f.events === null) return <EmptyState>{t.match.eventsUnavailable}</EmptyState>;
+  if (f.events.length === 0) return <EmptyState>{t.match.noEvents}</EmptyState>;
   return (
     <ol className="relative flex flex-col gap-1 before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-line">
       {f.events.map((e, i) => {
         const home = e.teamId === f.home.id;
-        const { main, sub } = describe(e);
+        const { main, sub } = describe(e, t);
         return (
           <li key={i} className="grid grid-cols-[1fr_3rem_1fr] items-center gap-2 py-1.5">
             <div className={clsx('min-w-0 text-right', !home && 'invisible')}>
@@ -183,14 +195,15 @@ function StatRow({ label, pair, suffix = '' }: { label: string; pair: StatPair; 
 }
 
 function Stats({ s }: { s: MatchStatistics | null }) {
-  if (!s) return <Unavailable label="Statistics are not available for this match." />;
+  const { t } = useI18n();
+  if (!s) return <EmptyState>{t.match.statsUnavailable}</EmptyState>;
   return (
     <div className="divide-y divide-line">
-      <StatRow label="Possession" pair={s.possession} suffix="%" />
-      <StatRow label="Shots" pair={s.shots} />
-      <StatRow label="Shots on target" pair={s.shotsOnTarget} />
-      <StatRow label="Corners" pair={s.corners} />
-      <StatRow label="Fouls" pair={s.fouls} />
+      <StatRow label={t.match.stat.possession} pair={s.possession} suffix="%" />
+      <StatRow label={t.match.stat.shots} pair={s.shots} />
+      <StatRow label={t.match.stat.shotsOnTarget} pair={s.shotsOnTarget} />
+      <StatRow label={t.match.stat.corners} pair={s.corners} />
+      <StatRow label={t.match.stat.fouls} pair={s.fouls} />
     </div>
   );
 }
@@ -198,12 +211,13 @@ function Stats({ s }: { s: MatchStatistics | null }) {
 /* ---------- Lineups ---------- */
 
 function LineupList({ lineup, teamName }: { lineup: Lineup; teamName: string }) {
+  const { t } = useI18n();
   return (
     <div>
       <p className="font-semibold">{teamName}</p>
       <p className="mb-3 text-xs text-muted">
-        {lineup.formation ?? 'Formation not available'}
-        {lineup.coach && `, coach ${lineup.coach}`}
+        {lineup.formation ?? t.match.formationUnavailable}
+        {lineup.coach && `, ${t.match.coach(lineup.coach)}`}
       </p>
       <ul className="space-y-1.5 text-sm">
         {lineup.startXI.map((p) => (
@@ -216,7 +230,7 @@ function LineupList({ lineup, teamName }: { lineup: Lineup; teamName: string }) 
       </ul>
       {lineup.substitutes.length > 0 && (
         <>
-          <p className="mt-4 mb-2 text-xs text-muted">Substitutes</p>
+          <p className="mt-4 mb-2 text-xs text-muted">{t.match.substitutes}</p>
           <ul className="space-y-1.5 text-sm text-muted">
             {lineup.substitutes.map((p) => (
               <li key={p.id} className="flex gap-3">
@@ -234,11 +248,7 @@ function LineupList({ lineup, teamName }: { lineup: Lineup; teamName: string }) 
 /* ---------- Mobile tabs ---------- */
 
 type Tab = 'timeline' | 'stats' | 'lineups';
-const TABS: Array<{ id: Tab; label: string }> = [
-  { id: 'timeline', label: 'Timeline' },
-  { id: 'stats', label: 'Stats' },
-  { id: 'lineups', label: 'Lineups' },
-];
+const TAB_IDS: Tab[] = ['timeline', 'stats', 'lineups'];
 
 function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: Array<{ id: T; label: string }>; onChange: (v: T) => void; label: string }) {
   return (
@@ -269,6 +279,7 @@ export function MatchDetailsPage() {
   const club = useSelectedClub();
   const navigate = useNavigate();
   const query = useFixture(fixtureId);
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>('timeline');
   const [lineupSide, setLineupSide] = useState<'home' | 'away'>('home');
   // Phones show one section at a time; large screens show everything.
@@ -281,7 +292,7 @@ export function MatchDetailsPage() {
       className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />
-      Back
+      {t.common.back}
     </button>
   );
 
@@ -301,10 +312,10 @@ export function MatchDetailsPage() {
     return (
       <div>
         {back}
-        <Card title="This match could not load">
+        <Card title={t.match.loadError}>
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />
           <Link to="/" className="text-sm text-accent hover:underline">
-            Go to the dashboard
+            {t.common.backToDashboard}
           </Link>
         </Card>
       </div>
@@ -320,28 +331,27 @@ export function MatchDetailsPage() {
       <div className="flex items-center justify-between">
         {back}
         <p className="mb-4 text-xs text-muted">
-          {isLive(f.status) ? 'Refreshing every 30 seconds, updated ' : 'Updated '}
-          {formatRelative(query.data.meta.fetchedAt)}
+          {isLive(f.status) ? t.match.refreshing : t.match.updated} {formatRelative(query.data.meta.fetchedAt)}
         </p>
       </div>
       <MatchHeader f={f} clubId={club.id} />
       <div className="lg:hidden">
-        <Segmented label="Match sections" value={tab} options={TABS} onChange={setTab} />
+        <Segmented label={t.match.sections} value={tab} options={TAB_IDS.map((id) => ({ id, label: t.match.tabs[id] }))} onChange={setTab} />
       </div>
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
-        <Card title="Match timeline" className={pane('timeline')}>
+        <Card title={t.match.timeline} className={pane('timeline')}>
           <Timeline f={f} />
         </Card>
-        <Card title="Statistics" className={pane('stats')}>
-          {f.status === 'scheduled' ? <EmptyState>Statistics appear once the match starts.</EmptyState> : <Stats s={f.statistics} />}
+        <Card title={t.match.statistics} className={pane('stats')}>
+          {f.status === 'scheduled' ? <EmptyState>{t.match.statsLater}</EmptyState> : <Stats s={f.statistics} />}
         </Card>
       </div>
-      <Card title="Lineups" className={pane('lineups')}>
+      <Card title={t.match.lineups} className={pane('lineups')}>
         {home && away ? (
           <>
             <div className="mb-4 sm:hidden">
               <Segmented
-                label="Team"
+                label={t.match.team}
                 value={lineupSide}
                 onChange={setLineupSide}
                 options={[
@@ -360,7 +370,7 @@ export function MatchDetailsPage() {
             </div>
           </>
         ) : (
-          <EmptyState>{f.status === 'scheduled' ? 'Lineups are usually published about an hour before kick-off.' : 'Lineups are not available for this match.'}</EmptyState>
+          <EmptyState>{f.status === 'scheduled' ? t.match.lineupsLater : t.match.lineupsUnavailable}</EmptyState>
         )}
       </Card>
     </div>

@@ -6,30 +6,34 @@ import { useNavigate } from 'react-router';
 import { ClubSearch } from '@/components/club-selector/ClubSearch';
 import { Card } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { useClub, useSelectedClub } from '@/context/ClubContext';
 import { useTheme, type Appearance } from '@/context/ThemeContext';
 import { useProviderInfo } from '@/hooks/useFootballData';
+import { useI18n } from '@/i18n';
+import { countryName } from '@/i18n/country';
 import { formatDate } from '@/utils/format';
-
-const APPEARANCES: Array<{ id: Appearance; label: string }> = [
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
-];
 
 export function SettingsPage() {
   const club = useSelectedClub();
   const { favourite, selectClub, clearClub } = useClub();
   const { appearance, setAppearance } = useTheme();
   const { data: provider } = useProviderInfo();
+  const { t } = useI18n();
   const [changing, setChanging] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  const appearances: Array<{ id: Appearance; label: string }> = [
+    { id: 'light', label: t.settings.light },
+    { id: 'dark', label: t.settings.dark },
+  ];
+
   const change = (next: ClubSummary) => {
     selectClub(next, provider?.source ?? 'unknown');
     setChanging(false);
-    setSaved(`${next.name} is now your club.`);
+    setSaved(t.settings.nowYourClub(next.name));
   };
 
   const reset = () => {
@@ -38,18 +42,21 @@ export function SettingsPage() {
     navigate('/welcome', { replace: true });
   };
 
+  const sourceText = provider?.isDemo ? t.settings.demoText : provider?.coverage.fullSeason === false ? t.settings.limitedText : t.settings.fullText;
+
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-7">
-      <h1 className="px-1 text-[1.75rem] font-semibold">Settings</h1>
+      <h1 className="px-1 text-[1.75rem] font-semibold">{t.settings.title}</h1>
 
-      <Card title="Your club" flush>
+      <Card title={t.settings.yourClub} flush>
         <div className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
           <ClubLogo src={club.logo} name={club.name} className="size-11" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{club.name}</p>
             <p className="truncate text-[0.8rem] text-muted">
-              {[club.country, club.league?.name].filter(Boolean).join(', ')}
-              {favourite && `, since ${formatDate(favourite.selectedAt, { day: 'numeric', month: 'short', year: 'numeric' })}`}
+              {[countryName(club.country, t), club.league?.name, favourite ? t.settings.since(formatDate(favourite.selectedAt, { day: 'numeric', month: 'short', year: 'numeric' })) : null]
+                .filter(Boolean)
+                .join(', ')}
             </p>
           </div>
           <button
@@ -61,7 +68,7 @@ export function SettingsPage() {
             className="h-9 shrink-0 rounded-full border border-line px-3.5 text-sm font-medium transition-colors hover:bg-card-hi"
             aria-expanded={changing}
           >
-            {changing ? 'Cancel' : 'Change'}
+            {changing ? t.settings.cancel : t.settings.change}
           </button>
         </div>
         {saved && (
@@ -72,41 +79,41 @@ export function SettingsPage() {
       </Card>
       {changing && <ClubSearch onSelect={change} selected={club} />}
 
-      <Card title="Appearance" flush>
-        <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
-          <span className="text-[0.95rem]">Theme</span>
-          <div className="flex rounded-lg bg-card-hi p-0.5" role="radiogroup" aria-label="Theme">
-            {APPEARANCES.map((a) => (
-              <button
-                key={a.id}
-                type="button"
-                role="radio"
-                aria-checked={appearance === a.id}
-                onClick={() => setAppearance(a.id)}
-                className={clsx('h-8 rounded-md px-3.5 text-sm transition-colors', appearance === a.id ? 'bg-card font-medium shadow-xs' : 'text-muted')}
-              >
-                {a.label}
-              </button>
-            ))}
+      <Card title={t.settings.appearance} flush>
+        <div className="divide-y divide-line">
+          <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
+            <span className="text-[0.95rem]">{t.settings.language}</span>
+            <LanguageSwitcher compact />
+          </div>
+          <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
+            <span className="text-[0.95rem]">{t.settings.theme}</span>
+            <div className="flex rounded-lg bg-card-hi p-0.5" role="radiogroup" aria-label={t.settings.theme}>
+              {appearances.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={appearance === a.id}
+                  onClick={() => setAppearance(a.id)}
+                  className={clsx('h-8 rounded-md px-3.5 text-sm transition-colors', appearance === a.id ? 'bg-card font-medium shadow-xs' : 'text-muted')}
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </Card>
 
-      <Card title="Data source">
-        <p className="text-[0.95rem] font-medium">{provider?.label ?? 'Loading…'}</p>
-        <p className="mt-1 text-sm text-muted">
-          {provider?.isDemo
-            ? 'Every club, player and result shown is fictional, to preview STATIVO. Real data arrives once a football data provider is connected on the server.'
-            : provider?.coverage.fullSeason === false
-              ? 'Real data. This source covers your club’s recent and upcoming matches, league tables and match events. Full-season history, squads and detailed match statistics are not available from it.'
-              : 'Live data from the football data provider. Information it does not supply is shown as unavailable.'}
-        </p>
+      <Card title={t.settings.dataSource}>
+        <p className="text-[0.95rem] font-medium">{provider ? (provider.isDemo ? t.settings.demoLabel : provider.label) : t.common.loading}</p>
+        <p className="mt-1 text-sm text-muted">{sourceText}</p>
       </Card>
 
-      <Card title="On this device" flush>
-        <p className="px-4 pt-4 text-sm text-muted sm:px-5">Your club and theme are saved in this browser only. Accounts and sync across devices will come later.</p>
+      <Card title={t.settings.device} flush>
+        <p className="px-4 pt-4 text-sm text-muted sm:px-5">{t.settings.deviceText}</p>
         <button type="button" onClick={reset} className="w-full px-4 py-3.5 text-left text-[0.95rem] text-loss transition-colors hover:bg-card-hi sm:px-5">
-          Clear my preferences
+          {t.settings.clear}
         </button>
       </Card>
     </div>

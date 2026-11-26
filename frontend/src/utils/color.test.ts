@@ -30,3 +30,15 @@ describe('resolveClubTheme', () => {
     expect(resolveClubTheme({ primary: '#FFFFFF', secondary: '#000000' }).accentLight).toBe(BRAND_ACCENT_LIGHT);
   });
 });
+
+describe('club stripe colours', () => {
+  it('skips a white kit colour on light surfaces', () => {
+    const t = resolveClubTheme({ primary: '#FFFFFF', secondary: '#00529F', accent: '#FEBE10' });
+    expect(t.bandLight[0]).toBe('#00529F');
+    expect(t.bandLight).not.toContain('#FFFFFF');
+  });
+
+  it('keeps kit order when both colours are visible', () => {
+    expect(resolveClubTheme({ primary: '#004D98', secondary: '#A50044' }).bandLight).toEqual(['#004D98', '#A50044']);
+  });
+});

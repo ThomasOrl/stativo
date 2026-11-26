@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { Unavailable } from '@/components/common/Card';
 import type { SeasonStats } from '@/services/statisticsService';
+import { useI18n } from '@/i18n';
 import { formatPercent } from '@/utils/format';
 
 type Tone = 'win' | 'draw' | 'loss';
@@ -23,35 +24,39 @@ interface Props {
   stats: SeasonStats;
   /** False when the source only gives a recent window of matches, not the whole season. */
   fullSeason: boolean;
+  /** The source only had this club's league matches. */
+  leagueOnly?: boolean;
 }
 
-export function SeasonOverview({ stats, fullSeason }: Props) {
+export function SeasonOverview({ stats, fullSeason, leagueOnly }: Props) {
   const gd = stats.goalDiff > 0 ? `+${stats.goalDiff}` : String(stats.goalDiff);
   const dash = <Unavailable label="–" />;
+  const { t } = useI18n();
   return (
     <section aria-labelledby="season-overview">
       <h2 id="season-overview" className="mb-2 px-1 text-[0.95rem] font-semibold">
         {fullSeason ? (
           <>
-            This season <span className="font-normal text-muted">in all competitions</span>
+            {t.overview.season} <span className="font-normal text-muted">{t.overview.seasonSub}</span>
           </>
         ) : (
           <>
-            Recent matches <span className="font-normal text-muted">the last {stats.played} available, all competitions</span>
+            {t.overview.recent} <span className="font-normal text-muted">{leagueOnly ? t.overview.recentSubPartial(stats.played) : t.overview.recentSub(stats.played)}</span>
           </>
         )}
       </h2>
       {/* 1px gaps over the hairline colour draw the dividers at every breakpoint. */}
       <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line xl:grid-cols-8">
-        <Figure label="Played" value={stats.played} />
-        <Figure label="Wins" value={stats.won} tone="win" />
-        <Figure label="Draws" value={stats.drawn} tone="draw" />
-        <Figure label="Losses" value={stats.lost} tone="loss" />
-        <Figure label="Scored" value={stats.goalsFor} />
-        <Figure label="Conceded" value={stats.goalsAgainst} />
-        <Figure label="Goal diff." value={stats.played ? gd : dash} />
-        <Figure label="Win rate" value={formatPercent(stats.winRate) ?? dash} emphasis />
+        <Figure label={t.overview.played} value={stats.played} />
+        <Figure label={t.overview.wins} value={stats.won} tone="win" />
+        <Figure label={t.overview.draws} value={stats.drawn} tone="draw" />
+        <Figure label={t.overview.losses} value={stats.lost} tone="loss" />
+        <Figure label={t.overview.scored} value={stats.goalsFor} />
+        <Figure label={t.overview.conceded} value={stats.goalsAgainst} />
+        <Figure label={t.overview.goalDiff} value={stats.played ? gd : dash} />
+        <Figure label={t.overview.winRate} value={formatPercent(stats.winRate) ?? dash} emphasis />
       </dl>
+      {leagueOnly && <p className="mt-2 px-1 text-[0.8rem] text-muted">{t.overview.leagueOnly}</p>}
     </section>
   );
 }

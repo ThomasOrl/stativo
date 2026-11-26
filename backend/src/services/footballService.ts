@@ -31,10 +31,11 @@ export class FootballService {
     return this.provider.info();
   }
 
-  private async wrap<T>(key: string, ttl: number | ((v: T) => number), load: () => Promise<T>): Promise<ApiSuccess<T>> {
+  private async wrap<T>(key: string, ttl: number | ((v: T) => number), load: () => Promise<T>, clubId?: string): Promise<ApiSuccess<T>> {
     const { value, fetchedAt } = await this.cache.getOrLoad(key, ttl, load);
     const info = this.provider.info();
-    return { data: value, meta: { source: info.source, isDemo: info.isDemo, fetchedAt: fetchedAt.toISOString() } };
+    const notice = clubId ? (this.provider.clubNotice?.(clubId) ?? undefined) : undefined;
+    return { data: value, meta: { source: info.source, isDemo: info.isDemo, fetchedAt: fetchedAt.toISOString(), ...(notice ? { notice } : {}) } };
   }
 
   searchClubs(query: string) {
@@ -58,11 +59,11 @@ export class FootballService {
   }
 
   getClubCompetitions(id: string, season: number) {
-    return this.wrap(`competitions:${id}:${season}`, 30 * MIN, () => this.provider.getClubCompetitions(id, season));
+    return this.wrap(`competitions:${id}:${season}`, 30 * MIN, () => this.provider.getClubCompetitions(id, season), id);
   }
 
   getClubFixtures(id: string, season: number) {
-    return this.wrap(`fixtures:${id}:${season}`, fixturesTtl, () => this.provider.getClubFixtures(id, season));
+    return this.wrap(`fixtures:${id}:${season}`, fixturesTtl, () => this.provider.getClubFixtures(id, season), id);
   }
 
   getFixture(id: string) {

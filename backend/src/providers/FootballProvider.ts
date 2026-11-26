@@ -5,6 +5,7 @@ import type {
   FixtureDetail,
   LeagueSummary,
   Player,
+  DataNotice,
   ProviderInfo,
   StandingTable,
 } from '../../../shared/domain';
@@ -26,6 +27,8 @@ export interface FootballProvider {
   getFixture(fixtureId: string): Promise<FixtureDetail | null>;
   getStandings(competitionId: string, season: number): Promise<StandingTable[]>;
   getSquad(clubId: string): Promise<Player[]>;
+  /** Known gaps in a club's data, reported alongside its fixtures. */
+  clubNotice?(clubId: string): DataNotice | null;
 }
 
 export class ProviderError extends Error {
