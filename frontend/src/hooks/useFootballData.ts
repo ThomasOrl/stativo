@@ -1,0 +1,65 @@
+import { isLive } from '@shared/domain';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { clubService } from '@/services/clubService';
+import { competitionService, sortCompetitions } from '@/services/competitionService';
+import { fixtureService, refreshIntervalFor } from '@/services/fixtureService';
+import { playerService } from '@/services/playerService';
+
+export const queryKeys = {
+  provider: ['provider'] as const,
+  search: (q: string) => ['clubs', 'search', q] as const,
+  club: (id: string) => ['clubs', id] as const,
+  fixtures: (id: string, season: number) => ['clubs', id, 'fixtures', season] as const,
+  competitions: (id: string, season: number) => ['clubs', id, 'competitions', season] as const,
+  fixture: (id: string) => ['fixtures', id] as const,
+  squad: (id: string) => ['clubs', id, 'squad'] as const,
+};
+
+export function useProviderInfo() {
+  return useQuery({ queryKey: queryKeys.provider, queryFn: ({ signal }) => clubService.providerInfo(signal), staleTime: Infinity });
+}
+
+export function useClubSearch(query: string) {
+  return useQuery({
+    queryKey: queryKeys.search(query),
+    queryFn: ({ signal }) => clubService.search(query, signal),
+    placeholderData: keepPreviousData,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useClubFixtures(clubId: string, season: number) {
+  return useQuery({
+    queryKey: queryKeys.fixtures(clubId, season),
+    queryFn: ({ signal }) => fixtureService.forClub(clubId, season, signal),
+    refetchInterval: (q) => refreshIntervalFor(q.state.data?.data),
+    staleTime: 20_000,
+  });
+}
+
+export function useClubCompetitions(clubId: string, season: number) {
+  return useQuery({
+    queryKey: queryKeys.competitions(clubId, season),
+    queryFn: ({ signal }) => competitionService.forClub(clubId, season, signal),
+    select: (res) => ({ ...res, data: sortCompetitions(res.data) }),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useFixture(fixtureId: string) {
+  return useQuery({
+    queryKey: queryKeys.fixture(fixtureId),
+    queryFn: ({ signal }) => fixtureService.get(fixtureId, signal),
+    refetchInterval: (q) => {
+      const f = q.state.data?.data;
+      if (!f) return false;
+      if (isLive(f.status)) return 30_000;
+      return f.status === 'scheduled' && new Date(f.kickoff).getTime() - Date.now() < 10 * 60_000 ? 60_000 : false;
+    },
+    staleTime: 20_000,
+  });
+}
+
+export function useSquad(clubId: string) {
+  return useQuery({ queryKey: queryKeys.squad(clubId), queryFn: ({ signal }) => playerService.squad(clubId, signal), staleTime: 60 * 60_000 });
+}

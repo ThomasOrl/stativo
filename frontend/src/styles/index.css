@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+/*
+ * STATIVO design tokens.
+ * Brand colours are fixed; club colours are injected at runtime by
+ * ThemeContext as --club-* variables and only ever used as accents.
+ */
+:root {
+  --club-primary: #4da3ff;
+  --club-secondary: #7cc4ff;
+  /* Club colour adjusted for legibility on dark surfaces. */
+  --club-accent: #4da3ff;
+  /* Text colour to place on top of --club-accent. */
+  --club-on-accent: #0b1220;
+  color-scheme: dark;
+}
+
+@theme {
+  --color-bg: #0b1220;
+  --color-surface: #111c2e;
+  --color-card: #17253a;
+  --color-card-hi: #1c2d45;
+  --color-line: #26364b;
+  --color-ink: #ffffff;
+  --color-muted: #94a3b8;
+  --color-faint: #64748b;
+  --color-brand: #4da3ff;
+  --color-brand-2: #7cc4ff;
+  --color-win: #22c55e;
+  --color-draw: #64748b;
+  --color-loss: #ef4444;
+  --color-live: #ff4d6a;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;
+
+  --radius-hero: 1.75rem;
+  --radius-card: 1.125rem;
+}
+
+@theme inline {
+  --color-club: var(--club-primary);
+  --color-club-2: var(--club-secondary);
+  --color-accent: var(--club-accent);
+  --color-on-accent: var(--club-on-accent);
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  a,
+  button,
+  input {
+    touch-action: manipulation;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    overscroll-behavior-y: none;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  :focus-visible {
+    outline: 2px solid var(--club-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--club-accent) 40%, transparent);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* The club sash: the one bold, club-coloured gesture in the interface. */
+  .club-sash {
+    background:
+      /* Cuts across the top-right corner only, so it never sits under text. */
+      linear-gradient(
+        to top right,
+        transparent 0 83%,
+        color-mix(in srgb, var(--club-primary) 75%, transparent) 83% 90%,
+        color-mix(in srgb, var(--club-secondary) 75%, transparent) 90% 93.5%,
+        transparent 93.5%
+      ),
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--club-primary) 22%, transparent), transparent 60%),
+      var(--color-card);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-dot {
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}

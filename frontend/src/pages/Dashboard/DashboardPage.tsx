@@ -1,0 +1,88 @@
+import { useMemo } from 'react';
+import { Card } from '@/components/common/Card';
+import { ErrorState, Skeleton } from '@/components/common/States';
+import { CompetitionOverview } from '@/components/dashboard/CompetitionOverview';
+import { LatestMatchCard } from '@/components/dashboard/LatestMatchCard';
+import { NextMatchHero } from '@/components/dashboard/NextMatchHero';
+import { QuickStats } from '@/components/dashboard/QuickStats';
+import { RecentForm } from '@/components/dashboard/RecentForm';
+import { SeasonOverview } from '@/components/dashboard/SeasonOverview';
+import { useSelectedClub } from '@/context/ClubContext';
+import { useClubCompetitions, useClubFixtures } from '@/hooks/useFootballData';
+import { useCurrentSeason } from '@/hooks/useSeason';
+import { pickFeaturedFixture } from '@/services/fixtureService';
+import { computeSeasonStats, recentForm } from '@/services/statisticsService';
+
+function DashboardSkeleton() {
+  return (
+    <div className="grid gap-5 lg:grid-cols-3" aria-busy="true" aria-label="Loading dashboard">
+      <Skeleton className="h-80 rounded-hero lg:col-span-2" />
+      <div className="flex flex-col gap-5">
+        <Skeleton className="h-40 rounded-card" />
+        <Skeleton className="h-36 rounded-card" />
+      </div>
+      <Skeleton className="h-32 rounded-card lg:col-span-3" />
+      <Skeleton className="h-64 rounded-card lg:col-span-2" />
+      <Skeleton className="h-64 rounded-card" />
+    </div>
+  );
+}
+
+export function DashboardPage() {
+  const club = useSelectedClub();
+  const season = useCurrentSeason();
+  const fixturesQuery = useClubFixtures(club.id, season);
+  const competitionsQuery = useClubCompetitions(club.id, season);
+
+  const fixtures = fixturesQuery.data?.data;
+  const derived = useMemo(() => {
+    if (!fixtures) return null;
+    const form = recentForm(fixtures, club.id, 10);
+    return {
+      featured: pickFeaturedFixture(fixtures),
+      stats: computeSeasonStats(fixtures, club.id),
+      form,
+    };
+  }, [fixtures, club.id]);
+
+  if (fixturesQuery.isPending) return <DashboardSkeleton />;
+  if (fixturesQuery.isError || !derived) {
+    return (
+      <Card title="Your dashboard could not load">
+        <ErrorState error={fixturesQuery.error} onRetry={() => void fixturesQuery.refetch()} />
+      </Card>
+    );
+  }
+
+  // When the hero already shows the latest result, the side card shows the one before it.
+  const latest = derived.form.find((m) => m.fixture.id !== derived.featured?.id) ?? null;
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-3">
+      <div className="lg:col-span-2">
+        <NextMatchHero fixture={derived.featured} clubId={club.id} />
+      </div>
+      <div className="flex flex-col gap-5">
+        <LatestMatchCard match={latest} />
+        <RecentForm matches={derived.form} />
+      </div>
+
+      <div className="lg:col-span-3">
+        <SeasonOverview stats={derived.stats} />
+      </div>
+
+      <div className="lg:col-span-2">
+        {competitionsQuery.isPending ? (
+          <Skeleton className="h-64 rounded-card" />
+        ) : competitionsQuery.isError ? (
+          <Card title="Competitions">
+            <ErrorState compact error={competitionsQuery.error} onRetry={() => void competitionsQuery.refetch()} />
+          </Card>
+        ) : (
+          <CompetitionOverview competitions={competitionsQuery.data.data} />
+        )}
+      </div>
+      <QuickStats stats={derived.stats} />
+    </div>
+  );
+}
