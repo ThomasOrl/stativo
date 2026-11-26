@@ -7,20 +7,25 @@ interface CardProps {
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
-  as?: 'section' | 'div' | 'article';
+  /** Rows separated by hairlines, edge to edge (iOS grouped list). */
+  flush?: boolean;
 }
 
-export function Card({ title, action, children, className, bodyClassName, as: Tag = 'section' }: CardProps) {
+/**
+ * A section: the title sits above a white grouped container, like a native
+ * settings list, rather than inside a boxed card.
+ */
+export function Card({ title, action, children, className, bodyClassName, flush }: CardProps) {
   return (
-    <Tag className={clsx('rounded-card border border-line bg-card', className)}>
+    <section className={clsx('min-w-0', className)}>
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
-          {title && <h2 className="text-[0.95rem] font-semibold text-ink">{title}</h2>}
+        <header className="mb-2 flex min-h-7 items-end justify-between gap-3 px-1">
+          {title && <h2 className="text-[0.95rem] font-semibold">{title}</h2>}
           {action}
         </header>
       )}
-      <div className={clsx('p-4 sm:p-5', title && 'pt-3 sm:pt-3', bodyClassName)}>{children}</div>
-    </Tag>
+      <div className={clsx('overflow-hidden rounded-card border border-line bg-card', !flush && 'p-4 sm:p-5', bodyClassName)}>{children}</div>
+    </section>
   );
 }
 

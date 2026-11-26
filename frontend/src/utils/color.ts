@@ -2,10 +2,11 @@ import type { ClubColors } from '@shared/domain';
 
 type Rgb = [number, number, number];
 
-export const BRAND_ACCENT = '#4DA3FF';
-export const BRAND_ACCENT_2 = '#7CC4FF';
-/** Card background the accent must stay legible against. */
-const SURFACE = '#17253A';
+export const BRAND_ACCENT_LIGHT = '#1D63D6';
+export const BRAND_ACCENT_DARK = '#4DA3FF';
+const LIGHT_SURFACE: Rgb = [255, 255, 255];
+const DARK_SURFACE: Rgb = [19, 30, 49];
+const INK: Rgb = [11, 18, 32];
 
 export function hexToRgb(hex: string): Rgb | null {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
@@ -43,49 +44,62 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
+/**
+ * Most vivid club colour that reaches `min` contrast on `surface`, nudged
+ * towards `towards` (black on light, white on dark) when none does.
+ */
+function legibleAccent(colors: Rgb[], surface: Rgb, towards: Rgb, min: number): Rgb | null {
+  const vivid = colors.filter((c) => saturation(c) > 0.25);
+  const direct = vivid.find((c) => contrast(c, surface) >= min);
+  if (direct) return direct;
+  if (!vivid[0]) return null;
+  let rgb = vivid[0];
+  for (let i = 0; i < 14 && contrast(rgb, surface) < min; i++) rgb = mix(rgb, towards, 0.12);
+  return rgb;
+}
+
+const onColor = (rgb: Rgb) => (contrast(rgb, INK) >= contrast(rgb, [255, 255, 255]) ? '#0B1220' : '#FFFFFF');
+
 export interface ResolvedClubTheme {
   primary: string;
   secondary: string;
-  /** Legible accent on dark surfaces (≥ 3:1 against cards). */
-  accent: string;
-  onAccent: string;
+  /** Accent legible as text on white surfaces (≥ 4.5:1). */
+  accentLight: string;
+  onAccentLight: string;
+  /** Accent legible on dark surfaces (≥ 3:1). */
+  accentDark: string;
+  onAccentDark: string;
 }
 
 /**
- * Turns raw club colours into a theme that keeps STATIVO readable:
- * picks the most vivid club colour that contrasts with the dark surface,
- * lightening it if necessary, and falls back to the brand blue.
+ * Turns raw club colours into accents that keep STATIVO readable in both
+ * themes. Monochrome kits (white/black) keep the STATIVO brand blue.
  */
 export function resolveClubTheme(colors: ClubColors | null | undefined): ResolvedClubTheme {
-  const surface = hexToRgb(SURFACE)!;
-  const brand: ResolvedClubTheme = { primary: BRAND_ACCENT, secondary: BRAND_ACCENT_2, accent: BRAND_ACCENT, onAccent: '#0B1220' };
+  const brand: ResolvedClubTheme = {
+    primary: BRAND_ACCENT_LIGHT,
+    secondary: BRAND_ACCENT_DARK,
+    accentLight: BRAND_ACCENT_LIGHT,
+    onAccentLight: '#FFFFFF',
+    accentDark: BRAND_ACCENT_DARK,
+    onAccentDark: '#0B1220',
+  };
   if (!colors) return brand;
 
-  const candidates = [colors.primary, colors.secondary, colors.accent]
+  const rgbs = [colors.primary, colors.secondary, colors.accent]
     .filter((c): c is string => Boolean(c))
-    .map((hex) => ({ hex, rgb: hexToRgb(hex) }))
-    .filter((c): c is { hex: string; rgb: Rgb } => c.rgb !== null);
-  if (candidates.length === 0) return brand;
+    .map(hexToRgb)
+    .filter((c): c is Rgb => c !== null);
 
-  const vivid = candidates.filter((c) => saturation(c.rgb) > 0.3);
-  let accentRgb: Rgb | null = vivid.find((c) => contrast(c.rgb, surface) >= 3)?.rgb ?? null;
+  const light = legibleAccent(rgbs, LIGHT_SURFACE, [0, 0, 0], 4.5) ?? hexToRgb(BRAND_ACCENT_LIGHT)!;
+  const dark = legibleAccent(rgbs, DARK_SURFACE, [255, 255, 255], 3) ?? hexToRgb(BRAND_ACCENT_DARK)!;
 
-  if (!accentRgb && vivid[0]) {
-    // Lighten the main vivid colour until it reads on the dark surface.
-    let rgb = vivid[0].rgb;
-    for (let i = 0; i < 12 && contrast(rgb, surface) < 3; i++) rgb = mix(rgb, [255, 255, 255], 0.12);
-    accentRgb = rgb;
-  }
-  if (!accentRgb) {
-    // Monochrome kits (white/black): keep the STATIVO accent.
-    accentRgb = hexToRgb(BRAND_ACCENT)!;
-  }
-
-  const onAccent = contrast(accentRgb, [11, 18, 32]) >= contrast(accentRgb, [255, 255, 255]) ? '#0B1220' : '#FFFFFF';
   return {
     primary: colors.primary,
     secondary: colors.secondary,
-    accent: toHex(accentRgb),
-    onAccent,
+    accentLight: toHex(light),
+    onAccentLight: onColor(light),
+    accentDark: toHex(dark),
+    onAccentDark: onColor(dark),
   };
 }

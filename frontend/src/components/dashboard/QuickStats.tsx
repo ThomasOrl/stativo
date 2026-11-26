@@ -1,20 +1,16 @@
-import { Home, Plane, Shield, Target, ShieldAlert, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Card, Unavailable } from '@/components/common/Card';
 import type { Record3, SeasonStats } from '@/services/statisticsService';
 import { formatDecimal, formatPercent } from '@/utils/format';
 
-function Row({ icon: Icon, label, value, detail }: { icon: LucideIcon; label: string; value: ReactNode; detail?: ReactNode }) {
+function Row({ label, value, detail }: { label: string; value: ReactNode; detail?: ReactNode }) {
   return (
-    <li className="flex items-center gap-3 py-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card-hi text-accent">
-        <Icon className="size-4" aria-hidden="true" />
-      </span>
+    <li className="flex min-h-14 items-center gap-3 px-4 py-3 sm:px-5">
       <span className="min-w-0 flex-1">
-        <span className="block text-sm">{label}</span>
-        {detail && <span className="block text-xs text-muted">{detail}</span>}
+        <span className="block text-[0.95rem]">{label}</span>
+        {detail && <span className="mt-0.5 block text-[0.8rem] text-muted">{detail}</span>}
       </span>
-      <span className="tabular font-display text-2xl font-bold">{value}</span>
+      <span className="figure text-2xl">{value}</span>
     </li>
   );
 }
@@ -23,31 +19,25 @@ function RecordBar({ r }: { r: Record3 }) {
   if (r.played === 0) return null;
   const pct = (n: number) => `${(n / r.played) * 100}%`;
   return (
-    <span className="mt-1.5 flex h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-bg" aria-hidden="true">
-      <span className="bg-win" style={{ width: pct(r.won) }} />
-      <span className="bg-draw" style={{ width: pct(r.drawn) }} />
-      <span className="bg-loss" style={{ width: pct(r.lost) }} />
+    <span className="mt-2 flex h-1 w-full max-w-44 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+      <span className="rounded-full bg-win" style={{ width: pct(r.won) }} />
+      <span className="rounded-full bg-draw/60" style={{ width: pct(r.drawn) }} />
+      <span className="rounded-full bg-loss" style={{ width: pct(r.lost) }} />
     </span>
   );
 }
 
-const recordText = (r: Record3) => (r.played ? `${r.won}W ${r.drawn}D ${r.lost}L, ${r.goalsFor}–${r.goalsAgainst} goals` : 'No match yet');
+const recordText = (r: Record3) => (r.played ? `${r.won}W ${r.drawn}D ${r.lost}L, goals ${r.goalsFor}–${r.goalsAgainst}` : 'No match yet');
 
 export function QuickStats({ stats }: { stats: SeasonStats }) {
   const dash = <Unavailable label="–" />;
   return (
-    <Card title="Quick stats">
-      <ul className="-my-1 divide-y divide-line">
-        <Row icon={Target} label="Goals scored per match" value={formatDecimal(stats.avgScored) ?? dash} />
-        <Row icon={ShieldAlert} label="Goals conceded per match" value={formatDecimal(stats.avgConceded) ?? dash} />
+    <Card title="Quick stats" flush>
+      <ul className="divide-y divide-line">
+        <Row label="Scored per match" value={formatDecimal(stats.avgScored) ?? dash} />
+        <Row label="Conceded per match" value={formatDecimal(stats.avgConceded) ?? dash} />
+        <Row label="Clean sheets" value={stats.played ? stats.cleanSheets : dash} detail={stats.played ? `in ${stats.played} matches` : undefined} />
         <Row
-          icon={Shield}
-          label="Clean sheets"
-          value={stats.played ? stats.cleanSheets : dash}
-          detail={stats.played ? `in ${stats.played} matches` : undefined}
-        />
-        <Row
-          icon={Home}
           label="At home"
           value={formatPercent(stats.home.winRate) ?? dash}
           detail={
@@ -58,7 +48,6 @@ export function QuickStats({ stats }: { stats: SeasonStats }) {
           }
         />
         <Row
-          icon={Plane}
           label="Away"
           value={formatPercent(stats.away.winRate) ?? dash}
           detail={

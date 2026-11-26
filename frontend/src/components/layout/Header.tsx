@@ -1,10 +1,8 @@
 import { seasonLabel } from '@shared/domain';
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
-import { RefreshCw, Settings } from 'lucide-react';
-import { Link } from 'react-router';
+import { RefreshCw } from 'lucide-react';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { DemoNotice } from '@/components/common/DemoNotice';
-import { StativoMark } from '@/components/common/StativoLogo';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useLastSync } from '@/hooks/useLastSync';
 import { useNow } from '@/hooks/useNow';
@@ -18,52 +16,43 @@ export function Header() {
   const lastSync = useLastSync();
   const fetching = useIsFetching() > 0;
   const queryClient = useQueryClient();
-  const synced = lastSync ? `synced ${formatRelative(lastSync, now)}` : 'not synced yet';
-  const refresh = () => void queryClient.invalidateQueries();
+  const synced = lastSync ? `Synced ${formatRelative(lastSync, now)}` : 'Not synced yet';
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur supports-backdrop-filter:bg-bg/75">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8 lg:py-4">
-        <Link to="/" className="shrink-0 text-brand lg:hidden" aria-label="STATIVO dashboard">
-          <StativoMark className="size-7" />
-        </Link>
-
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
-          <ClubLogo src={club.logo} name={club.name} className="size-9 sm:size-11" />
+    <header className="sticky top-0 z-20 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl supports-backdrop-filter:bg-bg/70">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-10 lg:py-4">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <ClubLogo src={club.logo} name={club.name} className="size-9 sm:size-10" />
           <div className="min-w-0">
-            <p className="truncate font-display text-lg leading-tight font-semibold sm:text-2xl">{club.name}</p>
-            <p className="truncate text-xs text-muted sm:hidden">
-              {seasonLabel(season)}, {formatDate(new Date(now).toISOString())}
-            </p>
-            <p className="hidden truncate text-sm text-muted sm:block">
-              Season {seasonLabel(season)}, {formatToday(new Date(now))}
+            <p className="truncate text-[1.05rem] leading-tight font-semibold tracking-[-0.01em] sm:text-lg">{club.name}</p>
+            <p className="truncate text-xs text-muted sm:text-[0.8rem]">
+              <span className="sm:hidden">
+                {seasonLabel(season)}, {formatDate(new Date(now).toISOString())}
+              </span>
+              <span className="hidden sm:inline">
+                Season {seasonLabel(season)}, {formatToday(new Date(now))}
+              </span>
             </p>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <DemoNotice compact />
+          <DemoNotice />
           <button
             type="button"
-            onClick={refresh}
-            className="flex items-center gap-1.5 rounded-full text-xs text-muted hover:text-ink max-sm:h-10 max-sm:border max-sm:border-line max-sm:px-3"
+            onClick={() => void queryClient.invalidateQueries()}
+            className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs text-muted transition-colors hover:text-ink"
             title={lastSync ? `Last sync ${new Date(lastSync).toLocaleString()}` : undefined}
-            aria-label={`Refresh data, ${synced}`}
+            aria-label={`Refresh data. ${synced}`}
           >
-            <RefreshCw className={fetching ? 'size-4 animate-spin motion-reduce:animate-none sm:size-3.5' : 'size-4 sm:size-3.5'} aria-hidden="true" />
-            {/* Phones get a compact age next to the icon; the full label is the accessible name. */}
+            <RefreshCw className={fetching ? 'size-3.5 animate-spin motion-reduce:animate-none' : 'size-3.5'} aria-hidden="true" />
             <span className="tabular sm:hidden" aria-hidden="true">
               {lastSync ? shortAge(lastSync, now) : '–'}
             </span>
-            <span className="hidden sm:inline">{synced.charAt(0).toUpperCase() + synced.slice(1)}</span>
+            <span className="hidden sm:inline" aria-hidden="true">
+              {synced}
+            </span>
           </button>
-          <Link
-            to="/settings"
-            className="hidden size-9 place-items-center rounded-full border border-line text-muted hover:bg-card hover:text-ink sm:grid"
-            aria-label="Settings"
-          >
-            <Settings className="size-4" aria-hidden="true" />
-          </Link>
         </div>
       </div>
     </header>

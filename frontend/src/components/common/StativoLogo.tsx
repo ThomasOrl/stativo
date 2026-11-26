@@ -4,25 +4,17 @@ import clsx from 'clsx';
 export function StativoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <path d="M6 26V8h20v18" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M6 8l4 5h12l4-5" fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth="1.4" strokeLinejoin="round" />
-      <circle cx="16" cy="21.5" r="3.2" className="fill-brand-2" />
+      <path d="M7 25V8.5h18V25" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="16" cy="20.5" r="2.6" fill="currentColor" opacity=".55" />
     </svg>
   );
 }
 
-export function StativoLogo({ className, size = 'md' }: { className?: string; size?: 'md' | 'lg' }) {
+export function StativoLogo({ className }: { className?: string }) {
   return (
-    <span className={clsx('inline-flex items-center gap-2 text-brand', className)} aria-label="STATIVO">
-      <StativoMark className={size === 'lg' ? 'size-11' : 'size-7'} />
-      <span
-        className={clsx(
-          'font-display font-bold tracking-[0.06em] text-ink',
-          size === 'lg' ? 'text-4xl' : 'text-[1.4rem] leading-none',
-        )}
-      >
-        STATIVO
-      </span>
+    <span className={clsx('inline-flex items-center gap-2 text-ink', className)} aria-label="STATIVO">
+      <StativoMark className="size-6 text-brand" />
+      <span className="text-[0.95rem] font-semibold tracking-[0.18em]">STATIVO</span>
     </span>
   );
 }

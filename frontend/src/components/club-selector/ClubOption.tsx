@@ -1,0 +1,40 @@
+import type { ClubSummary } from '@shared/domain';
+import clsx from 'clsx';
+import { Check } from 'lucide-react';
+import { ClubLogo } from '@/components/common/ClubLogo';
+import { CountryFlag } from '@/components/common/CountryFlag';
+
+interface Props {
+  club: ClubSummary;
+  selected: boolean;
+  onSelect: (club: ClubSummary) => void;
+  /** Hide the country/league line when the surrounding league already says it. */
+  showMeta?: boolean;
+}
+
+/** One row of a grouped list. Separators come from the parent list. */
+export function ClubOption({ club, selected, onSelect, showMeta = true }: Props) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(club)}
+      aria-pressed={selected}
+      className={clsx(
+        'flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-card-hi active:bg-card-hi',
+        selected && 'bg-card-hi',
+      )}
+    >
+      <ClubLogo src={club.logo} name={club.name} className="size-7" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[0.95rem]">{club.name}</span>
+        {showMeta && (
+          <span className="flex items-center gap-1.5 truncate text-[0.8rem] text-muted">
+            <CountryFlag flag={club.countryFlag} />
+            <span className="truncate">{[club.country, club.league?.name].filter(Boolean).join(', ') || 'Country unavailable'}</span>
+          </span>
+        )}
+      </span>
+      {selected && <Check className="size-4.5 shrink-0 text-accent" strokeWidth={2.4} aria-label="Selected" />}
+    </button>
+  );
+}

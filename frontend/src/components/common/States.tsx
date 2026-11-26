@@ -1,10 +1,10 @@
 import clsx from 'clsx';
-import { AlertTriangle, RotateCw } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ApiError } from '@/services/footballApi';
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={clsx('animate-pulse rounded-lg bg-card-hi/70 motion-reduce:animate-none', className)} aria-hidden="true" />;
+  return <div className={clsx('animate-pulse rounded-lg bg-card-hi motion-reduce:animate-none', className)} aria-hidden="true" />;
 }
 
 export function errorMessage(error: unknown): string {
@@ -15,16 +15,13 @@ export function errorMessage(error: unknown): string {
 
 export function ErrorState({ error, onRetry, compact }: { error: unknown; onRetry?: () => void; compact?: boolean }) {
   return (
-    <div role="alert" className={clsx('flex flex-col items-start gap-3', compact ? 'py-2' : 'py-6')}>
-      <p className="flex items-start gap-2 text-sm text-muted">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-loss" aria-hidden="true" />
-        {errorMessage(error)}
-      </p>
+    <div role="alert" className={clsx('flex flex-col items-start gap-3', compact ? 'py-2' : 'py-4')}>
+      <p className="text-sm text-muted">{errorMessage(error)}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink hover:bg-card-hi"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-sm font-medium hover:bg-card-hi"
         >
           <RotateCw className="size-3.5" aria-hidden="true" />
           Try again
@@ -35,5 +32,5 @@ export function ErrorState({ error, onRetry, compact }: { error: unknown; onRetr
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <p className="py-4 text-sm text-muted">{children}</p>;
+  return <p className="py-2 text-sm text-muted">{children}</p>;
 }

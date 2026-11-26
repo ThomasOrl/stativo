@@ -1,18 +1,25 @@
 import type { ClubSummary } from '@shared/domain';
 import { useQueryClient } from '@tanstack/react-query';
-import { Database, LogOut } from 'lucide-react';
+import clsx from 'clsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ClubSearch } from '@/components/club-selector/ClubSearch';
 import { Card } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { useClub, useSelectedClub } from '@/context/ClubContext';
+import { useTheme, type Appearance } from '@/context/ThemeContext';
 import { useProviderInfo } from '@/hooks/useFootballData';
 import { formatDate } from '@/utils/format';
+
+const APPEARANCES: Array<{ id: Appearance; label: string }> = [
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+];
 
 export function SettingsPage() {
   const club = useSelectedClub();
   const { favourite, selectClub, clearClub } = useClub();
+  const { appearance, setAppearance } = useTheme();
   const { data: provider } = useProviderInfo();
   const [changing, setChanging] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
@@ -32,17 +39,17 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      <h1 className="font-display text-4xl font-bold">Settings</h1>
+    <div className="mx-auto flex max-w-2xl flex-col gap-7">
+      <h1 className="px-1 text-[1.75rem] font-semibold">Settings</h1>
 
-      <Card title="Your club">
-        <div className="flex flex-wrap items-center gap-4">
-          <ClubLogo src={club.logo} name={club.name} className="size-14" />
+      <Card title="Your club" flush>
+        <div className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
+          <ClubLogo src={club.logo} name={club.name} className="size-11" />
           <div className="min-w-0 flex-1">
-            <p className="font-display text-2xl font-semibold">{club.name}</p>
-            <p className="text-sm text-muted">
+            <p className="truncate font-semibold">{club.name}</p>
+            <p className="truncate text-[0.8rem] text-muted">
               {[club.country, club.league?.name].filter(Boolean).join(', ')}
-              {favourite && `. Chosen ${formatDate(favourite.selectedAt, { day: 'numeric', month: 'long', year: 'numeric' })}`}
+              {favourite && `, since ${formatDate(favourite.selectedAt, { day: 'numeric', month: 'short', year: 'numeric' })}`}
             </p>
           </div>
           <button
@@ -51,48 +58,52 @@ export function SettingsPage() {
               setChanging((v) => !v);
               setSaved(null);
             }}
-            className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:brightness-110"
+            className="h-9 shrink-0 rounded-full border border-line px-3.5 text-sm font-medium transition-colors hover:bg-card-hi"
             aria-expanded={changing}
           >
-            {changing ? 'Keep current club' : 'Change club'}
+            {changing ? 'Cancel' : 'Change'}
           </button>
         </div>
         {saved && (
-          <p role="status" className="mt-4 text-sm text-win">
+          <p role="status" className="border-t border-line px-4 py-3 text-sm text-win sm:px-5">
             {saved}
           </p>
         )}
-        {changing && (
-          <div className="mt-5 border-t border-line pt-5">
-            <ClubSearch onSelect={change} selectedId={club.id} autoFocus="desktop" />
-          </div>
-        )}
       </Card>
+      {changing && <ClubSearch onSelect={change} selected={club} />}
 
-      <Card title="Data source">
-        <div className="flex items-start gap-3 text-sm">
-          <Database className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
-          <div>
-            <p className="font-medium">{provider?.label ?? 'Loading…'}</p>
-            <p className="mt-1 text-muted">
-              {provider?.isDemo
-                ? 'You are viewing fictional demo data: every club, player and result is invented to preview STATIVO. Real data arrives once a football data provider is connected on the server.'
-                : 'Live data from the football data provider. Information the provider does not supply is shown as unavailable.'}
-            </p>
+      <Card title="Appearance" flush>
+        <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
+          <span className="text-[0.95rem]">Theme</span>
+          <div className="flex rounded-lg bg-card-hi p-0.5" role="radiogroup" aria-label="Theme">
+            {APPEARANCES.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                role="radio"
+                aria-checked={appearance === a.id}
+                onClick={() => setAppearance(a.id)}
+                className={clsx('h-8 rounded-md px-3.5 text-sm transition-colors', appearance === a.id ? 'bg-card font-medium shadow-xs' : 'text-muted')}
+              >
+                {a.label}
+              </button>
+            ))}
           </div>
         </div>
       </Card>
 
-      <Card title="Saved on this device">
-        <p className="text-sm text-muted">
-          STATIVO stores your club in this browser only. Accounts and sync across devices will come later.
+      <Card title="Data source">
+        <p className="text-[0.95rem] font-medium">{provider?.label ?? 'Loading…'}</p>
+        <p className="mt-1 text-sm text-muted">
+          {provider?.isDemo
+            ? 'Every club, player and result shown is fictional, to preview STATIVO. Real data arrives once a football data provider is connected on the server.'
+            : 'Live data from the football data provider. Information it does not supply is shown as unavailable.'}
         </p>
-        <button
-          type="button"
-          onClick={reset}
-          className="mt-4 inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-loss hover:text-loss"
-        >
-          <LogOut className="size-4" aria-hidden="true" />
+      </Card>
+
+      <Card title="On this device" flush>
+        <p className="px-4 pt-4 text-sm text-muted sm:px-5">Your club and theme are saved in this browser only. Accounts and sync across devices will come later.</p>
+        <button type="button" onClick={reset} className="w-full px-4 py-3.5 text-left text-[0.95rem] text-loss transition-colors hover:bg-card-hi sm:px-5">
           Clear my preferences
         </button>
       </Card>

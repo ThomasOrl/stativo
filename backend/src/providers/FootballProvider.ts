@@ -3,6 +3,7 @@ import type {
   ClubSummary,
   Fixture,
   FixtureDetail,
+  LeagueSummary,
   Player,
   ProviderInfo,
   StandingTable,
@@ -15,6 +16,9 @@ import type {
 export interface FootballProvider {
   info(): ProviderInfo;
   searchClubs(query: string): Promise<ClubSummary[]>;
+  /** Leagues offered to browse clubs from (onboarding). */
+  listLeagues(): Promise<LeagueSummary[]>;
+  getLeagueClubs(leagueId: string, season: number): Promise<ClubSummary[]>;
   getClub(clubId: string): Promise<ClubSummary | null>;
   getClubSeasons(clubId: string): Promise<number[]>;
   getClubCompetitions(clubId: string, season: number): Promise<ClubCompetition[]>;

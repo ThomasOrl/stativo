@@ -17,20 +17,19 @@ import { formatDate, formatLongDate, formatRelative, formatTime } from '@/utils/
 function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
   const started = f.status !== 'scheduled' && f.score.home !== null;
   return (
-    <section className="club-sash overflow-hidden rounded-hero border border-line">
-      <div className="flex flex-wrap items-center gap-2 px-5 pt-5 text-sm text-muted sm:px-8">
-        {f.competition.logo && <img src={f.competition.logo} alt="" className="size-5" />}
-        <span>
-          {f.competition.name}
-          {f.competition.round && `, ${f.competition.round}`}
-        </span>
-      </div>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 px-3 py-6 sm:items-center sm:gap-3 sm:px-8 sm:py-8">
+    <section className="club-band overflow-hidden rounded-hero border border-line bg-card shadow-hero">
+      <p className="truncate px-5 pt-5 pl-7 text-[0.8rem] text-muted sm:px-8 sm:pl-10">
+        {f.competition.name}
+        {f.competition.round && `, ${f.competition.round}`}
+      </p>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-7 pl-6 sm:gap-6 sm:px-8 sm:py-9 sm:pl-10">
         {[f.home, null, f.away].map((team, i) =>
           team ? (
-            <div key={team.id} className="flex flex-col items-center gap-2 text-center">
-              <ClubLogo src={team.logo} name={team.name} className="size-14 sm:size-20" />
-              <p className={clsx('font-display text-base leading-tight font-semibold text-balance sm:text-2xl', team.id !== clubId && 'text-ink/80')}>{team.name}</p>
+            <div key={team.id} className="flex min-w-0 flex-col items-center gap-2.5 text-center">
+              <ClubLogo src={team.logo} name={team.name} className="size-14 sm:size-18" />
+              <p className={clsx('max-w-full text-[0.9rem] leading-snug text-balance sm:text-base', team.id === clubId ? 'font-semibold' : 'text-ink/80')}>
+                {team.name}
+              </p>
             </div>
           ) : (
             <div key={`centre-${i}`} className="flex flex-col items-center gap-2">
@@ -39,25 +38,31 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
               ) : (
                 <span className="text-xs text-muted">{f.status === 'finished' ? 'Full time' : f.status === 'scheduled' ? formatTime(f.kickoff) : f.status}</span>
               )}
-              <p className="tabular font-display text-5xl leading-none font-bold sm:text-7xl">
+              <p className="figure text-[3.25rem] whitespace-nowrap sm:text-7xl">
                 {started ? (
                   <>
                     {f.score.home}
-                    <span className="mx-1.5 text-muted">:</span>
+                    <span className="mx-1.5 text-faint sm:mx-3">–</span>
                     {f.score.away}
                   </>
                 ) : (
-                  <span className="text-muted">vs</span>
+                  <span className="text-2xl font-normal tracking-normal text-faint">vs</span>
                 )}
               </p>
-              {f.penalties && <p className="text-xs text-muted">Penalties {f.penalties.home}–{f.penalties.away}</p>}
+              {f.penalties && (
+                <p className="text-xs text-muted">
+                  Penalties {f.penalties.home}–{f.penalties.away}
+                </p>
+              )}
             </div>
           ),
         )}
       </div>
-      <div className="border-t border-white/10 bg-bg/30 px-5 py-3 text-center text-sm text-ink/90 sm:px-8">
-        <span className="sm:hidden">{`${formatDate(f.kickoff)}, ${formatTime(f.kickoff)}`}</span>
-        <span className="hidden sm:inline">{`${formatLongDate(f.kickoff)}, ${formatTime(f.kickoff)}`}</span>
+      <div className="border-t border-line px-5 py-3.5 pl-7 text-center text-[0.8rem] text-muted sm:px-8 sm:pl-10">
+        <span className="text-ink">
+          <span className="sm:hidden">{`${formatDate(f.kickoff)}, ${formatTime(f.kickoff)}`}</span>
+          <span className="hidden sm:inline">{`${formatLongDate(f.kickoff)}, ${formatTime(f.kickoff)}`}</span>
+        </span>
         {', '}
         {f.venue?.name ?? 'venue not available'}
         {f.venue?.city && ` (${f.venue.city})`}
@@ -167,11 +172,11 @@ function StatRow({ label, pair, suffix = '' }: { label: string; pair: StatPair; 
         </span>
       </div>
       <div className="mt-1.5 flex h-1.5 gap-1" aria-hidden="true">
-        <span className="flex flex-1 justify-end overflow-hidden rounded-full bg-bg">
+        <span className="flex flex-1 justify-end overflow-hidden rounded-full bg-card-hi">
           <span className="rounded-full bg-accent" style={{ width: `${homePct}%` }} />
         </span>
-        <span className="flex-1 overflow-hidden rounded-full bg-bg">
-          <span className="block h-full rounded-full bg-muted" style={{ width: `${100 - homePct}%` }} />
+        <span className="flex-1 overflow-hidden rounded-full bg-card-hi">
+          <span className="block h-full rounded-full bg-faint" style={{ width: `${100 - homePct}%` }} />
         </span>
       </div>
     </div>
@@ -238,7 +243,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
 
 function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: Array<{ id: T; label: string }>; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="grid auto-cols-fr grid-flow-col rounded-full border border-line bg-surface p-1">
+    <div role="tablist" aria-label={label} className="grid auto-cols-fr grid-flow-col rounded-xl bg-card-hi p-1">
       {options.map((o) => (
         <button
           key={o.id}
@@ -247,8 +252,8 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
           className={clsx(
-            'min-h-10 truncate rounded-full px-3 text-sm font-medium transition-colors',
-            value === o.id ? 'bg-card-hi text-ink' : 'text-muted active:text-ink',
+            'min-h-9 truncate rounded-lg px-3 text-sm transition-colors',
+            value === o.id ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted active:text-ink',
           )}
         >
           {o.label}
@@ -286,7 +291,7 @@ export function MatchDetailsPage() {
       <div className="flex flex-col gap-5">
         {back}
         <Skeleton className="h-72 rounded-hero" />
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
           <Skeleton className="h-80 rounded-card" />
           <Skeleton className="h-80 rounded-card" />
         </div>
@@ -316,14 +321,15 @@ export function MatchDetailsPage() {
       <div className="flex items-center justify-between">
         {back}
         <p className="mb-4 text-xs text-muted">
-          {isLive(f.status) ? 'Refreshing every 30 seconds, ' : ''}updated {formatRelative(query.data.meta.fetchedAt)}
+          {isLive(f.status) ? 'Refreshing every 30 seconds, updated ' : 'Updated '}
+          {formatRelative(query.data.meta.fetchedAt)}
         </p>
       </div>
       <MatchHeader f={f} clubId={club.id} />
       <div className="lg:hidden">
         <Segmented label="Match sections" value={tab} options={TABS} onChange={setTab} />
       </div>
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
         <Card title="Match timeline" className={pane('timeline')}>
           <Timeline f={f} />
         </Card>

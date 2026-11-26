@@ -15,9 +15,9 @@ import { computeSeasonStats, recentForm } from '@/services/statisticsService';
 
 function DashboardSkeleton() {
   return (
-    <div className="grid gap-5 lg:grid-cols-3" aria-busy="true" aria-label="Loading dashboard">
-      <Skeleton className="h-80 rounded-hero lg:col-span-2" />
-      <div className="flex flex-col gap-5">
+    <div className="grid grid-cols-1 gap-7 lg:grid-cols-3 lg:gap-x-6" aria-busy="true" aria-label="Loading dashboard">
+      <Skeleton className="h-72 rounded-hero lg:col-span-2" />
+      <div className="flex flex-col gap-7">
         <Skeleton className="h-40 rounded-card" />
         <Skeleton className="h-36 rounded-card" />
       </div>
@@ -58,11 +58,11 @@ export function DashboardPage() {
   const latest = derived.form.find((m) => m.fixture.id !== derived.featured?.id) ?? null;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-7 lg:grid-cols-3 lg:gap-x-6">
       <div className="lg:col-span-2">
         <NextMatchHero fixture={derived.featured} clubId={club.id} />
       </div>
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-7">
         <LatestMatchCard match={latest} />
         <RecentForm matches={derived.form} />
       </div>

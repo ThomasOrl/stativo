@@ -17,8 +17,8 @@ function Standing({ c }: { c: ClubCompetition }) {
   if (c.position !== null) {
     return (
       <div className="text-right">
-        <p className="tabular font-display text-3xl leading-none font-bold">{ordinal(c.position)}</p>
-        <p className="mt-1 text-xs text-muted">
+        <p className="figure text-2xl">{ordinal(c.position)}</p>
+        <p className="mt-1 text-[0.7rem] text-muted">
           {c.tableSize ? `of ${c.tableSize}` : null}
           {c.points !== null && `${c.tableSize ? ', ' : ''}${c.points} pts`}
         </p>
@@ -26,33 +26,26 @@ function Standing({ c }: { c: ClubCompetition }) {
     );
   }
   if (c.stage) {
-    return (
-      <span
-        className={clsx(
-          'max-w-32 rounded-full px-2.5 py-1 text-center text-xs leading-tight font-medium sm:max-w-none',
-          c.active === false ? 'bg-white/5 text-muted' : 'bg-accent/15 text-accent',
-        )}
-      >
-        {c.stage}
-      </span>
-    );
+    return <span className={clsx('max-w-32 text-right text-[0.8rem] leading-snug sm:max-w-none', c.active === false ? 'text-muted' : 'font-medium text-accent')}>{c.stage}</span>;
   }
   return <span className="text-xs text-faint">No position yet</span>;
 }
 
 export function CompetitionOverview({ competitions }: { competitions: ClubCompetition[] }) {
   return (
-    <Card title="Competitions">
+    <Card title="Competitions" flush>
       {competitions.length === 0 ? (
-        <EmptyState>The data source lists no competition for this club this season.</EmptyState>
+        <div className="px-4 py-3">
+          <EmptyState>The data source lists no competition for this club this season.</EmptyState>
+        </div>
       ) : (
-        <ul className="-my-1 divide-y divide-line">
+        <ul className="divide-y divide-line">
           {competitions.map((c) => (
-            <li key={c.id} className="flex items-center gap-4 py-3.5">
-              <ClubLogo src={c.logo} name={c.name} className="size-9" />
+            <li key={c.id} className="flex min-h-16 items-center gap-3.5 px-4 py-3 sm:px-5">
+              <ClubLogo src={c.logo} name={c.name} className="size-8" />
               <div className="min-w-0 flex-1">
-                <p className="leading-snug font-semibold">{c.name}</p>
-                <p className="text-xs text-muted">
+                <p className="text-[0.95rem] leading-snug font-medium">{c.name}</p>
+                <p className="text-[0.8rem] text-muted">
                   {TYPE_LABEL[c.type]}
                   {c.position !== null && c.stage ? `, ${c.stage}` : ''}
                   {c.played !== null ? `, ${c.played} played` : ''}

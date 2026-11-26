@@ -40,6 +40,15 @@ export interface ClubSummary extends TeamRef {
   venue: Venue | null;
 }
 
+/** A league offered for browsing clubs during onboarding. */
+export interface LeagueSummary {
+  id: string;
+  name: string;
+  country: string | null;
+  countryFlag: string | null;
+  logo: string | null;
+}
+
 export type CompetitionType = 'league' | 'cup' | 'continental' | 'supercup' | 'other';
 
 export interface CompetitionRef {

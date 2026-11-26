@@ -3,6 +3,7 @@ import type {
   ClubSummary,
   Fixture,
   FixtureDetail,
+  LeagueSummary,
   MatchStatus,
   Player,
   ProviderInfo,
@@ -91,6 +92,22 @@ export class DemoProvider implements FootballProvider {
         const league = c.leagueId ? DEMO_COMPETITIONS[c.leagueId]!.name : '';
         return [c.name, c.shortName, c.country, league].some((v) => normalize(v).includes(q));
       })
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((c) => this.toSummary(c));
+  }
+
+  async listLeagues(): Promise<LeagueSummary[]> {
+    return Object.entries(LEAGUE_FOR_COUNTRY).map(([country, id]) => ({
+      id,
+      name: DEMO_COMPETITIONS[id]!.name,
+      country,
+      countryFlag: COUNTRY_FLAGS[country] ?? null,
+      logo: demoLogoUrl(id),
+    }));
+  }
+
+  async getLeagueClubs(leagueId: string, _season: number): Promise<ClubSummary[]> {
+    return DEMO_CLUBS.filter((c) => c.leagueId === leagueId)
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((c) => this.toSummary(c));
   }

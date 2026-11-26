@@ -9,6 +9,8 @@ export const queryKeys = {
   provider: ['provider'] as const,
   search: (q: string) => ['clubs', 'search', q] as const,
   club: (id: string) => ['clubs', id] as const,
+  leagues: ['leagues'] as const,
+  leagueClubs: (id: string, season: number) => ['leagues', id, 'clubs', season] as const,
   fixtures: (id: string, season: number) => ['clubs', id, 'fixtures', season] as const,
   competitions: (id: string, season: number) => ['clubs', id, 'competitions', season] as const,
   fixture: (id: string) => ['fixtures', id] as const,
@@ -25,6 +27,20 @@ export function useClubSearch(query: string) {
     queryFn: ({ signal }) => clubService.search(query, signal),
     placeholderData: keepPreviousData,
     staleTime: 10 * 60_000,
+  });
+}
+
+export function useLeagues() {
+  return useQuery({ queryKey: queryKeys.leagues, queryFn: ({ signal }) => clubService.leagues(signal), staleTime: 60 * 60_000 });
+}
+
+/** Loaded lazily, only once the league is opened. */
+export function useLeagueClubs(leagueId: string, season: number, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.leagueClubs(leagueId, season),
+    queryFn: ({ signal }) => clubService.leagueClubs(leagueId, season, signal),
+    enabled,
+    staleTime: 60 * 60_000,
   });
 }
 

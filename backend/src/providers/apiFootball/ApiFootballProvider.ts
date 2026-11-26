@@ -12,6 +12,7 @@ import type {
   CompetitionType,
   Fixture,
   FixtureDetail,
+  LeagueSummary,
   Lineup,
   LineupPlayer,
   MatchEvent,
@@ -26,6 +27,7 @@ import type {
 } from '../../../../shared/domain';
 import { seasonForDate } from '../../../../shared/domain';
 import { colorsForApiFootballTeam } from '../../config/clubColors';
+import { FEATURED_API_FOOTBALL_LEAGUES } from '../../config/leagues';
 import { ProviderError, type FootballProvider } from '../FootballProvider';
 
 /* ---------- Raw response shapes (only the fields we use) ---------- */
@@ -196,6 +198,21 @@ export class ApiFootballProvider implements FootballProvider {
     if (query.trim().length < 3) return [];
     const teams = await this.get<RawTeam[]>('/teams', { search: query.trim() });
     return teams.map((t) => this.toSummary(t, null));
+  }
+
+  async listLeagues(): Promise<LeagueSummary[]> {
+    // One request for all current leagues, then keep the curated ones in display order.
+    const leagues = await this.get<RawLeague[]>('/leagues', { current: 'true', type: 'league' });
+    const byId = new Map(leagues.map((l) => [l.league.id, l]));
+    return FEATURED_API_FOOTBALL_LEAGUES.flatMap((id) => {
+      const l = byId.get(id);
+      return l ? [{ id: String(id), name: l.league.name, country: l.country.name, countryFlag: l.country.flag, logo: l.league.logo }] : [];
+    });
+  }
+
+  async getLeagueClubs(leagueId: string, season: number): Promise<ClubSummary[]> {
+    const teams = await this.get<RawTeam[]>('/teams', { league: leagueId, season });
+    return teams.map((t) => this.toSummary(t, null)).sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async getClub(clubId: string): Promise<ClubSummary | null> {

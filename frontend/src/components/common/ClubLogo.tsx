@@ -7,7 +7,7 @@ interface Props {
   className?: string;
 }
 
-/** Team crest with an initials fallback when the image is missing or broken. */
+/** Team or competition logo with an initials fallback when the image is missing or broken. */
 export function ClubLogo({ src, name, className = 'size-8' }: Props) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
@@ -20,11 +20,11 @@ export function ClubLogo({ src, name, className = 'size-8' }: Props) {
       .toUpperCase();
     return (
       <span
-        className={clsx('inline-grid shrink-0 place-items-center rounded-full bg-card-hi font-display font-bold text-muted', className)}
+        className={clsx('inline-grid shrink-0 place-items-center rounded-full border border-line bg-card-hi font-semibold text-muted', className)}
         role="img"
         aria-label={name}
       >
-        <span className="text-[0.7em]">{initials}</span>
+        <span className="text-[0.62em]">{initials}</span>
       </span>
     );
   }

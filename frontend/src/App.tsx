@@ -25,7 +25,7 @@ const queryClient = new QueryClient({
 function NotFound() {
   return (
     <div className="mx-auto max-w-md py-20 text-center">
-      <p className="font-display text-6xl font-bold">404</p>
+      <p className="figure text-6xl">404</p>
       <p className="mt-2 text-muted">This page does not exist.</p>
       <Link to="/" className="mt-6 inline-block font-medium text-accent hover:underline">
         Go to the dashboard

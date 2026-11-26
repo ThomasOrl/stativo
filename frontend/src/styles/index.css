@@ -2,55 +2,91 @@
 
 /*
  * STATIVO design tokens.
- * Brand colours are fixed; club colours are injected at runtime by
- * ThemeContext as --club-* variables and only ever used as accents.
+ * Light is the default theme; dark is opt-in via <html data-theme="dark">.
+ * Club colours are injected at runtime by ThemeContext (--club-*) and are
+ * only ever used as accents.
  */
 :root {
-  --club-primary: #4da3ff;
-  --club-secondary: #7cc4ff;
-  /* Club colour adjusted for legibility on dark surfaces. */
-  --club-accent: #4da3ff;
-  /* Text colour to place on top of --club-accent. */
-  --club-on-accent: #0b1220;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-hi: #f1f3f6;
+  --line: #e4e7ec;
+  --ink: #0b1220;
+  --muted: #5b6576;
+  --faint: #98a1ae;
+  --brand: #1d63d6;
+  --brand-2: #4da3ff;
+  --win: #15803d;
+  --draw: #7c8695;
+  --loss: #dc2626;
+  --live: #e11d48;
+  --shadow-hero: 0 1px 2px rgb(16 24 40 / 0.04), 0 12px 32px -12px rgb(16 24 40 / 0.12);
+
+  --club-primary: #1d63d6;
+  --club-secondary: #4da3ff;
+  --club-accent-light: #1d63d6;
+  --club-accent-dark: #4da3ff;
+  --club-on-accent-light: #ffffff;
+  --club-on-accent-dark: #0b1220;
+  --club-accent: var(--club-accent-light);
+  --club-on-accent: var(--club-on-accent-light);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b1220;
+  --surface: #0f1828;
+  --card: #131e31;
+  --card-hi: #1a2740;
+  --line: #22314a;
+  --ink: #f3f5f8;
+  --muted: #94a3b8;
+  --faint: #64748b;
+  --brand: #4da3ff;
+  --brand-2: #7cc4ff;
+  --win: #22c55e;
+  --draw: #8a94a3;
+  --loss: #f05252;
+  --live: #ff4d6a;
+  --shadow-hero: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --club-accent: var(--club-accent-dark);
+  --club-on-accent: var(--club-on-accent-dark);
   color-scheme: dark;
 }
 
-@theme {
-  --color-bg: #0b1220;
-  --color-surface: #111c2e;
-  --color-card: #17253a;
-  --color-card-hi: #1c2d45;
-  --color-line: #26364b;
-  --color-ink: #ffffff;
-  --color-muted: #94a3b8;
-  --color-faint: #64748b;
-  --color-brand: #4da3ff;
-  --color-brand-2: #7cc4ff;
-  --color-win: #22c55e;
-  --color-draw: #64748b;
-  --color-loss: #ef4444;
-  --color-live: #ff4d6a;
-
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;
-
-  --radius-hero: 1.75rem;
-  --radius-card: 1.125rem;
-}
-
 @theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-hi: var(--card-hi);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-win: var(--win);
+  --color-draw: var(--draw);
+  --color-loss: var(--loss);
+  --color-live: var(--live);
   --color-club: var(--club-primary);
   --color-club-2: var(--club-secondary);
   --color-accent: var(--club-accent);
   --color-on-accent: var(--club-on-accent);
+  --shadow-hero: var(--shadow-hero);
+}
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --radius-hero: 1.375rem;
+  --radius-card: 1rem;
 }
 
 @layer base {
   html {
-    background: var(--color-bg);
+    background: var(--bg);
     -webkit-text-size-adjust: 100%;
-  }
-  html {
     -webkit-tap-highlight-color: transparent;
   }
   a,
@@ -61,7 +97,12 @@
   body {
     @apply bg-bg font-sans text-ink antialiased;
     overscroll-behavior-y: none;
-    font-feature-settings: 'cv11', 'ss01';
+    letter-spacing: -0.005em;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     outline: 2px solid var(--club-accent);
@@ -69,7 +110,7 @@
     border-radius: 6px;
   }
   ::selection {
-    background: color-mix(in srgb, var(--club-accent) 40%, transparent);
+    background: color-mix(in srgb, var(--club-accent) 22%, transparent);
   }
 }
 
@@ -77,19 +118,24 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
-  /* The club sash: the one bold, club-coloured gesture in the interface. */
-  .club-sash {
-    background:
-      /* Cuts across the top-right corner only, so it never sits under text. */
-      linear-gradient(
-        to top right,
-        transparent 0 83%,
-        color-mix(in srgb, var(--club-primary) 75%, transparent) 83% 90%,
-        color-mix(in srgb, var(--club-secondary) 75%, transparent) 90% 93.5%,
-        transparent 93.5%
-      ),
-      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--club-primary) 22%, transparent), transparent 60%),
-      var(--color-card);
+  /* Large figures: light weight, tight tracking, like a watch dial. */
+  .figure {
+    font-variant-numeric: tabular-nums;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  /* The club band: the one club-coloured gesture, on hero cards only. */
+  .club-band {
+    position: relative;
+  }
+  .club-band::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 6px;
+    background: linear-gradient(to right, var(--club-primary) 0 4px, var(--club-secondary) 4px 6px);
+    box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
   }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);

@@ -41,6 +41,14 @@ export class FootballService {
     return this.wrap(`search:${query.toLowerCase()}`, 24 * HOUR, () => this.provider.searchClubs(query));
   }
 
+  listLeagues() {
+    return this.wrap('leagues', 24 * HOUR, () => this.provider.listLeagues());
+  }
+
+  getLeagueClubs(leagueId: string, season: number) {
+    return this.wrap(`league-clubs:${leagueId}:${season}`, 24 * HOUR, () => this.provider.getLeagueClubs(leagueId, season));
+  }
+
   getClub(id: string) {
     return this.wrap(`club:${id}`, 24 * HOUR, () => this.provider.getClub(id));
   }

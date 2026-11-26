@@ -39,6 +39,14 @@ export function apiRouter(service: FootballService): Router {
     res.json(await service.searchClubs(q));
   });
 
+  r.get('/leagues', async (_req, res) => {
+    res.json(await service.listLeagues());
+  });
+
+  r.get('/leagues/:id/clubs', async (req, res) => {
+    res.json(await service.getLeagueClubs(id(req.params.id), season(req.query.season, current())));
+  });
+
   r.get('/clubs/:id', async (req, res) => {
     res.json(found(await service.getClub(id(req.params.id)), 'Club'));
   });

@@ -1,23 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { BRAND_ACCENT, contrast, hexToRgb, resolveClubTheme } from './color';
+import { BRAND_ACCENT_DARK, BRAND_ACCENT_LIGHT, contrast, hexToRgb, resolveClubTheme } from './color';
 
-const surface = hexToRgb('#17253A')!;
+const white = hexToRgb('#FFFFFF')!;
+const darkCard = hexToRgb('#131E31')!;
 
 describe('resolveClubTheme', () => {
-  it('falls back to the STATIVO accent without club colours', () => {
-    expect(resolveClubTheme(null).accent).toBe(BRAND_ACCENT);
+  it('falls back to the STATIVO blues without club colours', () => {
+    const t = resolveClubTheme(null);
+    expect([t.accentLight, t.accentDark]).toEqual([BRAND_ACCENT_LIGHT, BRAND_ACCENT_DARK]);
   });
 
-  it('uses the vivid gold for a white kit', () => {
-    expect(resolveClubTheme({ primary: '#FFFFFF', secondary: '#1E2A5A', accent: '#C9A227' }).accent).toBe('#C9A227');
+  it('uses the navy of a white kit on light surfaces', () => {
+    expect(resolveClubTheme({ primary: '#FFFFFF', secondary: '#1E2A5A', accent: '#C9A227' }).accentLight).toBe('#1E2A5A');
   });
 
-  it('lightens a dark navy until it is legible on cards', () => {
-    const { accent } = resolveClubTheme({ primary: '#004D98', secondary: '#A50044' });
-    expect(contrast(hexToRgb(accent)!, surface)).toBeGreaterThanOrEqual(3);
+  it('keeps every accent legible in both themes', () => {
+    for (const colors of [
+      { primary: '#004D98', secondary: '#A50044' },
+      { primary: '#FACC15', secondary: '#111827' },
+      { primary: '#6CABDD', secondary: '#1C2C5B' },
+    ]) {
+      const t = resolveClubTheme(colors);
+      expect(contrast(hexToRgb(t.accentLight)!, white)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hexToRgb(t.accentDark)!, darkCard)).toBeGreaterThanOrEqual(3);
+    }
   });
 
-  it('keeps the brand accent for monochrome kits', () => {
-    expect(resolveClubTheme({ primary: '#FFFFFF', secondary: '#000000' }).accent).toBe(BRAND_ACCENT);
+  it('keeps the brand blue for monochrome kits', () => {
+    expect(resolveClubTheme({ primary: '#FFFFFF', secondary: '#000000' }).accentLight).toBe(BRAND_ACCENT_LIGHT);
   });
 });

@@ -16,40 +16,30 @@ export function LatestMatchCard({ match }: { match: ClubPerspective | null }) {
     );
   }
   const { fixture, opponent, isHome, goalsFor, goalsAgainst, result } = match;
+  const pens = fixture.penalties && (isHome ? `${fixture.penalties.home}–${fixture.penalties.away}` : `${fixture.penalties.away}–${fixture.penalties.home}`);
 
   return (
-    <Card
-      title="Latest match"
-      action={
-        <Link to={`/match/${fixture.id}`} className="inline-flex items-center text-sm font-medium text-accent hover:underline">
-          Details
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </Link>
-      }
-    >
-      <div className="flex items-center gap-4">
-        <ClubLogo src={opponent.logo} name={opponent.name} className="size-12" />
+    <Card title="Latest match" flush>
+      <Link to={`/match/${fixture.id}`} className="flex items-center gap-3.5 px-4 py-4 transition-colors hover:bg-card-hi sm:px-5">
+        <ResultBadge result={result} />
+        <ClubLogo src={opponent.logo} name={opponent.name} className="size-9" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-xl font-semibold">
-            <span className="mr-1.5 font-sans text-sm font-normal text-muted">{isHome ? 'vs' : 'at'}</span>
-            {opponent.name}
+          <p className="truncate text-[0.95rem]">
+            <span className="text-muted">{isHome ? 'vs ' : 'at '}</span>
+            <span className="font-medium">{opponent.name}</span>
           </p>
-          <p className="truncate text-xs text-muted">{fixture.competition.name}</p>
+          <p className="truncate text-[0.8rem] text-muted">
+            {fixture.competition.name}, {formatDate(fixture.kickoff)}
+          </p>
         </div>
         <div className="text-right">
-          <p className="tabular font-display text-4xl leading-none font-bold" aria-label={`${RESULT_LABEL[result]}, ${goalsFor} to ${goalsAgainst}`}>
-            {goalsFor}
-            <span className="mx-1 text-muted">–</span>
-            {goalsAgainst}
+          <p className="figure text-[1.75rem]" aria-label={`${RESULT_LABEL[result]}, ${goalsFor} to ${goalsAgainst}`}>
+            {goalsFor}–{goalsAgainst}
           </p>
-          {fixture.penalties && <p className="mt-1 text-xs text-muted">Pens {isHome ? `${fixture.penalties.home}–${fixture.penalties.away}` : `${fixture.penalties.away}–${fixture.penalties.home}`}</p>}
+          {pens && <p className="mt-0.5 text-[0.7rem] text-muted">Pens {pens}</p>}
         </div>
-      </div>
-      <div className="mt-4 flex items-center gap-3 border-t border-line pt-4 text-sm">
-        <ResultBadge result={result} size="sm" />
-        <span className="font-medium">{RESULT_LABEL[result]}</span>
-        <span className="ml-auto text-muted">{formatDate(fixture.kickoff)}</span>
-      </div>
+        <ChevronRight className="size-4 shrink-0 text-faint" aria-hidden="true" />
+      </Link>
     </Card>
   );
 }

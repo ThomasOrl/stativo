@@ -39,3 +39,15 @@ describe('DemoProvider', () => {
     expect(clubs.every((c) => c.id.startsWith('demo-'))).toBe(true);
   });
 });
+
+describe('DemoProvider leagues', () => {
+  const provider = new DemoProvider({ now: () => new Date('2026-11-26T19:00:00Z') });
+
+  it('lists each fictional league with its own clubs', async () => {
+    const leagues = await provider.listLeagues();
+    expect(leagues.map((l) => l.id)).toEqual(['demo-apd', 'demo-lso']);
+    const clubs = await provider.getLeagueClubs('demo-lso', 2026);
+    expect(clubs).toHaveLength(10);
+    expect(clubs.every((c) => c.league?.id === 'demo-lso')).toBe(true);
+  });
+});
