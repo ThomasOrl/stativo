@@ -177,7 +177,14 @@ export class ApiFootballProvider implements FootballProvider {
   ) {}
 
   info(): ProviderInfo {
-    return { source: 'api-football', isDemo: false, label: 'API-Football', currentSeason: seasonForDate(new Date()) };
+    return {
+      source: 'api-football',
+      isDemo: false,
+      label: 'API-Football',
+      currentSeason: seasonForDate(new Date()),
+      attribution: null,
+      coverage: { fullSeason: true, previousSeasons: true, squads: true },
+    };
   }
 
   private async get<T>(path: string, params: Record<string, string | number>): Promise<T> {

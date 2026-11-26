@@ -8,7 +8,7 @@
  * The UI must render `null` as "unavailable", not as a number.
  */
 
-export type DataSource = 'demo' | 'api-football';
+export type DataSource = 'demo' | 'api-football' | 'sportscore';
 
 export interface ClubColors {
   primary: string;
@@ -201,6 +201,15 @@ export interface ProviderInfo {
   isDemo: boolean;
   label: string;
   currentSeason: number;
+  /** Credit the data source requires on every page that shows its data. */
+  attribution: { text: string; href: string } | null;
+  /** What the source can supply, so the UI never overstates its figures. */
+  coverage: {
+    /** False when only a recent window of fixtures is available, not the whole season. */
+    fullSeason: boolean;
+    previousSeasons: boolean;
+    squads: boolean;
+  };
 }
 
 export interface ApiMeta {

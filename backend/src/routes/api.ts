@@ -3,7 +3,7 @@ import { HttpError } from '../middleware/errors';
 import { demoLogoSvg } from '../providers/demo/logos';
 import type { FootballService } from '../services/footballService';
 
-const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+const ID_PATTERN = /^[A-Za-z0-9_-]{1,160}$/;
 
 function id(value: unknown, name = 'id'): string {
   if (typeof value !== 'string' || !ID_PATTERN.test(value)) throw new HttpError(400, 'invalid_parameter', `Invalid ${name}.`);

@@ -63,8 +63,7 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
           <span className="sm:hidden">{`${formatDate(f.kickoff)}, ${formatTime(f.kickoff)}`}</span>
           <span className="hidden sm:inline">{`${formatLongDate(f.kickoff)}, ${formatTime(f.kickoff)}`}</span>
         </span>
-        {', '}
-        {f.venue?.name ?? 'venue not available'}
+        {f.venue?.name && `, ${f.venue.name}`}
         {f.venue?.city && ` (${f.venue.city})`}
       </div>
     </section>

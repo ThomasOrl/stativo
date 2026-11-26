@@ -110,7 +110,8 @@ export function NextMatchHero({ fixture, clubId }: Props) {
             <span className="sm:hidden">{when(false)}</span>
             <span className="hidden sm:inline">{when(true)}</span>
           </span>
-          <span className="block truncate">{fixture.venue?.name ?? 'Venue not available'}</span>
+          {/* Some sources never provide venues: omit the line rather than repeat "not available". */}
+          {fixture.venue?.name && <span className="block truncate">{fixture.venue.name}</span>}
         </p>
         <Link
           to={`/match/${fixture.id}`}

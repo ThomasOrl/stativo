@@ -6,12 +6,14 @@ import { env } from './config/env';
 import { errorHandler, notFound } from './middleware/errors';
 import { ApiFootballProvider } from './providers/apiFootball/ApiFootballProvider';
 import { DemoProvider } from './providers/demo/DemoProvider';
+import { SportScoreProvider } from './providers/sportscore/SportScoreProvider';
 import type { FootballProvider } from './providers/FootballProvider';
 import { apiRouter } from './routes/api';
 import { FootballService } from './services/footballService';
 
 function createProvider(): FootballProvider {
   if (env.provider === 'api-football') return new ApiFootballProvider(env.apiFootball.key, env.apiFootball.baseUrl);
+  if (env.provider === 'sportscore') return new SportScoreProvider(env.sportscore.baseUrl, env.sportscore.userAgent);
   return new DemoProvider({ simulateLiveMatchday: env.demoLiveMatch });
 }
 

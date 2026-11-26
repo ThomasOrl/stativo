@@ -1,6 +1,7 @@
 import type { ClubSummary } from '@shared/domain';
 import { useNavigate } from 'react-router';
 import { ClubSearch } from '@/components/club-selector/ClubSearch';
+import { Attribution } from '@/components/common/Attribution';
 import { DemoNotice } from '@/components/common/DemoNotice';
 import { StativoLogo } from '@/components/common/StativoLogo';
 import { useClub } from '@/context/ClubContext';
@@ -35,6 +36,7 @@ export function WelcomePage() {
           </h2>
           <p className="mt-1 mb-5 text-sm text-muted">Your dashboard is built around it. You can change it at any time.</p>
           <ClubSearch onSelect={choose} selected={club} autoFocus="desktop" />
+          <Attribution className="mt-6 px-1" />
         </main>
       </div>
     </div>

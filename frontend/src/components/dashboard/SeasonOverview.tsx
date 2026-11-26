@@ -19,13 +19,27 @@ function Figure({ label, value, tone, emphasis }: { label: string; value: ReactN
   );
 }
 
-export function SeasonOverview({ stats }: { stats: SeasonStats }) {
+interface Props {
+  stats: SeasonStats;
+  /** False when the source only gives a recent window of matches, not the whole season. */
+  fullSeason: boolean;
+}
+
+export function SeasonOverview({ stats, fullSeason }: Props) {
   const gd = stats.goalDiff > 0 ? `+${stats.goalDiff}` : String(stats.goalDiff);
   const dash = <Unavailable label="–" />;
   return (
     <section aria-labelledby="season-overview">
       <h2 id="season-overview" className="mb-2 px-1 text-[0.95rem] font-semibold">
-        This season <span className="font-normal text-muted">in all competitions</span>
+        {fullSeason ? (
+          <>
+            This season <span className="font-normal text-muted">in all competitions</span>
+          </>
+        ) : (
+          <>
+            Recent matches <span className="font-normal text-muted">the last {stats.played} available, all competitions</span>
+          </>
+        )}
       </h2>
       {/* 1px gaps over the hairline colour draw the dividers at every breakpoint. */}
       <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-card border border-line bg-line xl:grid-cols-8">

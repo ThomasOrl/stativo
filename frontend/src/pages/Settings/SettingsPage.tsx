@@ -97,7 +97,9 @@ export function SettingsPage() {
         <p className="mt-1 text-sm text-muted">
           {provider?.isDemo
             ? 'Every club, player and result shown is fictional, to preview STATIVO. Real data arrives once a football data provider is connected on the server.'
-            : 'Live data from the football data provider. Information it does not supply is shown as unavailable.'}
+            : provider?.coverage.fullSeason === false
+              ? 'Real data. This source covers your club’s recent and upcoming matches, league tables and match events. Full-season history, squads and detailed match statistics are not available from it.'
+              : 'Live data from the football data provider. Information it does not supply is shown as unavailable.'}
         </p>
       </Card>
 

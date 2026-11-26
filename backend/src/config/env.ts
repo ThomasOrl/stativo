@@ -1,11 +1,11 @@
 import 'dotenv/config';
 
-export type ProviderName = 'demo' | 'api-football';
+export type ProviderName = 'demo' | 'api-football' | 'sportscore';
 
 function readProvider(): ProviderName {
   const raw = (process.env.FOOTBALL_PROVIDER ?? 'demo').trim().toLowerCase();
-  if (raw === 'demo' || raw === 'api-football') return raw;
-  throw new Error(`Unknown FOOTBALL_PROVIDER "${raw}". Use "demo" or "api-football".`);
+  if (raw === 'demo' || raw === 'api-football' || raw === 'sportscore') return raw;
+  throw new Error(`Unknown FOOTBALL_PROVIDER "${raw}". Use "demo", "sportscore" or "api-football".`);
 }
 
 export const env = {
@@ -18,6 +18,10 @@ export const env = {
   apiFootball: {
     key: process.env.API_FOOTBALL_KEY?.trim() ?? '',
     baseUrl: process.env.API_FOOTBALL_BASE_URL?.trim() || 'https://v3.football.api-sports.io',
+  },
+  sportscore: {
+    baseUrl: process.env.SPORTSCORE_BASE_URL?.trim() || 'https://sportscore.com',
+    userAgent: process.env.SPORTSCORE_USER_AGENT?.trim() || 'stativo/0.1',
   },
   demoLiveMatch: process.env.DEMO_LIVE_MATCH === 'true',
 } as const;

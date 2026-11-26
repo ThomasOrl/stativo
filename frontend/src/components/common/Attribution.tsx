@@ -1,0 +1,15 @@
+import clsx from 'clsx';
+import { useProviderInfo } from '@/hooks/useFootballData';
+
+/** Credit required by the data source's terms on every page showing its data. */
+export function Attribution({ className }: { className?: string }) {
+  const { data } = useProviderInfo();
+  if (!data?.attribution) return null;
+  return (
+    <p className={clsx('text-xs text-faint', className)}>
+      <a href={data.attribution.href} target="_blank" rel="noopener" className="underline-offset-2 hover:text-muted hover:underline">
+        {data.attribution.text}
+      </a>
+    </p>
+  );
+}

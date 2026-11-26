@@ -40,16 +40,14 @@ STATIVO is designed for phones first (390 px reference), and desktop builds on t
 
 The backend chooses the provider with `FOOTBALL_PROVIDER` in `backend/.env`.
 
-- **`demo`** (default): a deterministic world of **fictional** clubs, leagues, cups and
-  players. Every screen shows a "Demo data" marker. No real club ever gets an
-  invented result.
-- **`api-football`**: requires `API_FOOTBALL_KEY`. The adapter
-  (`backend/src/providers/apiFootball`) follows the v3 documentation but has
-  **not been verified with a real key yet**. Check the mappings marked `VERIFY`
-  and confirm which seasons and competitions your plan covers before relying on it.
+- **`sportscore`** (default): real data from [SportScore](https://sportscore.com/). It is free and needs no key, with about 10,000 requests a day per IP. Its terms require a visible "Powered by SportScore" link, which the app shows on every page.
+  - Covers recent and upcoming matches, live scores, league tables, match events and lineups.
+  - Does not cover full-season history, past seasons, squads, venues or detailed match statistics.
+  - Onboarding lists the leagues in `backend/src/config/sportscore.ts`.
+- **`demo`**: a deterministic world of **fictional** clubs. Every screen is labelled "Demo".
+- **`api-football`**: requires `API_FOOTBALL_KEY`. The adapter is not verified yet.
 
-The browser never calls the provider: the key stays on the server, and responses
-are cached with TTLs tuned to the match clock (30 s while live, minutes to hours otherwise).
+The browser never calls the provider directly. The backend caches responses, with TTLs that follow the match clock, and serves the last known data if the provider is temporarily unavailable.
 
 ## Architecture
 

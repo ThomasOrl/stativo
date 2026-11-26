@@ -8,7 +8,7 @@ import { QuickStats } from '@/components/dashboard/QuickStats';
 import { RecentForm } from '@/components/dashboard/RecentForm';
 import { SeasonOverview } from '@/components/dashboard/SeasonOverview';
 import { useSelectedClub } from '@/context/ClubContext';
-import { useClubCompetitions, useClubFixtures } from '@/hooks/useFootballData';
+import { useClubCompetitions, useClubFixtures, useProviderInfo } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
 import { pickFeaturedFixture } from '@/services/fixtureService';
 import { computeSeasonStats, recentForm } from '@/services/statisticsService';
@@ -33,6 +33,7 @@ export function DashboardPage() {
   const season = useCurrentSeason();
   const fixturesQuery = useClubFixtures(club.id, season);
   const competitionsQuery = useClubCompetitions(club.id, season);
+  const { data: provider } = useProviderInfo();
 
   const fixtures = fixturesQuery.data?.data;
   const derived = useMemo(() => {
@@ -68,7 +69,7 @@ export function DashboardPage() {
       </div>
 
       <div className="lg:col-span-3">
-        <SeasonOverview stats={derived.stats} />
+        <SeasonOverview stats={derived.stats} fullSeason={provider?.coverage.fullSeason ?? true} />
       </div>
 
       <div className="lg:col-span-2">
