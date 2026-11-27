@@ -13,6 +13,18 @@ export const formatLongDate = (iso: string) =>
 
 export const formatTime = (iso: string) => new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
+/** "December 2026", capitalised for headings (French and Spanish month names are lowercase). */
+export function formatMonth(date: Date): string {
+  const text = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(date);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Weekday names, Monday first. 1 Jan 2024 was a Monday. */
+export function weekdayNames(style: 'narrow' | 'short' | 'long'): string[] {
+  const f = new Intl.DateTimeFormat(LOCALE, { weekday: style });
+  return Array.from({ length: 7 }, (_, i) => f.format(new Date(2024, 0, 1 + i)));
+}
+
 export const formatToday = (now: Date) =>
   new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
 

@@ -4,7 +4,7 @@ import { useI18n } from '@/i18n';
 
 interface Props {
   /** Which section, so its title and planned content come from the dictionary. */
-  section: 'calendar' | 'statistics' | 'squad';
+  section: 'statistics' | 'squad';
 }
 
 /** Honest placeholder for sections scheduled for a later build phase. */

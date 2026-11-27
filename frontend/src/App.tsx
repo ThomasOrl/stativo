@@ -7,6 +7,7 @@ import { ClubProvider } from '@/context/ClubContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { I18nProvider, useI18n } from '@/i18n';
 import { ApiError } from '@/services/footballApi';
+import { CalendarPage } from '@/pages/Calendar/CalendarPage';
 import { DashboardPage } from '@/pages/Dashboard/DashboardPage';
 import { MatchDetailsPage } from '@/pages/MatchDetails/MatchDetailsPage';
 import { SeasonPage } from '@/pages/Season/SeasonPage';
@@ -47,7 +48,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <DashboardPage /> },
           { path: 'season', element: <SeasonPage /> },
-          { path: 'calendar', element: <UpcomingPage section="calendar" /> },
+          { path: 'calendar', element: <CalendarPage /> },
           { path: 'statistics', element: <UpcomingPage section="statistics" /> },
           { path: 'squad', element: <UpcomingPage section="squad" /> },
           { path: 'settings', element: <SettingsPage /> },
