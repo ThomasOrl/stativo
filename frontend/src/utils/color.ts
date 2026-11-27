@@ -5,7 +5,7 @@ type Rgb = [number, number, number];
 export const BRAND_ACCENT_LIGHT = '#1D63D6';
 export const BRAND_ACCENT_DARK = '#4DA3FF';
 const LIGHT_SURFACE: Rgb = [255, 255, 255];
-const DARK_SURFACE: Rgb = [19, 30, 49];
+const DARK_SURFACE: Rgb = [21, 21, 23];
 const INK: Rgb = [11, 18, 32];
 
 export function hexToRgb(hex: string): Rgb | null {
@@ -45,16 +45,16 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
 }
 
 /**
- * Most vivid club colour that reaches `min` contrast on `surface`, nudged
- * towards `towards` (black on light, white on dark) when none does.
+ * The club's main vivid colour (kit order: primary, secondary, accent), made
+ * legible on `surface` by nudging it towards `towards` (black on light, white
+ * on dark). Keeping kit order preserves identity: Barça stays blue in dark
+ * mode instead of jumping to its third colour.
  */
 function legibleAccent(colors: Rgb[], surface: Rgb, towards: Rgb, min: number): Rgb | null {
-  const vivid = colors.filter((c) => saturation(c) > 0.25);
-  const direct = vivid.find((c) => contrast(c, surface) >= min);
-  if (direct) return direct;
-  if (!vivid[0]) return null;
-  let rgb = vivid[0];
-  for (let i = 0; i < 14 && contrast(rgb, surface) < min; i++) rgb = mix(rgb, towards, 0.12);
+  const main = colors.find((c) => saturation(c) > 0.25);
+  if (!main) return null;
+  let rgb = main;
+  for (let i = 0; i < 20 && contrast(rgb, surface) < min; i++) rgb = mix(rgb, towards, 0.08);
   return rgb;
 }
 
@@ -78,7 +78,7 @@ export interface ResolvedClubTheme {
 }
 
 const LIGHT_BG: Rgb = [245, 246, 248];
-const DARK_BG: Rgb = [11, 18, 32];
+const DARK_BG: Rgb = [0, 0, 0];
 
 /**
  * Kit colours for a stripe, in kit order, skipping any colour that would

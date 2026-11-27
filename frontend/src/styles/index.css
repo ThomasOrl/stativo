@@ -44,27 +44,28 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #0b1220;
-  --surface: #0f1828;
-  --card: #131e31;
-  --card-hi: #1a2740;
-  --line: #22314a;
-  --ink: #f3f5f8;
-  --muted: #94a3b8;
-  --faint: #64748b;
+  /* True dark: pure black page (OLED-friendly), neutral greys, no blue cast. */
+  --bg: #000000;
+  --surface: #0c0c0d;
+  --card: #151517;
+  --card-hi: #212124;
+  --line: #2a2a2e;
+  --ink: #f5f5f7;
+  --muted: #a1a1a6;
+  --faint: #6c6c72;
   --brand: #4da3ff;
   --brand-2: #7cc4ff;
-  --win: #22c55e;
-  --draw: #8a94a3;
-  --loss: #f05252;
-  --live: #ff4d6a;
-  --shadow-hero: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --win: #30d158;
+  --draw: #8e8e93;
+  --loss: #ff453a;
+  --live: #ff375f;
+  --shadow-hero: 0 0 0 1px rgb(255 255 255 / 0.02);
   --club-accent: var(--club-accent-dark);
   --club-on-accent: var(--club-on-accent-dark);
   --club-band-1: var(--club-band-1-dark);
   --club-band-2: var(--club-band-2-dark);
   --club-tint: color-mix(in srgb, var(--club-accent) 12%, var(--bg));
-  --club-wash: color-mix(in srgb, var(--club-accent) 10%, var(--card));
+  --club-wash: color-mix(in srgb, var(--club-accent) 9%, var(--card));
   color-scheme: dark;
 }
 
@@ -162,6 +163,12 @@
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
   }
+}
+
+/* Dark mode: a faint light halo so black crests (Juventus) and dark
+   competition logos stay visible on black. Barely visible on coloured logos. */
+:root[data-theme='dark'] img.logo {
+  filter: drop-shadow(0 0 0.6px rgb(255 255 255 / 0.7)) drop-shadow(0 0 1.5px rgb(255 255 255 / 0.18));
 }
 
 @keyframes live-pulse {

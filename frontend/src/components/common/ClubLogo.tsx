@@ -32,7 +32,7 @@ export function ClubLogo({ src, name, className = 'size-8' }: Props) {
     <img
       src={src}
       alt={name}
-      className={clsx('shrink-0 object-contain', className)}
+      className={clsx('logo shrink-0 object-contain', className)}
       loading="lazy"
       decoding="async"
       onError={() => setFailed(true)}

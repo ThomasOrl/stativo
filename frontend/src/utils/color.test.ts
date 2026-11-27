@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BRAND_ACCENT_DARK, BRAND_ACCENT_LIGHT, contrast, hexToRgb, resolveClubTheme } from './color';
 
 const white = hexToRgb('#FFFFFF')!;
-const darkCard = hexToRgb('#131E31')!;
+const darkCard = hexToRgb('#151517')!;
 
 describe('resolveClubTheme', () => {
   it('falls back to the STATIVO blues without club colours', () => {
@@ -24,6 +24,13 @@ describe('resolveClubTheme', () => {
       expect(contrast(hexToRgb(t.accentLight)!, white)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(hexToRgb(t.accentDark)!, darkCard)).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it('keeps the main kit colour in dark mode instead of a third colour', () => {
+    const t = resolveClubTheme({ primary: '#004D98', secondary: '#A50044', accent: '#EDBB00' });
+    const [r, g, b] = hexToRgb(t.accentDark)!;
+    expect(b).toBeGreaterThan(r);
+    expect(b).toBeGreaterThan(g);
   });
 
   it('keeps the brand blue for monochrome kits', () => {

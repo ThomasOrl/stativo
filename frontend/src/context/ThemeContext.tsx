@@ -35,7 +35,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = appearance;
     // The mobile browser bar takes the same club tint as the app header.
-    const bar = club ? (appearance === 'dark' ? theme.tintDark : theme.tintLight) : appearance === 'dark' ? '#0B1220' : '#F5F6F8';
+    const bar = club ? (appearance === 'dark' ? theme.tintDark : theme.tintLight) : appearance === 'dark' ? '#000000' : '#F5F6F8';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
   }, [appearance, club, theme]);
 
