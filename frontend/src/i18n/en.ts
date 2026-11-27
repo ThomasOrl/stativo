@@ -29,14 +29,14 @@ export const en = {
   result: { W: 'Win', D: 'Draw', L: 'Loss', letter: { W: 'W', D: 'D', L: 'L' } },
   demo: { short: 'Demo', long: 'data, fictional clubs and results', title: 'Demo data: fictional clubs and results' },
   errors: {
-    network: 'STATIVO cannot reach its server. Check your connection, then try again.',
+    network: 'Stativo cannot reach its server. Check your connection, then try again.',
     busy: 'The data source is busy right now. Data will refresh automatically in a moment.',
     notFound: 'This could not be found.',
     timeout: 'The data source did not respond in time.',
     generic: 'Something went wrong while loading data.',
   },
   welcome: {
-    title: 'Welcome to STATIVO',
+    title: 'Welcome to Stativo',
     tagline: 'Your club. Your stats. Your passion.',
     description: 'Everything about your favorite club, in one place.',
     chooseClub: 'Choose your club',
@@ -183,8 +183,8 @@ export const en = {
     dark: 'Dark',
     language: 'Language',
     dataSource: 'Data source',
-    demoLabel: 'STATIVO demo data',
-    demoText: 'Every club, player and result shown is fictional, to preview STATIVO. Real data arrives once a football data provider is connected on the server.',
+    demoLabel: 'Stativo demo data',
+    demoText: 'Every club, player and result shown is fictional, to preview Stativo. Real data arrives once a football data provider is connected on the server.',
     limitedText:
       'Real data. This source covers your club’s recent and upcoming matches, league tables and match events. Full-season history, squads and detailed match statistics are not available from it.',
     fullText: 'Live data from the football data provider. Information it does not supply is shown as unavailable.',

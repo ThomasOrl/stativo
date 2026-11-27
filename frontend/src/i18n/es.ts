@@ -26,14 +26,14 @@ export const es: Messages = {
   result: { W: 'Victoria', D: 'Empate', L: 'Derrota', letter: { W: 'G', D: 'E', L: 'P' } },
   demo: { short: 'Demo', long: 'datos, clubes y resultados ficticios', title: 'Datos de demostración: clubes y resultados ficticios' },
   errors: {
-    network: 'STATIVO no puede conectar con su servidor. Comprueba tu conexión y vuelve a intentarlo.',
+    network: 'Stativo no puede conectar con su servidor. Comprueba tu conexión y vuelve a intentarlo.',
     busy: 'La fuente de datos está saturada. Los datos se actualizarán automáticamente en un momento.',
     notFound: 'No se ha encontrado.',
     timeout: 'La fuente de datos no respondió a tiempo.',
     generic: 'Algo ha fallado al cargar los datos.',
   },
   welcome: {
-    title: 'Bienvenido a STATIVO',
+    title: 'Bienvenido a Stativo',
     tagline: 'Tu club. Tus estadísticas. Tu pasión.',
     description: 'Todo sobre tu club favorito, en un solo lugar.',
     chooseClub: 'Elige tu club',
@@ -179,8 +179,8 @@ export const es: Messages = {
     dark: 'Oscuro',
     language: 'Idioma',
     dataSource: 'Fuente de datos',
-    demoLabel: 'Datos de demostración de STATIVO',
-    demoText: 'Todos los clubes, jugadores y resultados son ficticios, para conocer STATIVO. Los datos reales llegarán cuando se conecte un proveedor en el servidor.',
+    demoLabel: 'Datos de demostración de Stativo',
+    demoText: 'Todos los clubes, jugadores y resultados son ficticios, para conocer Stativo. Los datos reales llegarán cuando se conecte un proveedor en el servidor.',
     limitedText:
       'Datos reales. Esta fuente cubre los partidos recientes y próximos de tu club, las clasificaciones y los eventos de los partidos. El historial de toda la temporada, las plantillas y las estadísticas detalladas no están disponibles.',
     fullText: 'Datos en directo del proveedor. La información que no proporciona se muestra como no disponible.',

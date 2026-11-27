@@ -79,7 +79,7 @@ export class DemoProvider implements FootballProvider {
     return {
       source: 'demo',
       isDemo: true,
-      label: 'STATIVO demo data (fictional clubs)',
+      label: 'Stativo demo data (fictional clubs)',
       currentSeason: seasonForDate(this.now()),
       attribution: null,
       coverage: { fullSeason: true, previousSeasons: true, squads: true },

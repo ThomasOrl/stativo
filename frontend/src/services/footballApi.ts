@@ -32,7 +32,7 @@ export async function apiGet<T>(path: string, params?: Record<string, string | n
     res = await fetch(`${BASE}${path}${query}`, { signal, headers: { Accept: 'application/json' } });
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;
-    throw new ApiError(0, 'network_error', 'STATIVO cannot reach its server. Check that the backend is running, then try again.');
+    throw new ApiError(0, 'network_error', 'Stativo cannot reach its server. Check that the backend is running, then try again.');
   }
 
   if (!res.ok) {

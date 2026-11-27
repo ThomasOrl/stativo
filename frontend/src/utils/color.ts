@@ -2,8 +2,9 @@ import type { ClubColors } from '@shared/domain';
 
 type Rgb = [number, number, number];
 
-export const BRAND_ACCENT_LIGHT = '#1D63D6';
-export const BRAND_ACCENT_DARK = '#4DA3FF';
+/** The brand is ink and chalk, like a goal frame: it never competes with club colours. */
+export const BRAND_ACCENT_LIGHT = '#0B1220';
+export const BRAND_ACCENT_DARK = '#F5F5F7';
 const LIGHT_SURFACE: Rgb = [255, 255, 255];
 const DARK_SURFACE: Rgb = [21, 21, 23];
 const INK: Rgb = [11, 18, 32];
@@ -100,7 +101,7 @@ export function tint(color: string, base: Rgb, amount: number): string {
 
 /**
  * Turns raw club colours into accents, stripes and tints that keep STATIVO
- * readable in both themes. Monochrome kits (white/black) keep the brand blue.
+ * readable in both themes. Monochrome kits (white/black) take the brand ink.
  */
 export function resolveClubTheme(colors: ClubColors | null | undefined): ResolvedClubTheme {
   const rgbs = colors

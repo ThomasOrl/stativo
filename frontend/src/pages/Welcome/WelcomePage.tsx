@@ -4,7 +4,7 @@ import { ClubSearch } from '@/components/club-selector/ClubSearch';
 import { Attribution } from '@/components/common/Attribution';
 import { DemoNotice } from '@/components/common/DemoNotice';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
-import { StativoLogo } from '@/components/common/StativoLogo';
+import { GoalFrame, StativoLogo } from '@/components/common/StativoLogo';
 import { useClub } from '@/context/ClubContext';
 import { useProviderInfo } from '@/hooks/useFootballData';
 import { useI18n } from '@/i18n';
@@ -21,14 +21,18 @@ export function WelcomePage() {
   };
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh overflow-x-clip">
       <div className="mx-auto grid max-w-5xl gap-10 px-5 pt-[calc(1.75rem+env(safe-area-inset-top))] pb-12 sm:px-8 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-start lg:gap-20 lg:pt-24">
         <header className="flex flex-col lg:sticky lg:top-24">
           <div className="flex items-center justify-between gap-4">
             <StativoLogo />
             <LanguageSwitcher compact />
           </div>
-          <h1 className="mt-10 text-[2rem] leading-[1.1] font-semibold sm:text-5xl lg:mt-16">{t.welcome.title}</h1>
+          {/* The goal line bleeds to the screen edge, but never into the club list on desktop. */}
+          <div className="mt-10 lg:mt-20 lg:-ml-[50vw] lg:overflow-x-clip lg:pl-[50vw]">
+            <GoalFrame className="block h-auto w-full max-w-[26rem] text-ink" />
+          </div>
+          <h1 className="mt-7 text-[2rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-5xl">{t.welcome.title}</h1>
           <p className="mt-3 text-lg text-ink/75 sm:text-xl">{t.welcome.tagline}</p>
           <p className="mt-1 text-[0.95rem] text-muted">{t.welcome.description}</p>
           <div className="mt-6">

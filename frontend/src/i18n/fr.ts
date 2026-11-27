@@ -26,14 +26,14 @@ export const fr: Messages = {
   result: { W: 'Victoire', D: 'Nul', L: 'Défaite', letter: { W: 'V', D: 'N', L: 'D' } },
   demo: { short: 'Démo', long: 'données, clubs et résultats fictifs', title: 'Données de démo : clubs et résultats fictifs' },
   errors: {
-    network: 'STATIVO n’arrive pas à joindre son serveur. Vérifie ta connexion, puis réessaie.',
+    network: 'Stativo n’arrive pas à joindre son serveur. Vérifie ta connexion, puis réessaie.',
     busy: 'La source de données est surchargée. Les données se mettront à jour automatiquement dans un instant.',
     notFound: 'Introuvable.',
     timeout: 'La source de données n’a pas répondu à temps.',
     generic: 'Un problème est survenu lors du chargement des données.',
   },
   welcome: {
-    title: 'Bienvenue sur STATIVO',
+    title: 'Bienvenue sur Stativo',
     tagline: 'Ton club. Tes stats. Ta passion.',
     description: 'Tout sur ton club préféré, au même endroit.',
     chooseClub: 'Choisis ton club',
@@ -179,8 +179,8 @@ export const fr: Messages = {
     dark: 'Sombre',
     language: 'Langue',
     dataSource: 'Source des données',
-    demoLabel: 'Données de démo STATIVO',
-    demoText: 'Tous les clubs, joueurs et résultats affichés sont fictifs, pour découvrir STATIVO. Les vraies données arrivent dès qu’un fournisseur est connecté sur le serveur.',
+    demoLabel: 'Données de démo Stativo',
+    demoText: 'Tous les clubs, joueurs et résultats affichés sont fictifs, pour découvrir Stativo. Les vraies données arrivent dès qu’un fournisseur est connecté sur le serveur.',
     limitedText:
       'Données réelles. Cette source couvre les matchs récents et à venir de ton club, les classements et les événements de match. L’historique de toute la saison, les effectifs et les statistiques détaillées ne sont pas disponibles.',
     fullText: 'Données en direct du fournisseur. Les informations qu’il ne fournit pas sont indiquées comme non disponibles.',

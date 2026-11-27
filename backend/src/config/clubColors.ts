@@ -3,7 +3,7 @@ import type { ClubColors } from '../../../shared/domain';
 /**
  * Club colours are not exposed by football data providers, so STATIVO keeps a
  * small registry keyed by provider + team id. Clubs that are not listed fall
- * back to the STATIVO brand accent in the frontend.
+ * back to the Stativo brand ink in the frontend.
  *
  * Keys use the API-Football team ids (verify when switching provider).
  */

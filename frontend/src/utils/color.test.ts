@@ -5,7 +5,7 @@ const white = hexToRgb('#FFFFFF')!;
 const darkCard = hexToRgb('#151517')!;
 
 describe('resolveClubTheme', () => {
-  it('falls back to the STATIVO blues without club colours', () => {
+  it('falls back to the brand ink without club colours', () => {
     const t = resolveClubTheme(null);
     expect([t.accentLight, t.accentDark]).toEqual([BRAND_ACCENT_LIGHT, BRAND_ACCENT_DARK]);
   });
@@ -33,7 +33,7 @@ describe('resolveClubTheme', () => {
     expect(b).toBeGreaterThan(g);
   });
 
-  it('keeps the brand blue for monochrome kits', () => {
+  it('uses the brand ink for monochrome kits', () => {
     expect(resolveClubTheme({ primary: '#FFFFFF', secondary: '#000000' }).accentLight).toBe(BRAND_ACCENT_LIGHT);
   });
 });
