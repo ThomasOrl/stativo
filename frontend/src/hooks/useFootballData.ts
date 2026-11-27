@@ -15,6 +15,7 @@ export const queryKeys = {
   competitions: (id: string, season: number) => ['clubs', id, 'competitions', season] as const,
   fixture: (id: string) => ['fixtures', id] as const,
   squad: (id: string) => ['clubs', id, 'squad'] as const,
+  standings: (id: string, season: number) => ['competitions', id, 'standings', season] as const,
 };
 
 export function useProviderInfo() {
@@ -58,6 +59,16 @@ export function useClubCompetitions(clubId: string, season: number) {
     queryKey: queryKeys.competitions(clubId, season),
     queryFn: ({ signal }) => competitionService.forClub(clubId, season, signal),
     select: (res) => ({ ...res, data: sortCompetitions(res.data) }),
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Disabled until a competition is chosen. */
+export function useStandings(competitionId: string | undefined, season: number) {
+  return useQuery({
+    queryKey: queryKeys.standings(competitionId ?? '', season),
+    queryFn: ({ signal }) => competitionService.standings(competitionId!, season, signal),
+    enabled: Boolean(competitionId),
     staleTime: 5 * 60_000,
   });
 }

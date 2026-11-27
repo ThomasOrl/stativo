@@ -10,7 +10,7 @@ import { formatDate, formatPercent } from '@/utils/format';
 
 function Figure({ label, value, size }: { label: string; value: ReactNode; size: 'lg' | 'sm' }) {
   return (
-    <div className="flex min-w-0 flex-col-reverse gap-1.5">
+    <div className="flex min-w-0 flex-col-reverse justify-end gap-1.5">
       <dt className="truncate text-[0.75rem] text-muted">{label}</dt>
       <dd className={clsx('figure', size === 'lg' ? 'text-[2.1rem] sm:text-[2.5rem]' : 'text-xl')}>{value}</dd>
     </div>

@@ -86,7 +86,7 @@ export interface RawStandings {
   competition_slug: string;
   tables: Array<{
     group: string;
-    rows: Array<{ pos: number; team: string; team_logo: string; team_slug: string; p: number; w: number; d: number; l: number; gf: number; ga: number; gd: number; pts: number }>;
+    rows: Array<{ pos: number; team: string; team_logo: string; team_slug: string; p: number; w: number; d: number; l: number; gf: number; ga: number; gd: number; pts: number; promo_name?: string }>;
   }>;
 }
 
@@ -248,6 +248,7 @@ export function mapStandings(raw: RawStandings): StandingTable[] {
       goalsAgainst: r.ga,
       goalDiff: r.gd,
       points: r.pts,
+      zone: orNull(r.promo_name),
     })),
   }));
 }

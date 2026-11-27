@@ -178,6 +178,8 @@ export interface StandingRow {
   goalsAgainst: number;
   goalDiff: number;
   points: number;
+  /** Provider label for the table zone ("Relegation", "Champions League league stage"), or null. */
+  zone: string | null;
 }
 
 export interface StandingTable {

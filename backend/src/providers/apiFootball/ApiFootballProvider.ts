@@ -63,7 +63,7 @@ interface RawLineupPlayer {
 interface RawStanding {
   league: {
     id: number;
-    standings: Array<Array<{ rank: number; team: { id: number; name: string; logo: string }; points: number; goalsDiff: number; group: string | null; all: { played: number; win: number; draw: number; lose: number; goals: { for: number; against: number } } }>>;
+    standings: Array<Array<{ rank: number; team: { id: number; name: string; logo: string }; points: number; goalsDiff: number; group: string | null; description?: string | null; all: { played: number; win: number; draw: number; lose: number; goals: { for: number; against: number } } }>>;
   };
 }
 interface RawSquad {
@@ -294,6 +294,7 @@ export class ApiFootballProvider implements FootballProvider {
         goalsAgainst: r.all.goals.against,
         goalDiff: r.goalsDiff,
         points: r.points,
+        zone: r.description ?? null,
       })),
     }));
   }

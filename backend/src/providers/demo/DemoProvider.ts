@@ -322,7 +322,7 @@ export class DemoProvider implements FootballProvider {
     const rows = new Map<string, StandingRow>(
       clubIds.map((id) => [
         id,
-        { rank: 0, team: this.teamRef(id), played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, goalDiff: 0, points: 0 },
+        { rank: 0, team: this.teamRef(id), played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, goalDiff: 0, points: 0, zone: null },
       ]),
     );
     for (const f of s.fixtures) {
