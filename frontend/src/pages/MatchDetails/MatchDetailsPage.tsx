@@ -82,14 +82,14 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
 /* ---------- Timeline ---------- */
 
 const EVENT_ICON: Record<MatchEvent['type'], ReactNode> = {
-  goal: <CircleDot className="size-4 text-win" />,
-  'penalty-goal': <CircleDot className="size-4 text-win" />,
-  'own-goal': <CircleDot className="size-4 text-loss" />,
+  goal: <CircleDot className="size-4 text-ink" />,
+  'penalty-goal': <CircleDot className="size-4 text-ink" />,
+  'own-goal': <CircleDot className="size-4 text-muted" />,
   'missed-penalty': <CircleDot className="size-4 text-faint" />,
   yellow: <Square className="size-3.5 fill-yellow-400 text-yellow-400" />,
   'second-yellow': <Square className="size-3.5 fill-loss text-yellow-400" />,
   red: <Square className="size-3.5 fill-loss text-loss" />,
-  substitution: <ArrowLeftRight className="size-4 text-brand" />,
+  substitution: <ArrowLeftRight className="size-4 text-muted" />,
 };
 
 function describe(e: MatchEvent, t: Messages): { main: string; sub: string | null } {
@@ -120,39 +120,62 @@ function Timeline({ f }: { f: FixtureDetail }) {
   if (f.status === 'scheduled') return <EmptyState>{t.match.eventsLater}</EmptyState>;
   if (f.events === null) return <EmptyState>{t.match.eventsUnavailable}</EmptyState>;
   if (f.events.length === 0) return <EmptyState>{t.match.noEvents}</EmptyState>;
+  const minute = (e: MatchEvent) => `${e.minute}'${e.extraMinute ? `+${e.extraMinute}` : ''}`;
   return (
-    <ol className="relative flex flex-col gap-1 before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-line">
-      {f.events.map((e, i) => {
-        const home = e.teamId === f.home.id;
-        const { main, sub } = describe(e, t);
-        return (
-          <li key={i} className="grid grid-cols-[1fr_3rem_1fr] items-center gap-2 py-1.5">
-            <div className={clsx('min-w-0 text-right', !home && 'invisible')}>
-              {home && (
-                <>
-                  <p className="truncate text-sm font-medium">{main}</p>
-                  {sub && <p className="truncate text-xs text-muted">{sub}</p>}
-                </>
-              )}
-            </div>
-            <div className="relative z-10 mx-auto flex flex-col items-center gap-0.5 rounded-lg bg-card px-1 py-1">
-              <span aria-hidden="true">{EVENT_ICON[e.type]}</span>
-              <span className="tabular text-xs text-muted">
-                {e.minute}'{e.extraMinute ? `+${e.extraMinute}` : ''}
+    <>
+      {/* Phones: one column so full player names fit; the crest says which side. */}
+      <ol className="flex flex-col sm:hidden">
+        {f.events.map((e, i) => {
+          const team = e.teamId === f.home.id ? f.home : f.away;
+          const { main, sub } = describe(e, t);
+          return (
+            <li key={i} className="flex items-start gap-3 py-2.5">
+              <span className="tabular w-10 shrink-0 pt-px text-right text-[0.8rem] text-muted">{minute(e)}</span>
+              <span className="grid h-5 w-4 shrink-0 place-items-center" aria-hidden="true">
+                {EVENT_ICON[e.type]}
               </span>
-            </div>
-            <div className={clsx('min-w-0', home && 'invisible')}>
-              {!home && (
-                <>
-                  <p className="truncate text-sm font-medium">{main}</p>
-                  {sub && <p className="truncate text-xs text-muted">{sub}</p>}
-                </>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium">{main}</p>
+                {sub && <p className="text-xs text-muted">{sub}</p>}
+              </div>
+              <ClubLogo src={team.logo} name={team.name} className="size-5" />
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* Wider screens: home events on the left, away on the right. */}
+      <ol className="relative hidden flex-col gap-1 before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-line sm:flex">
+        {f.events.map((e, i) => {
+          const home = e.teamId === f.home.id;
+          const { main, sub } = describe(e, t);
+          return (
+            <li key={i} className="grid grid-cols-[1fr_3rem_1fr] items-center gap-2 py-1.5">
+              <div className={clsx('min-w-0 text-right', !home && 'invisible')}>
+                {home && (
+                  <>
+                    <p className="truncate text-sm font-medium">{main}</p>
+                    {sub && <p className="truncate text-xs text-muted">{sub}</p>}
+                  </>
+                )}
+              </div>
+              <div className="relative z-10 mx-auto flex flex-col items-center gap-0.5 rounded-lg bg-card px-1 py-1">
+                <span aria-hidden="true">{EVENT_ICON[e.type]}</span>
+                <span className="tabular text-xs text-muted">{minute(e)}</span>
+              </div>
+              <div className={clsx('min-w-0', home && 'invisible')}>
+                {!home && (
+                  <>
+                    <p className="truncate text-sm font-medium">{main}</p>
+                    {sub && <p className="truncate text-xs text-muted">{sub}</p>}
+                  </>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
 

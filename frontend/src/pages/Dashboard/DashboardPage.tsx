@@ -2,11 +2,9 @@ import { useMemo } from 'react';
 import { Card } from '@/components/common/Card';
 import { ErrorState, Skeleton } from '@/components/common/States';
 import { CompetitionOverview } from '@/components/dashboard/CompetitionOverview';
-import { LatestMatchCard } from '@/components/dashboard/LatestMatchCard';
+import { FormOverview } from '@/components/dashboard/FormOverview';
 import { NextMatchHero } from '@/components/dashboard/NextMatchHero';
 import { QuickStats } from '@/components/dashboard/QuickStats';
-import { RecentForm } from '@/components/dashboard/RecentForm';
-import { SeasonOverview } from '@/components/dashboard/SeasonOverview';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useClubCompetitions, useClubFixtures, useProviderInfo } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
@@ -66,18 +64,13 @@ export function DashboardPage() {
       <div className="lg:col-span-2">
         <NextMatchHero fixture={derived.featured} clubId={club.id} />
       </div>
-      <div className="flex flex-col gap-7">
-        <LatestMatchCard match={latest} />
-        <RecentForm matches={derived.form} />
-      </div>
-
-      <div className="lg:col-span-3">
-        <SeasonOverview
-          stats={derived.stats}
-          fullSeason={provider?.coverage.fullSeason ?? true}
-          leagueOnly={fixturesQuery.data?.meta.notice === 'league-only'}
-        />
-      </div>
+      <FormOverview
+        stats={derived.stats}
+        form={derived.form}
+        latest={latest}
+        fullSeason={provider?.coverage.fullSeason ?? true}
+        leagueOnly={fixturesQuery.data?.meta.notice === 'league-only'}
+      />
 
       <div className="lg:col-span-2">
         {competitionsQuery.isPending ? (

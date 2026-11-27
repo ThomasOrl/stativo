@@ -22,9 +22,10 @@ function RecordBar({ r }: { r: Record3 }) {
   const pct = (n: number) => `${(n / r.played) * 100}%`;
   return (
     <span className="mt-2 flex h-1 w-full max-w-44 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
-      <span className="rounded-full bg-win" style={{ width: pct(r.won) }} />
-      <span className="rounded-full bg-draw/60" style={{ width: pct(r.drawn) }} />
-      <span className="rounded-full bg-loss" style={{ width: pct(r.lost) }} />
+      {/* Neutral like the result badges: wins in ink, draws grey, losses a hairline. */}
+      <span className="rounded-full bg-ink" style={{ width: pct(r.won) }} />
+      <span className="rounded-full bg-faint" style={{ width: pct(r.drawn) }} />
+      <span className="rounded-full bg-line" style={{ width: pct(r.lost) }} />
     </span>
   );
 }
