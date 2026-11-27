@@ -7,7 +7,7 @@ interface Props {
   className?: string;
 }
 
-/** Team or competition logo with an initials fallback when the image is missing or broken. */
+/** Logo d'équipe ou de compétition, avec les initiales en secours quand l'image manque ou ne charge pas. */
 export function ClubLogo({ src, name, className = 'size-8' }: Props) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
@@ -29,13 +29,6 @@ export function ClubLogo({ src, name, className = 'size-8' }: Props) {
     );
   }
   return (
-    <img
-      src={src}
-      alt={name}
-      className={clsx('logo shrink-0 object-contain', className)}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-    />
+    <img src={src} alt={name} className={clsx('logo shrink-0 object-contain', className)} loading="lazy" decoding="async" onError={() => setFailed(true)} />
   );
 }

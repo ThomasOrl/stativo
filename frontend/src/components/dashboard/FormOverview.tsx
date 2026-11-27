@@ -17,7 +17,7 @@ function Figure({ label, value, size }: { label: string; value: ReactNode; size:
   );
 }
 
-/* Form strip, neutral like every result: weight, not hue. */
+/* Frise de forme, neutre comme tous les résultats : on joue sur le poids, pas sur la teinte. */
 const STRIP: Record<Result, { letter: string; bar: string }> = {
   W: { letter: 'font-semibold text-ink', bar: 'bg-ink' },
   D: { letter: 'text-muted', bar: 'bg-faint' },
@@ -29,7 +29,10 @@ function LatestRow({ match }: { match: ClubPerspective }) {
   const { fixture, opponent, isHome, goalsFor, goalsAgainst, result } = match;
   const pens = fixture.penalties && (isHome ? `${fixture.penalties.home}–${fixture.penalties.away}` : `${fixture.penalties.away}–${fixture.penalties.home}`);
   return (
-    <Link to={`/match/${fixture.id}`} className="flex items-center gap-3.5 border-t border-line px-4 py-3.5 transition-colors hover:bg-card-hi active:bg-card-hi sm:px-5">
+    <Link
+      to={`/match/${fixture.id}`}
+      className="flex items-center gap-3.5 border-t border-line px-4 py-3.5 transition-colors hover:bg-card-hi active:bg-card-hi sm:px-5"
+    >
       <ClubLogo src={opponent.logo} name={opponent.name} className="size-9" />
       <div className="min-w-0 flex-1">
         <p className="text-[0.75rem] text-muted">
@@ -54,18 +57,18 @@ function LatestRow({ match }: { match: ClubPerspective }) {
 
 interface Props {
   stats: SeasonStats;
-  /** Most recent first. */
+  /** Du plus récent au plus ancien. */
   form: ClubPerspective[];
   latest: ClubPerspective | null;
-  /** False when the source only gives a recent window of matches, not the whole season. */
+  /** Faux quand la source ne donne qu'une fenêtre récente de matchs, pas la saison entière. */
   fullSeason: boolean;
-  /** The source only had this club's league matches. */
+  /** La source n'avait que les matchs de championnat de ce club. */
   leagueOnly?: boolean;
 }
 
 /**
- * The club's recent story in one section: the record first and large, goals
- * second, then the form strip and the latest result.
+ * L'histoire récente du club en une seule section : le bilan d'abord et en grand,
+ * les buts ensuite, puis la frise de forme et le dernier résultat.
  */
 export function FormOverview({ stats, form, latest, fullSeason, leagueOnly }: Props) {
   const { t } = useI18n();

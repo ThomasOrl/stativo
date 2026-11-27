@@ -16,6 +16,7 @@ export const queryKeys = {
   fixture: (id: string) => ['fixtures', id] as const,
   squad: (id: string) => ['clubs', id, 'squad'] as const,
   standings: (id: string, season: number) => ['competitions', id, 'standings', season] as const,
+  topScorers: (id: string, season: number) => ['competitions', id, 'topscorers', season] as const,
 };
 
 export function useProviderInfo() {
@@ -35,7 +36,7 @@ export function useLeagues() {
   return useQuery({ queryKey: queryKeys.leagues, queryFn: ({ signal }) => clubService.leagues(signal), staleTime: 60 * 60_000 });
 }
 
-/** Loaded lazily, only once the league is opened. */
+/** Chargé à la demande, seulement quand on ouvre le championnat. */
 export function useLeagueClubs(leagueId: string, season: number, enabled: boolean) {
   return useQuery({
     queryKey: queryKeys.leagueClubs(leagueId, season),
@@ -63,13 +64,22 @@ export function useClubCompetitions(clubId: string, season: number) {
   });
 }
 
-/** Disabled until a competition is chosen. */
+/** Désactivé tant qu'aucune compétition n'est choisie. */
 export function useStandings(competitionId: string | undefined, season: number) {
   return useQuery({
     queryKey: queryKeys.standings(competitionId ?? '', season),
     queryFn: ({ signal }) => competitionService.standings(competitionId!, season, signal),
     enabled: Boolean(competitionId),
     staleTime: 5 * 60_000,
+  });
+}
+
+export function useTopScorers(competitionId: string | undefined, season: number) {
+  return useQuery({
+    queryKey: queryKeys.topScorers(competitionId ?? '', season),
+    queryFn: ({ signal }) => competitionService.topScorers(competitionId!, season, signal),
+    enabled: Boolean(competitionId),
+    staleTime: 30 * 60_000,
   });
 }
 

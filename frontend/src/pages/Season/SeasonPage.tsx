@@ -14,7 +14,7 @@ import type { Messages } from '@/i18n/en';
 
 type View = 'points' | 'record';
 
-/** Provider zone labels: generic ones are translated, competition names are kept. */
+/** Libellés de zone du fournisseur : les génériques sont traduits, les noms de compétition gardés tels quels. */
 function zoneLabel(zone: string | null, t: Messages): string {
   if (!zone) return t.standings.zones.other;
   const key = zone.toLowerCase();
@@ -24,7 +24,7 @@ function zoneLabel(zone: string | null, t: Messages): string {
   return zone;
 }
 
-/* ---------- Competition picker ---------- */
+/* ---------- Choix de la compétition ---------- */
 
 function CompetitionPicker({ list, selectedId, onSelect }: { list: ClubCompetition[]; selectedId: string; onSelect: (id: string) => void }) {
   const { t } = useI18n();
@@ -56,7 +56,7 @@ function CompetitionPicker({ list, selectedId, onSelect }: { list: ClubCompetiti
   );
 }
 
-/* ---------- Club position ---------- */
+/* ---------- Position du club ---------- */
 
 function PositionCard({ competition, table, row }: { competition: ClubCompetition; table: StandingTable; row: StandingRow }) {
   const { t } = useI18n();
@@ -72,7 +72,10 @@ function PositionCard({ competition, table, row }: { competition: ClubCompetitio
   }
 
   return (
-    <section className="club-band club-wash overflow-hidden rounded-hero border border-line px-5 py-5 pl-7 shadow-hero sm:px-8 sm:py-6 sm:pl-10" aria-labelledby="position-heading">
+    <section
+      className="club-band club-wash overflow-hidden rounded-hero border border-line px-5 py-5 pl-7 shadow-hero sm:px-8 sm:py-6 sm:pl-10"
+      aria-labelledby="position-heading"
+    >
       <div className="flex items-center gap-2.5">
         <ClubLogo src={competition.logo} name={competition.name} className="size-6" />
         <h2 id="position-heading" className="min-w-0 truncate text-[0.95rem] font-semibold text-accent">
@@ -100,7 +103,7 @@ function PositionCard({ competition, table, row }: { competition: ClubCompetitio
   );
 }
 
-/* ---------- Table ---------- */
+/* ---------- Classement ---------- */
 
 function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => void }) {
   const { t } = useI18n();
@@ -124,7 +127,7 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => voi
 function StandingsTable({ table, title, clubId, view, action }: { table: StandingTable; title: string; clubId: string; view: View; action?: ReactNode }) {
   const { t } = useI18n();
   const hasZones = table.rows.some((r) => r.zone);
-  // On phones one set of columns at a time; from `sm` every column is visible.
+  // Sur téléphone, un seul jeu de colonnes à la fois ; à partir de `sm`, toutes les colonnes sont visibles.
   const pointsCol = view === 'points' ? 'table-cell' : 'hidden sm:table-cell';
   const recordCol = view === 'record' ? 'table-cell' : 'hidden sm:table-cell';
   const num = 'w-8 px-1 text-right tabular';
@@ -137,7 +140,7 @@ function StandingsTable({ table, title, clubId, view, action }: { table: Standin
             <th scope="col" className="py-2.5 pr-3 pl-4 text-right font-normal whitespace-nowrap sm:pl-5">
               {t.standings.rank}
             </th>
-            {/* w-full + max-w-0: the team column takes the free width and truncates long names. */}
+            {/* w-full + max-w-0 : la colonne équipe prend la largeur libre et tronque les noms trop longs. */}
             <th scope="col" className="w-full max-w-0 py-2.5 text-left font-normal">
               {t.standings.team}
             </th>
@@ -172,7 +175,11 @@ function StandingsTable({ table, title, clubId, view, action }: { table: Standin
               <Fragment key={r.team.id}>
                 {zoneStarts && (
                   <tr>
-                    <th scope="colgroup" colSpan={9} className="border-t border-line bg-card-hi/50 px-4 py-1.5 text-left text-[0.75rem] font-normal text-muted sm:px-5">
+                    <th
+                      scope="colgroup"
+                      colSpan={9}
+                      className="border-t border-line bg-card-hi/50 px-4 py-1.5 text-left text-[0.75rem] font-normal text-muted sm:px-5"
+                    >
                       {zoneLabel(r.zone, t)}
                     </th>
                   </tr>
@@ -195,7 +202,9 @@ function StandingsTable({ table, title, clubId, view, action }: { table: Standin
                   <td className={clsx('px-1.5 text-right whitespace-nowrap tabular', recordCol, !isClub && 'text-muted')}>
                     {r.goalsFor}–{r.goalsAgainst}
                   </td>
-                  <td className={clsx('px-1.5 text-right whitespace-nowrap tabular', pointsCol, !isClub && 'text-muted')}>{r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff}</td>
+                  <td className={clsx('px-1.5 text-right whitespace-nowrap tabular', pointsCol, !isClub && 'text-muted')}>
+                    {r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff}
+                  </td>
                   <td className="py-2 pr-4 pl-2 text-right font-semibold tabular sm:pr-5">{r.points}</td>
                 </tr>
               </Fragment>
@@ -272,7 +281,7 @@ export function SeasonPage() {
           ) : (
             <p className="px-1 text-sm text-muted">{t.standings.notInTable(club.name)}</p>
           )}
-          {/* The club's group first, then the others. */}
+          {/* Le groupe du club d'abord, puis les autres. */}
           {[...tables]
             .sort((a, b) => Number(b === clubTable) - Number(a === clubTable))
             .map((tb, i) => (

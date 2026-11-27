@@ -12,7 +12,7 @@ export const LANGUAGE_ORDER: Language[] = ['fr', 'en', 'es'];
 const STORAGE_KEY = 'stativo:language:v1';
 const isLanguage = (v: unknown): v is Language => v === 'en' || v === 'fr' || v === 'es';
 
-/** Saved choice first, then the device languages, then English. */
+/** D'abord le choix enregistré, puis les langues de l'appareil, puis l'anglais. */
 function detectLanguage(): Language {
   const saved = readJson(STORAGE_KEY, isLanguage);
   if (saved) return saved;
@@ -35,7 +35,7 @@ const I18nContext = createContext<I18nValue | null>(null);
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Language>(detectLanguage);
   const t = LANGUAGES[lang];
-  // Dates and numbers follow the UI language; set before children render.
+  // Les dates et les nombres suivent la langue de l'interface ; on la règle avant le rendu des enfants.
   setFormatLocale(t.locale);
 
   const setLang = useCallback((l: Language) => {

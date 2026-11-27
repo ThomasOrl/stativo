@@ -8,16 +8,17 @@ import type {
   DataNotice,
   ProviderInfo,
   StandingTable,
+  TopScorer,
 } from '../../../shared/domain';
 
 /**
- * Contract every football data source must fulfil. Implementations return
- * STATIVO's normalized domain objects and use `null` for unavailable data.
+ * Contrat que doit respecter chaque source de données foot. Les implémentations
+ * renvoient les objets normalisés de Stativo et utilisent `null` pour toute donnée indisponible.
  */
 export interface FootballProvider {
   info(): ProviderInfo;
   searchClubs(query: string): Promise<ClubSummary[]>;
-  /** Leagues offered to browse clubs from (onboarding). */
+  /** Championnats dans lesquels on peut parcourir les clubs (accueil). */
   listLeagues(): Promise<LeagueSummary[]>;
   getLeagueClubs(leagueId: string, season: number): Promise<ClubSummary[]>;
   getClub(clubId: string): Promise<ClubSummary | null>;
@@ -26,8 +27,10 @@ export interface FootballProvider {
   getClubFixtures(clubId: string, season: number): Promise<Fixture[]>;
   getFixture(fixtureId: string): Promise<FixtureDetail | null>;
   getStandings(competitionId: string, season: number): Promise<StandingTable[]>;
+  /** Meilleurs buteurs de la compétition, du premier au dernier ; vide si la source n'en a pas. */
+  getTopScorers(competitionId: string, season: number): Promise<TopScorer[]>;
   getSquad(clubId: string): Promise<Player[]>;
-  /** Known gaps in a club's data, reported alongside its fixtures. */
+  /** Lacunes connues dans les données d'un club, renvoyées avec ses matchs. */
   clubNotice?(clubId: string): DataNotice | null;
 }
 

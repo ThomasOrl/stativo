@@ -1,16 +1,16 @@
 import type { ClubColors } from '../../../shared/domain';
 
 /**
- * Club colours are not exposed by football data providers, so STATIVO keeps a
- * small registry keyed by provider + team id. Clubs that are not listed fall
- * back to the Stativo brand ink in the frontend.
+ * Les fournisseurs de données ne donnent pas les couleurs des clubs : Stativo
+ * tient donc un petit registre, indexé par fournisseur + identifiant d'équipe.
+ * Les clubs absents retombent sur l'encre de la marque côté frontend.
  *
- * Keys use the API-Football team ids (verify when switching provider).
+ * Les clés sont les identifiants d'équipe API-Football (à revérifier si on change de fournisseur).
  */
 const API_FOOTBALL_COLORS: Record<string, ClubColors> = {
   '529': { primary: '#004D98', secondary: '#A50044', accent: '#EDBB00' }, // FC Barcelona
   '541': { primary: '#FFFFFF', secondary: '#00529F', accent: '#FEBE10' }, // Real Madrid
-  '530': { primary: '#CB3524', secondary: '#272E61', accent: '#FFFFFF' }, // Atlético Madrid
+  '530': { primary: '#CB3524', secondary: '#272E61', accent: '#FFFFFF' }, // Atlético de Madrid
   '40': { primary: '#C8102E', secondary: '#00B2A9', accent: '#F6EB61' }, // Liverpool
   '50': { primary: '#6CABDD', secondary: '#1C2C5B', accent: '#FFFFFF' }, // Manchester City
   '42': { primary: '#EF0107', secondary: '#063672', accent: '#9C824A' }, // Arsenal
@@ -23,7 +23,7 @@ export function colorsForApiFootballTeam(teamId: number | string): ClubColors | 
   return API_FOOTBALL_COLORS[String(teamId)] ?? null;
 }
 
-/** Keyed by SportScore team slug (as listed in league standings). */
+/** Indexé par slug d'équipe SportScore (tel qu'il apparaît dans les classements). */
 const SPORTSCORE_COLORS: Record<string, ClubColors> = {
   'fc-barcelona': { primary: '#004D98', secondary: '#A50044', accent: '#EDBB00' },
   'real-madrid': { primary: '#FFFFFF', secondary: '#00529F', accent: '#FEBE10' },

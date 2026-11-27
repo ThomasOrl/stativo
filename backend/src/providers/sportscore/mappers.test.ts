@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { competitionType, fixtureIdFor, mapIncidents, mapMatch, mapStatistics, mapStatus, splitFixtureId, type RawMatch } from './mappers';
+import { competitionType, fixtureIdFor, mapIncidents, mapMatch, mapStatistics, mapStatus, mapTopScorers, splitFixtureId, type RawMatch } from './mappers';
 
-// Synthetic sample in the shape returned by the live API (names are fictional).
+// Échantillon synthétique au format de l'API réelle (noms fictifs).
 const raw: RawMatch = {
   home: 'Northbridge',
   away: 'Kingsport',
@@ -82,5 +82,36 @@ describe('SportScore mappers', () => {
   it('treats empty statistics as unavailable', () => {
     expect(mapStatistics([])).toBeNull();
     expect(mapStatistics([{ type: 'Ball possession', home: '58', away: '42' }])?.possession).toEqual({ home: 58, away: 42 });
+  });
+});
+
+describe('mapTopScorers', () => {
+  it('maps players and keeps missing figures as null', () => {
+    const [first, second] = mapTopScorers({
+      scorers: [
+        {
+          rank: 1,
+          player: 'A. Striker',
+          player_logo: 'https://img.example/a.png',
+          player_slug: 'a-striker',
+          team: 'Northbridge',
+          team_logo: '',
+          team_slug: 'northbridge',
+          goals: 12,
+          assists: 4,
+          matches: 11,
+        },
+        { rank: 2, player: 'B. Forward', player_logo: '', player_slug: 'b-forward', team: 'Kingsport', team_logo: '', team_slug: 'kingsport', goals: 9 },
+      ],
+    });
+    expect(first).toMatchObject({
+      rank: 1,
+      player: { id: 'a-striker', photo: 'https://img.example/a.png' },
+      team: { id: 'northbridge', logo: null },
+      goals: 12,
+      assists: 4,
+    });
+    expect(second).toMatchObject({ player: { photo: null }, assists: null, matches: null });
+    expect(mapTopScorers({})).toEqual([]);
   });
 });

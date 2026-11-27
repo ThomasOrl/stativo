@@ -13,12 +13,13 @@ import { MatchDetailsPage } from '@/pages/MatchDetails/MatchDetailsPage';
 import { SeasonPage } from '@/pages/Season/SeasonPage';
 import { UpcomingPage } from '@/pages/Placeholder/UpcomingPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
+import { StatsPage } from '@/pages/Stats/StatsPage';
 import { WelcomePage } from '@/pages/Welcome/WelcomePage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Client errors (bad id, not found) will not fix themselves by retrying.
+      // Une erreur client (identifiant invalide, introuvable) ne se corrigera pas en réessayant.
       retry: (count, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 2,
       refetchOnWindowFocus: true,
     },
@@ -49,7 +50,7 @@ const router = createBrowserRouter([
           { index: true, element: <DashboardPage /> },
           { path: 'season', element: <SeasonPage /> },
           { path: 'calendar', element: <CalendarPage /> },
-          { path: 'statistics', element: <UpcomingPage section="statistics" /> },
+          { path: 'statistics', element: <StatsPage /> },
           { path: 'squad', element: <UpcomingPage section="squad" /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'match/:fixtureId', element: <MatchDetailsPage /> },

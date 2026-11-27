@@ -1,8 +1,8 @@
 /**
- * SportScore has no league or club directory endpoint, so onboarding browses
- * these competitions (their standings list the clubs). Slugs were checked
- * against the live API on 2026-11-26; slugs that look obvious are often wrong
- * there (e.g. "bayern-munich" is a legends team), so always verify new ones.
+ * SportScore n'a ni annuaire de ligues ni annuaire de clubs : l'accueil parcourt
+ * donc ces compétitions (leurs classements listent les clubs). Slugs vérifiés sur
+ * l'API réelle le 2026-11-26. Les slugs « évidents » sont souvent faux là-bas
+ * (par exemple « bayern-munich » est une équipe de légendes) : toujours vérifier les nouveaux.
  */
 export interface SportScoreLeague {
   slug: string;

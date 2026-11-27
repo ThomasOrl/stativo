@@ -33,7 +33,7 @@ describe('month keys', () => {
 
 describe('monthGrid', () => {
   it('starts on Monday and covers the month in full weeks', () => {
-    const weeks = monthGrid('2026-12'); // 1 Dec 2026 is a Tuesday
+    const weeks = monthGrid('2026-12'); // le 1er décembre 2026 est un mardi
     expect(weeks[0]!.map((d) => d.day)).toEqual([30, 1, 2, 3, 4, 5, 6]);
     expect(weeks[0]![0]!.inMonth).toBe(false);
     expect(weeks.every((w) => w.length === 7)).toBe(true);
@@ -43,7 +43,7 @@ describe('monthGrid', () => {
   });
 
   it('does not add a week that starts after the month', () => {
-    // February 2027 starts on Monday 1 and ends on Sunday 28: exactly four weeks.
+    // Février 2027 commence un lundi 1er et finit un dimanche 28 : exactement quatre semaines.
     expect(monthGrid('2027-02')).toHaveLength(4);
   });
 });
@@ -56,7 +56,11 @@ describe('fixtures by month and day', () => {
   });
 
   it('groups by local day', () => {
-    expect(fixturesByDay(list).get('2026-12-08')?.map((f) => f.id)).toEqual(['late']);
+    expect(
+      fixturesByDay(list)
+        .get('2026-12-08')
+        ?.map((f) => f.id),
+    ).toEqual(['late']);
   });
 
   it('gives the first and last months', () => {

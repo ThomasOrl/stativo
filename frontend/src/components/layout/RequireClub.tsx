@@ -4,8 +4,8 @@ import { useClub } from '@/context/ClubContext';
 import { useProviderInfo } from '@/hooks/useFootballData';
 
 /**
- * Sends first-time visitors to onboarding. Also resets the favourite when the
- * server switched provider (e.g. demo → real API): ids don't carry across.
+ * Envoie les nouveaux visiteurs vers l'accueil. Réinitialise aussi le club favori quand
+ * le serveur a changé de fournisseur (par exemple démo → API réelle) : les identifiants ne se transposent pas.
  */
 export function RequireClub() {
   const { favourite, clearClub } = useClub();

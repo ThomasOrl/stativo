@@ -71,11 +71,15 @@ export function apiRouter(service: FootballService): Router {
     res.json(await service.getStandings(id(req.params.id), season(req.query.season, current())));
   });
 
+  r.get('/competitions/:id/topscorers', async (req, res) => {
+    res.json(await service.getTopScorers(id(req.params.id), season(req.query.season, current())));
+  });
+
   r.get('/fixtures/:id', async (req, res) => {
     res.json(found(await service.getFixture(id(req.params.id)), 'Match'));
   });
 
-  // Generated crests for the fictional demo world.
+  // Écussons générés pour le monde de démo fictif.
   r.get('/demo/logos/:file', (req, res) => {
     const svg = demoLogoSvg(req.params.file.replace(/\.svg$/, ''));
     if (!svg) throw new HttpError(404, 'not_found', 'Logo not found.');

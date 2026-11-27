@@ -56,7 +56,7 @@ export function DashboardPage() {
     );
   }
 
-  // When the hero already shows the latest result, the side card shows the one before it.
+  // Quand le match vedette montre déjà le dernier résultat, la section suivante affiche le match d'avant.
   const latest = derived.form.find((m) => m.fixture.id !== derived.featured?.id) ?? null;
 
   return (

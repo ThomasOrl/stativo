@@ -14,7 +14,7 @@ import { useI18n } from '@/i18n';
 import type { Messages } from '@/i18n/en';
 import { formatDate, formatLongDate, formatRelative, formatTime } from '@/utils/format';
 
-/* ---------- Header ---------- */
+/* ---------- En-tête ---------- */
 
 function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
   const { t } = useI18n();
@@ -44,11 +44,7 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
             </div>
           ) : (
             <div key={`centre-${i}`} className="flex flex-col items-center gap-2">
-              {isLive(f.status) ? (
-                <LiveIndicator status={f.status} minute={f.minute} />
-              ) : (
-                <span className="text-xs text-muted">{statusText}</span>
-              )}
+              {isLive(f.status) ? <LiveIndicator status={f.status} minute={f.minute} /> : <span className="text-xs text-muted">{statusText}</span>}
               <p className="figure text-[3.25rem] whitespace-nowrap sm:text-7xl">
                 {started ? (
                   <>
@@ -60,9 +56,7 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
                   <span className="text-2xl font-normal tracking-normal text-faint">{t.common.vsShort}</span>
                 )}
               </p>
-              {f.penalties && (
-                <p className="text-xs text-muted">{t.match.penalties(f.penalties.home, f.penalties.away)}</p>
-              )}
+              {f.penalties && <p className="text-xs text-muted">{t.match.penalties(f.penalties.home, f.penalties.away)}</p>}
             </div>
           ),
         )}
@@ -79,7 +73,7 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
   );
 }
 
-/* ---------- Timeline ---------- */
+/* ---------- Chronologie ---------- */
 
 const EVENT_ICON: Record<MatchEvent['type'], ReactNode> = {
   goal: <CircleDot className="size-4 text-ink" />,
@@ -123,7 +117,7 @@ function Timeline({ f }: { f: FixtureDetail }) {
   const minute = (e: MatchEvent) => `${e.minute}'${e.extraMinute ? `+${e.extraMinute}` : ''}`;
   return (
     <>
-      {/* Phones: one column so full player names fit; the crest says which side. */}
+      {/* Téléphones : une seule colonne pour que les noms complets tiennent ; l'écusson indique l'équipe. */}
       <ol className="flex flex-col sm:hidden">
         {f.events.map((e, i) => {
           const team = e.teamId === f.home.id ? f.home : f.away;
@@ -144,7 +138,7 @@ function Timeline({ f }: { f: FixtureDetail }) {
         })}
       </ol>
 
-      {/* Wider screens: home events on the left, away on the right. */}
+      {/* Écrans plus larges : événements à domicile à gauche, à l'extérieur à droite. */}
       <ol className="relative hidden flex-col gap-1 before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-line sm:flex">
         {f.events.map((e, i) => {
           const home = e.teamId === f.home.id;
@@ -179,7 +173,7 @@ function Timeline({ f }: { f: FixtureDetail }) {
   );
 }
 
-/* ---------- Statistics ---------- */
+/* ---------- Statistiques ---------- */
 
 function StatRow({ label, pair, suffix = '' }: { label: string; pair: StatPair; suffix?: string }) {
   if (pair.home === null || pair.away === null) {
@@ -231,7 +225,7 @@ function Stats({ s }: { s: MatchStatistics | null }) {
   );
 }
 
-/* ---------- Lineups ---------- */
+/* ---------- Compositions ---------- */
 
 function LineupList({ lineup, teamName }: { lineup: Lineup; teamName: string }) {
   const { t } = useI18n();
@@ -268,12 +262,22 @@ function LineupList({ lineup, teamName }: { lineup: Lineup; teamName: string }) 
   );
 }
 
-/* ---------- Mobile tabs ---------- */
+/* ---------- Onglets mobiles ---------- */
 
 type Tab = 'timeline' | 'stats' | 'lineups';
 const TAB_IDS: Tab[] = ['timeline', 'stats', 'lineups'];
 
-function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: Array<{ id: T; label: string }>; onChange: (v: T) => void; label: string }) {
+function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: Array<{ id: T; label: string }>;
+  onChange: (v: T) => void;
+  label: string;
+}) {
   return (
     <div role="tablist" aria-label={label} className="grid auto-cols-fr grid-flow-col rounded-xl bg-card-hi p-1">
       {options.map((o) => (
@@ -305,7 +309,7 @@ export function MatchDetailsPage() {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>('timeline');
   const [lineupSide, setLineupSide] = useState<'home' | 'away'>('home');
-  // Phones show one section at a time; large screens show everything.
+  // Les téléphones affichent une section à la fois ; les grands écrans montrent tout.
   const pane = (id: Tab) => (tab === id ? '' : 'max-lg:hidden');
 
   const back = (

@@ -1,10 +1,10 @@
 /**
- * API-Football (v3) adapter.
+ * Adaptateur API-Football (v3).
  *
- * STATUS: written against the public v3 documentation, NOT yet verified with a
- * real key. Before relying on it (Phase 2), check every mapping marked
- * "VERIFY" against live responses and confirm what your subscription covers
- * (seasons, competitions, statistics, lineups).
+ * ÉTAT : écrit d'après la documentation publique v3, PAS encore vérifié avec une
+ * vraie clé. Avant de s'appuyer dessus (phase 2), contrôler chaque correspondance
+ * marquée « À VÉRIFIER » sur des réponses réelles et confirmer ce que couvre
+ * l'abonnement (saisons, compétitions, statistiques, compositions).
  */
 import type {
   ClubCompetition,
@@ -24,13 +24,14 @@ import type {
   ProviderInfo,
   StandingTable,
   TeamRef,
+  TopScorer,
 } from '../../../../shared/domain';
 import { seasonForDate } from '../../../../shared/domain';
 import { colorsForApiFootballTeam } from '../../config/clubColors';
 import { FEATURED_API_FOOTBALL_LEAGUES } from '../../config/leagues';
 import { ProviderError, type FootballProvider } from '../FootballProvider';
 
-/* ---------- Raw response shapes (only the fields we use) ---------- */
+/* ---------- Formes brutes des réponses (seulement les champs utilisés) ---------- */
 
 interface RawEnvelope<T> {
   errors: unknown[] | Record<string, string>;
@@ -50,8 +51,21 @@ interface RawFixture {
   teams: { home: { id: number; name: string; logo: string }; away: { id: number; name: string; logo: string } };
   goals: { home: number | null; away: number | null };
   score: { penalty: { home: number | null; away: number | null } };
-  events?: Array<{ time: { elapsed: number; extra: number | null }; team: { id: number }; player: { id: number | null; name: string | null }; assist: { id: number | null; name: string | null }; type: string; detail: string }>;
-  lineups?: Array<{ team: { id: number }; formation: string | null; coach: { name: string | null } | null; startXI: Array<{ player: RawLineupPlayer }>; substitutes: Array<{ player: RawLineupPlayer }> }>;
+  events?: Array<{
+    time: { elapsed: number; extra: number | null };
+    team: { id: number };
+    player: { id: number | null; name: string | null };
+    assist: { id: number | null; name: string | null };
+    type: string;
+    detail: string;
+  }>;
+  lineups?: Array<{
+    team: { id: number };
+    formation: string | null;
+    coach: { name: string | null } | null;
+    startXI: Array<{ player: RawLineupPlayer }>;
+    substitutes: Array<{ player: RawLineupPlayer }>;
+  }>;
   statistics?: Array<{ team: { id: number }; statistics: Array<{ type: string; value: number | string | null }> }>;
 }
 interface RawLineupPlayer {
@@ -63,22 +77,53 @@ interface RawLineupPlayer {
 interface RawStanding {
   league: {
     id: number;
-    standings: Array<Array<{ rank: number; team: { id: number; name: string; logo: string }; points: number; goalsDiff: number; group: string | null; description?: string | null; all: { played: number; win: number; draw: number; lose: number; goals: { for: number; against: number } } }>>;
+    standings: Array<
+      Array<{
+        rank: number;
+        team: { id: number; name: string; logo: string };
+        points: number;
+        goalsDiff: number;
+        group: string | null;
+        description?: string | null;
+        all: { played: number; win: number; draw: number; lose: number; goals: { for: number; against: number } };
+      }>
+    >;
   };
+}
+interface RawTopScorer {
+  player: { id: number; name: string; photo: string | null };
+  statistics: Array<{
+    team: { id: number; name: string; logo: string };
+    games: { appearences: number | null };
+    goals: { total: number | null; assists: number | null };
+  }>;
 }
 interface RawSquad {
   players: Array<{ id: number; name: string; age: number | null; number: number | null; position: string | null; photo: string | null }>;
 }
 
-/* ---------- Mapping helpers ---------- */
+/* ---------- Fonctions de conversion ---------- */
 
 const STATUS: Record<string, MatchStatus> = {
-  TBD: 'scheduled', NS: 'scheduled',
-  '1H': 'live', '2H': 'live', ET: 'live', BT: 'live', P: 'live', LIVE: 'live', INT: 'live',
+  TBD: 'scheduled',
+  NS: 'scheduled',
+  '1H': 'live',
+  '2H': 'live',
+  ET: 'live',
+  BT: 'live',
+  P: 'live',
+  LIVE: 'live',
+  INT: 'live',
   HT: 'halftime',
-  FT: 'finished', AET: 'finished', PEN: 'finished',
-  PST: 'postponed', SUSP: 'postponed',
-  CANC: 'cancelled', ABD: 'cancelled', AWD: 'finished', WO: 'finished',
+  FT: 'finished',
+  AET: 'finished',
+  PEN: 'finished',
+  PST: 'postponed',
+  SUSP: 'postponed',
+  CANC: 'cancelled',
+  ABD: 'cancelled',
+  AWD: 'finished',
+  WO: 'finished',
 };
 
 function competitionType(name: string, type: string, country: string | null | undefined): CompetitionType {
@@ -126,7 +171,7 @@ function toEvent(e: NonNullable<RawFixture['events']>[number]): MatchEvent | nul
   }
   if (!type) return null;
   const p = (x: { id: number | null; name: string | null }) => (x.name ? { id: String(x.id ?? x.name), name: x.name } : null);
-  // VERIFY: for substitutions API-Football is documented as player = OUT, assist = IN.
+  // À VÉRIFIER : pour un remplacement, la doc d'API-Football indique player = joueur SORTANT, assist = ENTRANT.
   const isSub = type === 'substitution';
   return {
     minute: e.time.elapsed,
@@ -168,7 +213,7 @@ function toStatistics(raw: RawFixture['statistics'], homeId: number): MatchStati
   };
 }
 
-/* ---------- Provider ---------- */
+/* ---------- Fournisseur ---------- */
 
 export class ApiFootballProvider implements FootballProvider {
   constructor(
@@ -194,21 +239,21 @@ export class ApiFootballProvider implements FootballProvider {
     if (res.status === 429) throw new ProviderError('rate_limited', 'Football data provider rate limit reached. Try again shortly.', 503);
     if (!res.ok) throw new ProviderError('provider_http_error', `Football data provider responded with HTTP ${res.status}.`);
     const body = (await res.json()) as RawEnvelope<T>;
-    // API-Football reports plan/coverage problems with HTTP 200 + an `errors` object.
+    // API-Football signale les problèmes d'abonnement ou de couverture par un HTTP 200 avec un objet `errors`.
     const errors = Array.isArray(body.errors) ? body.errors : Object.values(body.errors ?? {});
     if (errors.length > 0) throw new ProviderError('provider_error', `Football data provider error: ${errors.map(String).join('; ')}`);
     return body.response;
   }
 
   async searchClubs(query: string): Promise<ClubSummary[]> {
-    // The provider requires at least 3 characters.
+    // Le fournisseur exige au moins 3 caractères.
     if (query.trim().length < 3) return [];
     const teams = await this.get<RawTeam[]>('/teams', { search: query.trim() });
     return teams.map((t) => this.toSummary(t, null));
   }
 
   async listLeagues(): Promise<LeagueSummary[]> {
-    // One request for all current leagues, then keep the curated ones in display order.
+    // Une seule requête pour toutes les ligues en cours, puis on garde notre sélection dans l'ordre d'affichage.
     const leagues = await this.get<RawLeague[]>('/leagues', { current: 'true', type: 'league' });
     const byId = new Map(leagues.map((l) => [l.league.id, l]));
     return FEATURED_API_FOOTBALL_LEAGUES.flatMap((id) => {
@@ -299,6 +344,24 @@ export class ApiFootballProvider implements FootballProvider {
     }));
   }
 
+  async getTopScorers(competitionId: string, season: number): Promise<TopScorer[]> {
+    const list = await this.get<RawTopScorer[]>('/players/topscorers', { league: competitionId, season });
+    return list.flatMap((r, i) => {
+      const s = r.statistics[0];
+      if (!s) return [];
+      return [
+        {
+          rank: i + 1,
+          player: { id: String(r.player.id), name: r.player.name, photo: r.player.photo },
+          team: teamRef(s.team),
+          goals: s.goals.total ?? 0,
+          assists: s.goals.assists,
+          matches: s.games.appearences,
+        },
+      ];
+    });
+  }
+
   async getSquad(clubId: string): Promise<Player[]> {
     const [squad] = await this.get<RawSquad[]>('/players/squads', { team: clubId });
     return (squad?.players ?? []).map((p) => ({
@@ -306,7 +369,7 @@ export class ApiFootballProvider implements FootballProvider {
       name: p.name,
       number: p.number,
       position: p.position ? (POSITION[p.position] ?? null) : null,
-      nationality: null, // not included in /players/squads
+      nationality: null, // absent de /players/squads
       photo: p.photo,
       age: p.age,
     }));

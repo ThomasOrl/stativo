@@ -6,16 +6,17 @@ interface Entry<T> {
 
 export interface Cached<T> {
   value: T;
-  /** When the value was fetched from the provider. */
+  /** Moment où la valeur a été récupérée auprès du fournisseur. */
   fetchedAt: Date;
 }
 
 /**
- * Small in-memory TTL cache with in-flight request de-duplication, so that
- * concurrent requests for the same resource hit the provider only once.
- * When a refresh fails, the last value (up to `staleForMs` old) is served
- * with its original fetch time, so the UI shows its real age.
- * Swap for Redis when running more than one backend instance.
+ * Petit cache mémoire avec durée de vie, qui déduplique les requêtes en vol :
+ * plusieurs demandes simultanées pour la même ressource ne sollicitent le
+ * fournisseur qu'une seule fois. Si un rafraîchissement échoue, on sert la
+ * dernière valeur connue (au plus `staleForMs`) avec sa date de récupération
+ * d'origine, pour que l'interface affiche son âge réel.
+ * À remplacer par Redis le jour où le backend tourne sur plusieurs instances.
  */
 export class MemoryCache {
   private readonly entries = new Map<string, Entry<unknown>>();
@@ -31,6 +32,7 @@ export class MemoryCache {
     const hit = this.entries.get(key) as Entry<T> | undefined;
     if (hit && hit.expiresAt > now) return { value: hit.value, fetchedAt: new Date(hit.storedAt) };
 
+    // Une requête identique est déjà en route : on attend sa réponse au lieu d'en lancer une deuxième.
     const pending = this.inflight.get(key) as Promise<Cached<T>> | undefined;
     if (pending) return pending;
 
@@ -42,6 +44,7 @@ export class MemoryCache {
         return { value, fetchedAt: new Date(storedAt) };
       })
       .catch((err: unknown) => {
+        // Le fournisseur a échoué : une valeur un peu ancienne vaut mieux qu'une page d'erreur.
         if (hit && Date.now() - hit.storedAt < this.staleForMs) return { value: hit.value, fetchedAt: new Date(hit.storedAt) };
         throw err;
       })
@@ -52,6 +55,7 @@ export class MemoryCache {
 
   private set(key: string, entry: Entry<unknown>) {
     this.entries.delete(key);
+    // Une Map garde l'ordre d'insertion : la première clé est la plus ancienne, on l'évince.
     if (this.entries.size >= this.maxEntries) {
       const oldest = this.entries.keys().next().value;
       if (oldest !== undefined) this.entries.delete(oldest);

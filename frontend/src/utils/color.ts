@@ -2,7 +2,7 @@ import type { ClubColors } from '@shared/domain';
 
 type Rgb = [number, number, number];
 
-/** The brand is ink and chalk, like a goal frame: it never competes with club colours. */
+/** La marque est encre et craie, comme un cadre de but : elle ne concurrence jamais les couleurs du club. */
 export const BRAND_ACCENT_LIGHT = '#0B1220';
 export const BRAND_ACCENT_DARK = '#F5F5F7';
 const LIGHT_SURFACE: Rgb = [255, 255, 255];
@@ -18,7 +18,12 @@ export function hexToRgb(hex: string): Rgb | null {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-const toHex = ([r, g, b]: Rgb) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+const toHex = ([r, g, b]: Rgb) =>
+  '#' +
+  [r, g, b]
+    .map((v) => Math.round(v).toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
 
 export function luminance(rgb: Rgb): number {
   const [r, g, b] = rgb.map((v) => {
@@ -46,15 +51,18 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
 }
 
 /**
- * The club's main vivid colour (kit order: primary, secondary, accent), made
- * legible on `surface` by nudging it towards `towards` (black on light, white
- * on dark). Keeping kit order preserves identity: Barça stays blue in dark
- * mode instead of jumping to its third colour.
+ * La couleur vive principale du club (dans l'ordre du maillot : primaire, secondaire, accent),
+ * rendue lisible sur `surface` en la rapprochant de `towards` (noir sur fond clair, blanc sur
+ * fond sombre). Respecter l'ordre du maillot préserve l'identité : le Barça reste bleu en
+ * thème sombre au lieu de basculer sur sa troisième couleur.
  */
 function legibleAccent(colors: Rgb[], surface: Rgb, towards: Rgb, min: number): Rgb | null {
+  // Une couleur peu saturée (blanc, noir, gris) ne dit rien du club : on prend la première vraiment vive.
   const main = colors.find((c) => saturation(c) > 0.25);
   if (!main) return null;
   let rgb = main;
+  // On éclaircit ou on fonce par petits pas (8 %) jusqu'au contraste voulu : la teinte reste
+  // reconnaissable au lieu de sauter vers une autre couleur. 20 pas suffisent pour tout cas réel.
   for (let i = 0; i < 20 && contrast(rgb, surface) < min; i++) rgb = mix(rgb, towards, 0.08);
   return rgb;
 }
@@ -64,16 +72,16 @@ const onColor = (rgb: Rgb) => (contrast(rgb, INK) >= contrast(rgb, [255, 255, 25
 export interface ResolvedClubTheme {
   primary: string;
   secondary: string;
-  /** Accent legible as text on white surfaces (≥ 4.5:1). */
+  /** Accent lisible comme texte sur fond blanc (contraste ≥ 4,5:1). */
   accentLight: string;
   onAccentLight: string;
-  /** Accent legible on dark surfaces (≥ 3:1). */
+  /** Accent lisible sur fond sombre (contraste ≥ 3:1). */
   accentDark: string;
   onAccentDark: string;
-  /** Two kit colours that stay visible as a stripe on each theme's surface. */
+  /** Deux couleurs du maillot qui restent visibles en liseré sur la surface de chaque thème. */
   bandLight: [string, string];
   bandDark: [string, string];
-  /** Faint club tint of each theme's page background (header, browser bar). */
+  /** Légère teinte du club sur le fond de page de chaque thème (en-tête, barre du navigateur). */
   tintLight: string;
   tintDark: string;
 }
@@ -82,9 +90,9 @@ const LIGHT_BG: Rgb = [245, 246, 248];
 const DARK_BG: Rgb = [0, 0, 0];
 
 /**
- * Kit colours for a stripe, in kit order, skipping any colour that would
- * vanish on the surface (a white kit on a white card). Falls back to the
- * accent so the stripe never disappears.
+ * Couleurs du maillot pour un liseré, dans l'ordre du maillot, en sautant celles qui
+ * disparaîtraient sur la surface (un maillot blanc sur une carte blanche). Retombe sur
+ * l'accent pour que le liseré ne disparaisse jamais.
  */
 function bandColors(rgbs: Rgb[], surface: Rgb, accent: Rgb): [string, string] {
   const visible = rgbs.filter((c) => contrast(c, surface) >= 1.6);
@@ -93,15 +101,15 @@ function bandColors(rgbs: Rgb[], surface: Rgb, accent: Rgb): [string, string] {
   return [toHex(first), toHex(second)];
 }
 
-/** `amount` of `color` over `base`, as an opaque hex (for <meta name="theme-color">). */
+/** `amount` de `color` posé sur `base`, en hexadécimal opaque (pour <meta name="theme-color">). */
 export function tint(color: string, base: Rgb, amount: number): string {
   const rgb = hexToRgb(color) ?? hexToRgb(BRAND_ACCENT_LIGHT)!;
   return toHex(mix(base, rgb, amount));
 }
 
 /**
- * Turns raw club colours into accents, stripes and tints that keep STATIVO
- * readable in both themes. Monochrome kits (white/black) take the brand ink.
+ * Transforme les couleurs brutes du club en accents, liserés et teintes qui gardent Stativo
+ * lisible dans les deux thèmes. Les maillots monochromes (blanc/noir) prennent l'encre de la marque.
  */
 export function resolveClubTheme(colors: ClubColors | null | undefined): ResolvedClubTheme {
   const rgbs = colors

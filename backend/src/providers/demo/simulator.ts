@@ -12,10 +12,10 @@ export interface SimulatedStats {
 }
 
 export interface SimulatedMatch {
-  /** All events for the full 90 minutes, sorted by minute. */
+  /** Tous les événements des 90 minutes, triés par minute. */
   events: MatchEvent[];
   finalScore: { home: number; away: number };
-  /** Shoot-out result for knockout ties that end level. */
+  /** Résultat de la séance de tirs au but pour les matchs à élimination directe terminés à égalité. */
   penalties: { home: number; away: number } | null;
   stats: SimulatedStats;
   lineups: [Lineup, Lineup];
@@ -36,12 +36,7 @@ interface Pending {
   kind: 'goal' | 'penalty-goal' | 'own-goal' | 'missed-penalty' | 'yellow' | 'red' | 'sub';
 }
 
-export function simulateMatch(
-  fixtureId: string,
-  homeId: string,
-  awayId: string,
-  options: { knockout: boolean; neutral: boolean },
-): SimulatedMatch {
+export function simulateMatch(fixtureId: string, homeId: string, awayId: string, options: { knockout: boolean; neutral: boolean }): SimulatedMatch {
   const rng = new Rng(`match:${fixtureId}`);
   const home = requireClub(homeId);
   const away = requireClub(awayId);
@@ -69,7 +64,7 @@ export function simulateMatch(
     for (let i = 0; i < subs; i++) pending.push({ minute: rng.int(46, 86), side, kind: 'sub' });
   });
 
-  // Process chronologically so players are always on the pitch when involved.
+  // Traitement chronologique, pour qu'un joueur soit toujours sur le terrain quand il intervient.
   pending.sort((a, b) => a.minute - b.minute);
 
   const lineups = ids.map((id) => pickLineup(id, fixtureId));
@@ -79,8 +74,7 @@ export function simulateMatch(
   const subbedOn = [new Set<string>(), new Set<string>()];
   const events: MatchEvent[] = [];
 
-  const scorerWeight = (p: DemoPlayer) =>
-    ({ GK: 0, DEF: 1, MID: 3, FWD: 6 })[p.position] * (p.quality / 80);
+  const scorerWeight = (p: DemoPlayer) => ({ GK: 0, DEF: 1, MID: 3, FWD: 6 })[p.position] * (p.quality / 80);
 
   for (const ev of pending) {
     const side = ev.side;
@@ -112,7 +106,7 @@ export function simulateMatch(
         push(ev.kind, ids[side], rng.weighted(outfield, scorerWeight), null);
         break;
       case 'own-goal': {
-        // Credited to the scoring side, but the player belongs to the opponent.
+        // Compté pour l'équipe qui en profite, mais le joueur appartient à l'adversaire.
         const defenders = onPitch[other]!.filter((p) => p.position === 'DEF' || p.position === 'MID');
         push('own-goal', ids[side], defenders.length ? rng.pick(defenders) : null, null);
         break;
@@ -159,14 +153,13 @@ export function simulateMatch(
     const a = rng.int(3, 5);
     let b = rng.int(2, 5);
     if (a === b) b = a - 1;
-    penalties = rng.chance(home.strength / (home.strength + away.strength)) ? { home: Math.max(a, b), away: Math.min(a, b) } : { home: Math.min(a, b), away: Math.max(a, b) };
+    penalties = rng.chance(home.strength / (home.strength + away.strength))
+      ? { home: Math.max(a, b), away: Math.min(a, b) }
+      : { home: Math.min(a, b), away: Math.max(a, b) };
   }
 
   const possessionHome = Math.round(Math.min(72, Math.max(28, 50 + (home.strength - away.strength) * 0.9 + (options.neutral ? 0 : 3) + rng.int(-6, 6))));
-  const shotsOnTarget: [number, number] = [
-    finalScore.home + rng.poisson(lambdaHome * 1.8 + 1),
-    finalScore.away + rng.poisson(lambdaAway * 1.8 + 1),
-  ];
+  const shotsOnTarget: [number, number] = [finalScore.home + rng.poisson(lambdaHome * 1.8 + 1), finalScore.away + rng.poisson(lambdaAway * 1.8 + 1)];
   const stats: SimulatedStats = {
     possessionHome,
     shotsOnTarget,

@@ -37,15 +37,17 @@ function Centre({ fixture, now }: { fixture: Fixture; now: number }) {
   if (isLive(fixture.status) || fixture.status === 'finished') {
     return (
       <div className="flex flex-col items-center gap-2">
-        {isLive(fixture.status) ? <LiveIndicator status={fixture.status} minute={fixture.minute} /> : <span className="text-xs text-muted">{t.common.fullTime}</span>}
+        {isLive(fixture.status) ? (
+          <LiveIndicator status={fixture.status} minute={fixture.minute} />
+        ) : (
+          <span className="text-xs text-muted">{t.common.fullTime}</span>
+        )}
         <p className="figure text-[3.25rem] whitespace-nowrap sm:text-7xl" aria-label={t.hero.score(fixture.score.home ?? 0, fixture.score.away ?? 0)}>
           {fixture.score.home ?? '–'}
           <span className="mx-1.5 text-faint sm:mx-3">–</span>
           {fixture.score.away ?? '–'}
         </p>
-        {fixture.penalties && (
-          <p className="text-xs text-muted">{t.hero.penalties(fixture.penalties.home, fixture.penalties.away)}</p>
-        )}
+        {fixture.penalties && <p className="text-xs text-muted">{t.hero.penalties(fixture.penalties.home, fixture.penalties.away)}</p>}
       </div>
     );
   }
@@ -111,7 +113,7 @@ export function NextMatchHero({ fixture, clubId }: Props) {
             <span className="sm:hidden">{when(false)}</span>
             <span className="hidden sm:inline">{when(true)}</span>
           </span>
-          {/* Some sources never provide venues: omit the line rather than repeat "not available". */}
+          {/* Certaines sources ne donnent jamais le stade : on omet la ligne plutôt que de répéter « non disponible ». */}
           {fixture.venue?.name && <span className="block truncate">{fixture.venue.name}</span>}
         </p>
         <Link

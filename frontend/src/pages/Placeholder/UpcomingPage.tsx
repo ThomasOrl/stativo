@@ -3,11 +3,11 @@ import { useSelectedClub } from '@/context/ClubContext';
 import { useI18n } from '@/i18n';
 
 interface Props {
-  /** Which section, so its title and planned content come from the dictionary. */
-  section: 'statistics' | 'squad';
+  /** La section concernée, pour tirer son titre et son contenu prévu du dictionnaire. */
+  section: 'squad';
 }
 
-/** Honest placeholder for sections scheduled for a later build phase. */
+/** Page d'attente honnête pour les sections prévues dans une phase ultérieure. */
 export function UpcomingPage({ section }: Props) {
   const club = useSelectedClub();
   const { t } = useI18n();

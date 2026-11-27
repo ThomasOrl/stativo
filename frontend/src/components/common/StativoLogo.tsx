@@ -1,13 +1,13 @@
 import clsx from 'clsx';
 
 /*
- * The STATIVO identity. "Stativo" is Italian for goalpost: the mark is a goal
- * seen from the front, in the real proportions of a goal (7.32 × 2.44 m, 3:1),
- * standing on a goal line that runs past the posts. The brand itself is ink
- * and chalk, like the woodwork: colour always comes from the club.
+ * L'identité de Stativo. « Stativo » veut dire poteau de but en italien : le signe est un but
+ * vu de face, aux vraies proportions d'un but (7,32 × 2,44 m, soit 3:1), posé sur une ligne
+ * de but qui dépasse des poteaux. La marque elle-même est encre et craie, comme les montants :
+ * la couleur vient toujours du club.
  */
 
-/** Inline mark, 3:1 frame on its goal line. Sits on the text baseline. */
+/** Signe en ligne : cadre 3:1 sur sa ligne de but, calé sur la ligne de base du texte. */
 export function StativoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 30 12" className={className} aria-hidden="true">
@@ -29,22 +29,24 @@ export function StativoLogo({ className }: { className?: string }) {
 }
 
 /**
- * The large goal frame that opens the welcome screen. Drawn once on load;
- * the goal line bleeds to the edges of its container.
+ * Le grand cadre de but qui ouvre l'écran d'accueil. Tracé une seule fois au chargement ;
+ * la ligne de but déborde jusqu'aux bords de son conteneur.
  */
 export function GoalFrame({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 300 104" preserveAspectRatio="xMidYMax meet" className={clsx('goal-frame overflow-visible', className)} aria-hidden="true">
-      <line className="goal-line" x1="-2000" x2="2300" y1="103" y2="103" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity=".22" />
-      <path
-        className="goal-posts"
-        d="M1 103V1h298v102"
-        pathLength={1}
-        fill="none"
+      <line
+        className="goal-line"
+        x1="-2000"
+        x2="2300"
+        y1="103"
+        y2="103"
         stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="miter"
+        strokeWidth="1"
+        vectorEffect="non-scaling-stroke"
+        opacity=".22"
       />
+      <path className="goal-posts" d="M1 103V1h298v102" pathLength={1} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="miter" />
     </svg>
   );
 }

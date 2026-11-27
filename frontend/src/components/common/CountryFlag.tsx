@@ -1,4 +1,4 @@
-/** Providers give either an emoji flag or a flag image URL. */
+/** Les fournisseurs donnent soit un drapeau en emoji, soit l'URL d'une image. */
 export function CountryFlag({ flag, className = 'h-3 w-4' }: { flag: string | null; className?: string }) {
   if (!flag) return null;
   if (/^(https?:)?\//.test(flag)) {

@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { useProviderInfo } from '@/hooks/useFootballData';
 import { useI18n } from '@/i18n';
 
-/** Persistent, quiet marker so demo data can never be mistaken for real results. */
+/** Repère discret et permanent, pour que les données de démo ne soient jamais prises pour de vrais résultats. */
 export function DemoNotice({ expanded = false }: { expanded?: boolean }) {
   const { data } = useProviderInfo();
   const { t } = useI18n();

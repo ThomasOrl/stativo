@@ -3,14 +3,14 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { readJson, removeKey, writeJson } from '@/utils/storage';
 
 /**
- * Personal mode: the favourite club lives in LocalStorage. The shape is kept
- * small and versioned so it can later be synced to a user profile
- * (multi-user mode) without changing consumers.
+ * Mode personnel : le club favori vit dans le LocalStorage. Le format est petit et
+ * versionné, pour pouvoir plus tard le synchroniser avec un profil utilisateur
+ * (mode multi-utilisateur) sans toucher aux composants qui l'utilisent.
  */
 const STORAGE_KEY = 'stativo:favourite-club:v1';
 
 export interface FavouriteClub {
-  /** Provider the id belongs to; a club id is meaningless across providers. */
+  /** Fournisseur auquel appartient l'identifiant : un identifiant de club n'a pas de sens d'un fournisseur à l'autre. */
   source: string;
   club: ClubSummary;
   selectedAt: string;
@@ -55,7 +55,7 @@ export function useClub(): ClubContextValue {
   return ctx;
 }
 
-/** For pages rendered behind the club guard. */
+/** Pour les pages affichées derrière la garde « club choisi ». */
 export function useSelectedClub(): ClubSummary {
   const { club } = useClub();
   if (!club) throw new Error('No club selected');

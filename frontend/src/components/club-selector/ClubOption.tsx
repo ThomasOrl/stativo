@@ -10,11 +10,11 @@ interface Props {
   club: ClubSummary;
   selected: boolean;
   onSelect: (club: ClubSummary) => void;
-  /** Hide the country/league line when the surrounding league already says it. */
+  /** Masque la ligne pays/championnat quand le championnat parent l'indique déjà. */
   showMeta?: boolean;
 }
 
-/** One row of a grouped list. Separators come from the parent list. */
+/** Une ligne de liste groupée. Les séparateurs viennent de la liste parente. */
 export function ClubOption({ club, selected, onSelect, showMeta = true }: Props) {
   const { t } = useI18n();
   return (

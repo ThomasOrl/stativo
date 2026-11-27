@@ -9,7 +9,7 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={clsx('animate-pulse rounded-lg bg-card-hi motion-reduce:animate-none', className)} aria-hidden="true" />;
 }
 
-/** Errors are shown in the UI language, chosen from the API error code. */
+/** Les erreurs s'affichent dans la langue de l'interface, choisies selon le code d'erreur de l'API. */
 export function errorMessage(error: unknown, t: Messages): string {
   if (error instanceof ApiError) {
     if (error.code === 'network_error') return t.errors.network;

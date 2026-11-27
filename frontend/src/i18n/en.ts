@@ -1,8 +1,14 @@
 /**
- * English UI copy: the reference dictionary. `fr` and `es` must implement the
- * same shape (enforced by the `Messages` type). Proper nouns from the data
- * source (clubs, competitions, players) are never translated.
+ * Textes de l'interface en anglais : le dictionnaire de référence. `fr` et `es` doivent
+ * avoir exactement la même forme (imposée par le type `Messages`). Les noms propres de la
+ * source (clubs, compétitions, joueurs) ne sont jamais traduits.
  */
+function ordinal(n: number): string {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]!);
+}
+
 export const en = {
   locale: 'en-GB',
   name: 'English',
@@ -65,7 +71,7 @@ export const en = {
     lastSync: (date: string) => `Last sync ${date}`,
     age: { now: 'now', min: (n: number) => `${n} min`, h: (n: number) => `${n} h`, d: (n: number) => `${n} d` },
   },
-  /** Country names from the data source (English) shown in the UI language. */
+  /** Noms de pays de la source (en anglais), affichés dans la langue de l'interface. */
   countries: {
     England: 'England',
     Spain: 'Spain',
@@ -96,7 +102,13 @@ export const en = {
     cancelled: 'Cancelled',
   },
   latest: { title: 'Latest match', none: 'No match has been played yet this season.', pens: (s: string) => `Pens ${s}` },
-  form: { title: 'Recent form', none: 'Form appears after the first completed match.', last: (n: number) => `Last ${n}`, count: 'Number of matches', order: 'Results, oldest to newest' },
+  form: {
+    title: 'Recent form',
+    none: 'Form appears after the first completed match.',
+    last: (n: number) => `Last ${n}`,
+    count: 'Number of matches',
+    order: 'Results, oldest to newest',
+  },
   overview: {
     season: 'This season',
     seasonSub: 'in all competitions',
@@ -184,7 +196,8 @@ export const en = {
     language: 'Language',
     dataSource: 'Data source',
     demoLabel: 'Stativo demo data',
-    demoText: 'Every club, player and result shown is fictional, to preview Stativo. Real data arrives once a football data provider is connected on the server.',
+    demoText:
+      'Every club, player and result shown is fictional, to preview Stativo. Real data arrives once a football data provider is connected on the server.',
     limitedText:
       'Real data. This source covers your club’s recent and upcoming matches, league tables and match events. Full-season history, squads and detailed match statistics are not available from it.',
     fullText: 'Live data from the football data provider. Information it does not supply is shown as unavailable.',
@@ -236,17 +249,62 @@ export const en = {
     today: 'Today',
     dayMatch: (opponent: string, date: string) => `${opponent}, ${date}`,
   },
+  stats: {
+    subtitle: 'Recent matches and the league season',
+    views: 'Statistics view',
+    goals: 'Goals',
+    results: 'Results',
+    league: 'League',
+    recentCaption: (n: number) => `The last ${n} available matches, all competitions`,
+    scoredPer: 'scored per match',
+    concededPer: 'conceded per match',
+    cleanSheets: 'clean sheets',
+    failedToScore: 'without scoring',
+    byMatch: 'Match by match',
+    scored: 'Scored',
+    conceded: 'Conceded',
+    chartLabel: (n: number) => `Goals scored and conceded in the last ${n} matches, oldest to newest`,
+    date: 'Date',
+    opponent: 'Opponent',
+    score: 'Score',
+    total: 'All matches',
+    atHome: 'At home',
+    away: 'Away',
+    byCompetition: 'By competition',
+    split: 'Where the results came from',
+    record: (w: number, d: number, l: number) => `${w} W, ${d} D, ${l} L`,
+    wins: 'wins',
+    leagueCaption: (league: string, n: number) => `${league}, full season so far: ${n} matches`,
+    attackRank: (rank: number, teams: number) => (rank === 1 ? `Best attack of ${teams}` : `${ordinal(rank)} best attack of ${teams}`),
+    defenseRank: (rank: number, teams: number) => (rank === 1 ? `Best defence of ${teams}` : `${ordinal(rank)} best defence of ${teams}`),
+    goalsScored: 'goals scored',
+    goalsConceded: 'goals conceded',
+    pointsPerMatch: 'points per match',
+    goalsPerMatch: 'goals per match',
+    leagueAverage: (value: string) => `League average ${value}`,
+    ranking: (league: string) => `Across ${league}`,
+    rankingAttack: 'Attack',
+    rankingDefense: 'Defence',
+    rankingCriterion: 'Ranking',
+    showAll: (n: number) => `Show all ${n} teams`,
+    showLess: 'Show fewer teams',
+    scorers: 'Club scorers',
+    scorersHint: (league: string) => `Players in the ${league} top 20 scorers`,
+    noScorer: 'No player from this club is in the competition’s top 20 scorers.',
+    scorerLine: (goals: number, assists: number | null, matches: number | null) =>
+      [`${goals} goals`, assists !== null ? `${assists} assists` : null, matches !== null ? `${matches} matches` : null].filter(Boolean).join(', '),
+    scorerRank: (rank: number) => `${ordinal(rank)} scorer`,
+    noLeague: 'No league table is available for this club.',
+    noMatch: 'Statistics appear after the first completed match.',
+    loadError: 'Statistics could not load',
+    loading: 'Loading statistics',
+  },
   upcoming: {
     intro: (club: string) => `This section is in progress. Soon it will show ${club}:`,
-    statistics: ['Goals scored and conceded', 'Results distribution', 'League points progression', 'Home and away comparison'],
     squad: ['Players by position', 'Shirt numbers and nationalities', 'Player profiles', 'Season statistics per player'],
   },
   notFound: 'This page does not exist.',
-  ordinal: (n: number) => {
-    const s = ['th', 'st', 'nd', 'rd'];
-    const v = n % 100;
-    return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]!);
-  },
+  ordinal,
 };
 
 export type Messages = typeof en;

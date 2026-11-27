@@ -13,23 +13,13 @@ import { useClubFixtures } from '@/hooks/useFootballData';
 import { useNow } from '@/hooks/useNow';
 import { useCurrentSeason } from '@/hooks/useSeason';
 import { useI18n } from '@/i18n';
-import {
-  dayKeyOf,
-  fixturesByDay,
-  fixturesInMonth,
-  initialMonth,
-  isMonthKey,
-  monthGrid,
-  monthRange,
-  monthStart,
-  shiftMonth,
-} from '@/services/calendarService';
+import { dayKeyOf, fixturesByDay, fixturesInMonth, initialMonth, isMonthKey, monthGrid, monthRange, monthStart, shiftMonth } from '@/services/calendarService';
 import { fromClubPerspective } from '@/services/statisticsService';
 import { formatDate, formatMonth, formatTime, weekdayNames } from '@/utils/format';
 
 const opponentOf = (f: Fixture, clubId: string) => (f.home.id === clubId ? f.away : f.home);
 
-/* ---------- Competition filter ---------- */
+/* ---------- Filtre par compétition ---------- */
 
 function CompetitionFilter({ list, selected, onSelect }: { list: CompetitionRef[]; selected: string | null; onSelect: (id: string | null) => void }) {
   const { t } = useI18n();
@@ -55,7 +45,7 @@ function CompetitionFilter({ list, selected, onSelect }: { list: CompetitionRef[
   );
 }
 
-/* ---------- Month grid ---------- */
+/* ---------- Grille du mois ---------- */
 
 interface MonthProps {
   month: string;
@@ -125,12 +115,17 @@ function MonthGrid({ month, fixtures, clubId, canPrev, canNext, onShift, todayKe
                       <Link
                         to={`/match/${first.id}`}
                         className="flex h-14 flex-col items-center gap-0.5 rounded-xl bg-card-hi/60 pt-1 transition-colors hover:bg-card-hi active:bg-card-hi"
-                        aria-label={t.calendar.dayMatch(opponentOf(first, clubId).name, formatDate(first.kickoff, { weekday: 'long', day: 'numeric', month: 'long' }))}
+                        aria-label={t.calendar.dayMatch(
+                          opponentOf(first, clubId).name,
+                          formatDate(first.kickoff, { weekday: 'long', day: 'numeric', month: 'long' }),
+                        )}
                       >
                         {number}
                         <span className="relative">
                           <ClubLogo src={opponentOf(first, clubId).logo} name={opponentOf(first, clubId).name} className="size-6" />
-                          {isLive(first.status) && <span className="live-dot absolute -top-0.5 -right-0.5 size-2 rounded-full bg-live ring-2 ring-card" aria-hidden="true" />}
+                          {isLive(first.status) && (
+                            <span className="live-dot absolute -top-0.5 -right-0.5 size-2 rounded-full bg-live ring-2 ring-card" aria-hidden="true" />
+                          )}
                         </span>
                       </Link>
                     ) : (
@@ -150,7 +145,7 @@ function MonthGrid({ month, fixtures, clubId, canPrev, canNext, onShift, todayKe
   );
 }
 
-/* ---------- Match list ---------- */
+/* ---------- Liste des matchs ---------- */
 
 function MatchRow({ fixture, clubId }: { fixture: Fixture; clubId: string }) {
   const { t } = useI18n();
@@ -238,7 +233,7 @@ export function CalendarPage() {
   const compParam = params.get('c');
   const competition = competitions.some((c) => c.id === compParam) ? compParam : null;
   const fixtures = useMemo(() => (all ?? []).filter((f) => !competition || f.competition.id === competition), [all, competition]);
-  // The month range always follows every match, so switching filters never strands the view.
+  // Les bornes de mois suivent toujours l'ensemble des matchs : changer de filtre ne bloque jamais la navigation.
   const range = useMemo(() => monthRange(all ?? []), [all]);
   const monthParam = params.get('m');
   const month = isMonthKey(monthParam) ? monthParam : initialMonth(all ?? [], now);
@@ -259,8 +254,14 @@ export function CalendarPage() {
       {all && all.length > 0 && (
         <p className="mt-0.5 text-[0.95rem] text-muted">
           {t.calendar.range(
-            formatDate(all.reduce((a, f) => (f.kickoff < a ? f.kickoff : a), all[0]!.kickoff), { day: 'numeric', month: 'short' }),
-            formatDate(all.reduce((a, f) => (f.kickoff > a ? f.kickoff : a), all[0]!.kickoff), { day: 'numeric', month: 'short' }),
+            formatDate(
+              all.reduce((a, f) => (f.kickoff < a ? f.kickoff : a), all[0]!.kickoff),
+              { day: 'numeric', month: 'short' },
+            ),
+            formatDate(
+              all.reduce((a, f) => (f.kickoff > a ? f.kickoff : a), all[0]!.kickoff),
+              { day: 'numeric', month: 'short' },
+            ),
           )}
         </p>
       )}

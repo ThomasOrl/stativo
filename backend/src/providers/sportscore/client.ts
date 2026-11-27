@@ -1,12 +1,12 @@
 import { ProviderError } from '../FootballProvider';
 
 /**
- * Minimal SportScore HTTP client (https://sportscore.com, no key).
+ * Client HTTP minimal pour SportScore (https://sportscore.com, sans clé).
  *
- * - Requests are queued (2 at a time, spaced out) because the service sheds
- *   load with HTTP 503 HTML pages when hit in bursts.
- * - 503/429 and non-JSON bodies are retried with backoff.
- * - A JSON 404 ({ "error": "..." }) resolves to `null`: "not found" is data.
+ * - Les requêtes passent par une file (2 à la fois, espacées), car le service se
+ *   protège en renvoyant des pages HTML 503 quand on l'appelle en rafale.
+ * - Les 503/429 et les réponses qui ne sont pas du JSON sont retentées avec un délai croissant.
+ * - Un 404 en JSON ({ "error": "..." }) donne `null` : « introuvable » est une information, pas une panne.
  */
 const MAX_CONCURRENT = 2;
 const MIN_SPACING_MS = 250;
@@ -24,7 +24,7 @@ export class SportScoreClient {
     private readonly userAgent: string,
   ) {}
 
-  /** GET /api/widget/{endpoint}/ with football as the sport. */
+  /** GET /api/widget/{endpoint}/ avec le football comme sport. */
   async get<T>(endpoint: string, params: Record<string, string | number>): Promise<T | null> {
     const url = new URL(`/api/widget/${endpoint}/`, this.baseUrl);
     url.searchParams.set('sport', 'football');

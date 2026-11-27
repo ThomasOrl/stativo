@@ -3,11 +3,9 @@ import { en } from './en';
 import { es } from './es';
 import { fr } from './fr';
 
-/** Collects every key path, so a missing translation fails loudly. */
+/** Rassemble tous les chemins de clés, pour qu'une traduction manquante fasse échouer le test. */
 function keys(obj: object, prefix = ''): string[] {
-  return Object.entries(obj).flatMap(([k, v]) =>
-    v && typeof v === 'object' && !Array.isArray(v) ? keys(v as object, `${prefix}${k}.`) : [`${prefix}${k}`],
-  );
+  return Object.entries(obj).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v as object, `${prefix}${k}.`) : [`${prefix}${k}`]));
 }
 
 describe('dictionaries', () => {

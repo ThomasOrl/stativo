@@ -2,7 +2,7 @@ import type { ApiSuccess } from '@shared/domain';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 
-/** Most recent provider sync time across all loaded club data. */
+/** Heure de synchronisation la plus récente parmi toutes les données du club chargées. */
 export function useLastSync(): string | null {
   const client = useQueryClient();
   const cache = client.getQueryCache();

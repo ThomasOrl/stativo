@@ -28,7 +28,7 @@ export function WelcomePage() {
             <StativoLogo />
             <LanguageSwitcher compact />
           </div>
-          {/* The goal line bleeds to the screen edge, but never into the club list on desktop. */}
+          {/* La ligne de but déborde jusqu'au bord de l'écran, mais jamais dans la liste des clubs sur desktop. */}
           <div className="mt-10 lg:mt-20 lg:-ml-[50vw] lg:overflow-x-clip lg:pl-[50vw]">
             <GoalFrame className="block h-auto w-full max-w-[26rem] text-ink" />
           </div>

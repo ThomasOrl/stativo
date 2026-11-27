@@ -1,7 +1,7 @@
 import { seasonForDate } from '@shared/domain';
 import { useProviderInfo } from './useFootballData';
 
-/** The provider's current season, falling back to the calendar season. */
+/** La saison en cours chez le fournisseur, ou à défaut la saison du calendrier. */
 export function useCurrentSeason(): number {
   const { data } = useProviderInfo();
   return data?.currentSeason ?? seasonForDate(new Date());

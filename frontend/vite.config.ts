@@ -13,7 +13,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // The browser only ever talks to the STATIVO backend, never to the provider.
+    // Le navigateur ne parle qu'au backend Stativo, jamais directement au fournisseur.
     proxy: { '/api': 'http://localhost:4000' },
   },
 });

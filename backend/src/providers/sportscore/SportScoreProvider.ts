@@ -1,22 +1,23 @@
 /**
- * SportScore provider (https://sportscore.com, free, no key).
+ * Fournisseur SportScore (https://sportscore.com, gratuit, sans clé).
  *
- * Coverage limits, verified on the live API (2026-11-26):
- * - no club search or league directory: clubs come from the standings of
- *   the leagues in config/sportscore.ts;
- * - a team's schedule is a recent window (about 15 past + 8 upcoming
- *   matches), not the whole season, and there are no previous seasons;
- * - no squads, venues, rounds or assists; match statistics are usually empty;
- * - match detail is looked up by "home-vs-away" only and returns an older
- *   meeting when the teams have met before (almost always for league games),
- *   so details are only shown when the returned id matches; otherwise the
- *   basic fixture from the schedule is returned without events or lineups;
- * - betting odds only appear on some past matches, never on upcoming ones;
- * - some team slugs resolve to a duplicate "ghost" team (e.g. "arsenal",
- *   "chelsea": no logo, a single match), even though league standings and
- *   other teams' matches use that same slug for the real club. Such schedules
- *   are rebuilt from the league opponents' schedules (see `rebuiltSchedule`).
- * Free tier terms: a visible "Powered by SportScore" link on pages showing data.
+ * Limites de couverture, vérifiées sur l'API réelle (2026-11-26) :
+ * - ni recherche de club ni annuaire de ligues : les clubs viennent des classements
+ *   des championnats listés dans config/sportscore.ts ;
+ * - le calendrier d'une équipe est une fenêtre récente (environ 15 matchs passés et
+ *   8 à venir), pas la saison entière, et il n'y a pas de saisons précédentes ;
+ * - pas d'effectifs, de stades, de journées ni de passes décisives ; les statistiques
+ *   de match sont généralement vides ;
+ * - le détail d'un match se cherche uniquement par « domicile-vs-exterieur » et renvoie
+ *   une confrontation plus ancienne quand les équipes se sont déjà affrontées (presque
+ *   toujours en championnat) : on n'affiche donc le détail que si l'identifiant renvoyé
+ *   correspond, sinon on renvoie le match de base du calendrier, sans événements ni compositions ;
+ * - les cotes n'apparaissent que sur certains matchs passés, jamais sur les matchs à venir ;
+ * - certains slugs pointent vers une équipe « fantôme » en double (par exemple « arsenal »,
+ *   « chelsea » : pas de logo, un seul match), alors que les classements et les matchs des
+ *   autres équipes utilisent ce même slug pour le vrai club. Ces calendriers sont
+ *   reconstruits à partir de ceux des adversaires en championnat (voir `rebuiltSchedule`).
+ * Conditions de l'offre gratuite : un lien « Powered by SportScore » visible sur les pages qui affichent ses données.
  */
 import type {
   ClubCompetition,
@@ -28,6 +29,7 @@ import type {
   Player,
   ProviderInfo,
   StandingTable,
+  TopScorer,
 } from '../../../../shared/domain';
 import { seasonForDate } from '../../../../shared/domain';
 import { MemoryCache } from '../../cache/MemoryCache';
@@ -40,6 +42,7 @@ import {
   mapLineups,
   mapMatch,
   mapStandings,
+  mapTopScorers,
   mapStatistics,
   parseMatchUrl,
   splitFixtureId,
@@ -47,24 +50,21 @@ import {
   type RawMatch,
   type RawMatchDetail,
   type RawStandings,
+  type RawTopScorers,
   type RawTeamSchedule,
 } from './mappers';
 
 const MIN = 60_000;
 
-const normalize = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export class SportScoreProvider implements FootballProvider {
   private readonly client: SportScoreClient;
-  /** Raw standings are reused by several methods (league lists, search, positions). */
+  /** Les classements bruts servent à plusieurs méthodes (listes de ligues, recherche, positions). */
   private readonly raw = new MemoryCache(200);
-  /** Fixtures seen in schedules, so a match page still works when the detail lookup cannot reach it. */
+  /** Matchs vus dans les calendriers, pour qu'une page de match marche même quand la recherche de détail échoue. */
   private readonly known = new Map<string, RawMatch>();
-  /** Clubs whose schedule had to be rebuilt from league opponents. */
+  /** Clubs dont le calendrier a dû être reconstruit à partir des adversaires en championnat. */
   private readonly rebuilt = new Set<string>();
 
   constructor(baseUrl: string, userAgent: string) {
@@ -88,22 +88,24 @@ export class SportScoreProvider implements FootballProvider {
   }
 
   private async schedule(slug: string): Promise<RawTeamSchedule | null> {
-    const { value } = await this.raw.getOrLoad(`team:${slug}`, (v) => (v?.matches.some((m) => /live|play/i.test(m.status)) ? 30_000 : 5 * MIN), () =>
-      this.client.get<RawTeamSchedule>('team', { slug, limit: 50 }),
+    const { value } = await this.raw.getOrLoad(
+      `team:${slug}`,
+      (v) => (v?.matches.some((m) => /live|play/i.test(m.status)) ? 30_000 : 5 * MIN),
+      () => this.client.get<RawTeamSchedule>('team', { slug, limit: 50 }),
     );
     for (const m of value?.matches ?? []) this.remember(m);
     return value;
   }
 
-  /** A schedule that belongs to a duplicate "ghost" team rather than the real club. */
+  /** Calendrier qui appartient à une équipe « fantôme » en double plutôt qu'au vrai club. */
   private static looksBroken(s: RawTeamSchedule | null): boolean {
     return !s || s.matches.length < 5 || !s.team.logo;
   }
 
   /**
-   * Rebuilds a club's schedule from the schedules of its league opponents
-   * (their windows include their meetings with the club). Covers league
-   * matches, plus any other meeting with those same opponents.
+   * Reconstruit le calendrier d'un club à partir de ceux de ses adversaires en
+   * championnat (leurs fenêtres incluent leurs matchs contre ce club). Couvre le
+   * championnat, plus toute autre confrontation avec ces mêmes adversaires.
    */
   private async rebuiltSchedule(clubId: string): Promise<RawMatch[] | null> {
     const { value } = await this.raw.getOrLoad(`rebuilt:${clubId}`, 10 * MIN, async () => {
@@ -132,7 +134,7 @@ export class SportScoreProvider implements FootballProvider {
     if (this.known.size > 5000) this.known.delete(this.known.keys().next().value!);
   }
 
-  /** Clubs of every browsable league, with the league they belong to. */
+  /** Les clubs de chaque championnat parcourable, avec leur championnat. */
   private async directory(): Promise<Array<{ league: SportScoreLeague; standings: RawStandings }>> {
     const results = await Promise.allSettled(SPORTSCORE_LEAGUES.map(async (league) => ({ league, standings: await this.standings(league.slug) })));
     return results.flatMap((r) => (r.status === 'fulfilled' && r.value.standings ? [{ league: r.value.league, standings: r.value.standings }] : []));
@@ -174,7 +176,7 @@ export class SportScoreProvider implements FootballProvider {
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  /** Searches the clubs of the browsable leagues (SportScore has no search endpoint). */
+  /** Cherche parmi les clubs des championnats parcourables (SportScore n'a pas d'endpoint de recherche). */
   async searchClubs(query: string): Promise<ClubSummary[]> {
     const q = normalize(query.trim());
     if (q.length < 2) return [];
@@ -191,7 +193,7 @@ export class SportScoreProvider implements FootballProvider {
       const row = standings.tables.flatMap((t) => t.rows).find((r) => r.team_slug === clubId);
       if (row) return this.clubFrom(row, league, standings);
     }
-    // Club outside the browsable leagues: basic identity from its schedule.
+    // Club hors des championnats parcourables : identité minimale tirée de son calendrier.
     const schedule = await this.schedule(clubId);
     if (!schedule) return null;
     const country = schedule.matches.find((m) => m.country)?.country ?? null;
@@ -233,8 +235,10 @@ export class SportScoreProvider implements FootballProvider {
     const parts = splitFixtureId(fixtureId);
     if (!parts) return null;
     const raw = await this.client.get<RawMatchDetail>('match', { slug: parts.pair });
-    // The endpoint looks matches up by "home-vs-away" only and may return an older meeting.
+    // L'endpoint cherche le match par « domicile-vs-exterieur » seulement, et peut renvoyer une confrontation plus ancienne.
     if (!raw || parseMatchUrl(raw.match.url)?.matchId !== parts.matchId) {
+      // Plan B : le match tel qu'on l'a vu dans un calendrier, sans événements ni compositions.
+      // Mieux vaut une page partielle et honnête que le détail d'un autre match.
       const base = this.known.get(fixtureId);
       return base ? { ...mapMatch(base), events: null, lineups: null, statistics: null } : null;
     }
@@ -253,6 +257,13 @@ export class SportScoreProvider implements FootballProvider {
     return raw ? mapStandings(raw) : [];
   }
 
+  async getTopScorers(competitionId: string, _season: number): Promise<TopScorer[]> {
+    const { value } = await this.raw.getOrLoad(`topscorers:${competitionId}`, 30 * MIN, () =>
+      this.client.get<RawTopScorers>('topscorers', { slug: competitionId }),
+    );
+    return value ? mapTopScorers(value) : [];
+  }
+
   async getClubCompetitions(clubId: string, season: number): Promise<ClubCompetition[]> {
     const fixtures = await this.getClubFixtures(clubId, season);
     const byId = new Map<string, Fixture['competition']>();
@@ -262,7 +273,7 @@ export class SportScoreProvider implements FootballProvider {
       [...byId.values()].map(async (comp): Promise<ClubCompetition> => {
         const ofComp = fixtures.filter((f) => f.competition.id === comp.id);
         const upcoming = ofComp.some((f) => f.status === 'scheduled' || f.status === 'live' || f.status === 'halftime');
-        // Only leagues and league-phase competitions have tables; cups 404 quietly.
+        // Seuls les championnats et les phases de ligue ont un classement ; les coupes renvoient un 404 sans bruit.
         const raw = comp.type === 'league' || comp.type === 'continental' ? await this.standings(comp.id).catch(() => null) : null;
         const table = raw?.tables.find((t) => t.rows.some((r) => r.team_slug === clubId));
         const row = table?.rows.find((r) => r.team_slug === clubId);
@@ -284,7 +295,7 @@ export class SportScoreProvider implements FootballProvider {
     );
   }
 
-  /** SportScore exposes no squad endpoint. */
+  /** SportScore n'expose aucun endpoint d'effectif. */
   async getSquad(_clubId: string): Promise<Player[]> {
     return [];
   }

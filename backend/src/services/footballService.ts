@@ -7,7 +7,7 @@ const SEC = 1000;
 const MIN = 60 * SEC;
 const HOUR = 60 * MIN;
 
-/** Refresh quickly around live or imminent matches, slowly otherwise. */
+/** Rafraîchit vite autour d'un match en direct ou imminent, lentement le reste du temps. */
 function fixturesTtl(fixtures: Fixture[]): number {
   const now = Date.now();
   const hot = fixtures.some((f) => {
@@ -19,8 +19,8 @@ function fixturesTtl(fixtures: Fixture[]): number {
 }
 
 /**
- * Single entry point used by routes. Adds caching (to respect provider rate
- * limits) and wraps every payload with provenance metadata.
+ * Point d'entrée unique utilisé par les routes. Ajoute le cache (pour respecter les
+ * limites du fournisseur) et enveloppe chaque réponse avec ses métadonnées de provenance.
  */
 export class FootballService {
   private readonly cache = new MemoryCache();
@@ -31,11 +31,21 @@ export class FootballService {
     return this.provider.info();
   }
 
+  // Toutes les routes passent par ici : la clé de cache décide de ce qui est partagé entre
+  // utilisateurs, et `fetchedAt` remonte l'âge réel de la donnée, même servie depuis le cache.
   private async wrap<T>(key: string, ttl: number | ((v: T) => number), load: () => Promise<T>, clubId?: string): Promise<ApiSuccess<T>> {
     const { value, fetchedAt } = await this.cache.getOrLoad(key, ttl, load);
     const info = this.provider.info();
     const notice = clubId ? (this.provider.clubNotice?.(clubId) ?? undefined) : undefined;
-    return { data: value, meta: { source: info.source, isDemo: info.isDemo, fetchedAt: fetchedAt.toISOString(), ...(notice ? { notice } : {}) } };
+    return {
+      data: value,
+      meta: {
+        source: info.source,
+        isDemo: info.isDemo,
+        fetchedAt: fetchedAt.toISOString(),
+        ...(notice ? { notice } : {}),
+      },
+    };
   }
 
   searchClubs(query: string) {
@@ -76,6 +86,10 @@ export class FootballService {
 
   getStandings(competitionId: string, season: number) {
     return this.wrap(`standings:${competitionId}:${season}`, 15 * MIN, () => this.provider.getStandings(competitionId, season));
+  }
+
+  getTopScorers(competitionId: string, season: number) {
+    return this.wrap(`topscorers:${competitionId}:${season}`, 30 * MIN, () => this.provider.getTopScorers(competitionId, season));
   }
 
   getSquad(id: string) {

@@ -1,6 +1,6 @@
 /**
- * SportScore → STATIVO domain mapping. Pure functions, shapes observed on the
- * live API (2026-11-26). Anything SportScore does not send stays `null`.
+ * Conversion SportScore → modèle Stativo. Fonctions pures, formats observés sur
+ * l'API réelle (2026-11-26). Tout ce que SportScore n'envoie pas reste à `null`.
  */
 import type {
   CompetitionType,
@@ -13,11 +13,12 @@ import type {
   MatchStatus,
   Position,
   StandingTable,
+  TopScorer,
   TeamRef,
 } from '../../../../shared/domain';
 import { seasonForDate } from '../../../../shared/domain';
 
-/* ---------- Raw shapes (fields we use) ---------- */
+/* ---------- Formats bruts (champs utilisés) ---------- */
 
 export interface RawMatch {
   home: string;
@@ -86,11 +87,40 @@ export interface RawStandings {
   competition_slug: string;
   tables: Array<{
     group: string;
-    rows: Array<{ pos: number; team: string; team_logo: string; team_slug: string; p: number; w: number; d: number; l: number; gf: number; ga: number; gd: number; pts: number; promo_name?: string }>;
+    rows: Array<{
+      pos: number;
+      team: string;
+      team_logo: string;
+      team_slug: string;
+      p: number;
+      w: number;
+      d: number;
+      l: number;
+      gf: number;
+      ga: number;
+      gd: number;
+      pts: number;
+      promo_name?: string;
+    }>;
   }>;
 }
 
-/* ---------- Helpers ---------- */
+export interface RawTopScorers {
+  scorers?: Array<{
+    rank: number;
+    player: string;
+    player_logo: string;
+    player_slug: string;
+    team: string;
+    team_logo: string;
+    team_slug: string;
+    goals: number;
+    assists?: number | null;
+    matches?: number | null;
+  }>;
+}
+
+/* ---------- Utilitaires ---------- */
 
 const orNull = (s: string | null | undefined) => (s && s.trim() ? s : null);
 
@@ -100,13 +130,13 @@ function toInt(v: string | number | null | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/** SportScore match URLs look like /football/match/{home-vs-away}/{id}/ */
+/** Les URL de match SportScore ont la forme /football/match/{domicile-vs-exterieur}/{id}/ */
 export function parseMatchUrl(url: string): { pair: string; matchId: string } | null {
   const m = /\/match\/([a-z0-9-]+)\/([a-z0-9]+)\/?$/i.exec(url);
   return m ? { pair: m[1]!, matchId: m[2]! } : null;
 }
 
-/** Our fixture id: "{matchId}-{home-vs-away}". The id part has no hyphen. */
+/** Notre identifiant de match : « {matchId}-{domicile-vs-exterieur} ». La partie id ne contient pas de tiret. */
 export function fixtureIdFor(raw: RawMatch): string {
   const parsed = parseMatchUrl(raw.url);
   return parsed ? `${parsed.matchId}-${parsed.pair}` : `x-${raw.home_slug}-vs-${raw.away_slug}`;
@@ -139,7 +169,7 @@ export function competitionType(name: string): CompetitionType {
 
 const teamRef = (name: string, slug: string, logo: string): TeamRef => ({ id: slug, name, shortName: null, logo: orNull(logo) });
 
-/* ---------- Mappers ---------- */
+/* ---------- Conversions ---------- */
 
 export function mapMatch(raw: RawMatch): Fixture {
   const minute = toInt(raw.live_minute);
@@ -185,12 +215,12 @@ export function mapIncidents(incidents: RawIncident[], homeSlug: string, awaySlu
   return incidents.flatMap((i): MatchEvent[] => {
     const type = eventType(i.type);
     if (!type) return [];
-    // An own goal is credited to the side that benefits; SportScore's `side` is that side.
+    // Un but contre son camp est compté pour l'équipe qui en profite ; le `side` de SportScore désigne cette équipe.
     const teamId = i.side === 'home' ? homeSlug : awaySlug;
     if (type === 'substitution') {
       return [{ minute: i.time, extraMinute: null, type, teamId, player: ref(i.player_in), related: ref(i.player_out) }];
     }
-    // SportScore does not provide assists: `related` stays null.
+    // SportScore ne fournit pas les passes décisives : `related` reste à null.
     return [{ minute: i.time, extraMinute: null, type, teamId, player: ref(i.player, i.slug), related: null }];
   });
 }
@@ -204,15 +234,27 @@ function lineupPlayer(p: RawLineupPlayer): LineupPlayer {
 export function mapLineups(raw: RawMatchDetail['match']['lineups'], homeSlug: string, awaySlug: string): Lineup[] | null {
   if (!raw || !raw.home_xi?.length || !raw.away_xi?.length) return null;
   return [
-    { teamId: homeSlug, formation: raw.home_formation, coach: raw.home_coach, startXI: raw.home_xi.map(lineupPlayer), substitutes: (raw.home_subs ?? []).map(lineupPlayer) },
-    { teamId: awaySlug, formation: raw.away_formation, coach: raw.away_coach, startXI: raw.away_xi.map(lineupPlayer), substitutes: (raw.away_subs ?? []).map(lineupPlayer) },
+    {
+      teamId: homeSlug,
+      formation: raw.home_formation,
+      coach: raw.home_coach,
+      startXI: raw.home_xi.map(lineupPlayer),
+      substitutes: (raw.home_subs ?? []).map(lineupPlayer),
+    },
+    {
+      teamId: awaySlug,
+      formation: raw.away_formation,
+      coach: raw.away_coach,
+      startXI: raw.away_xi.map(lineupPlayer),
+      substitutes: (raw.away_subs ?? []).map(lineupPlayer),
+    },
   ];
 }
 
 /**
- * Match statistics. Every match sampled so far returned `stats: []`, so the
- * item shape is unconfirmed: accept { type|name|label, home, away } items and
- * return null when nothing recognisable is present.
+ * Statistiques de match. Tous les matchs testés jusqu'ici renvoient `stats: []`,
+ * donc le format des éléments n'est pas confirmé : on accepte { type|name|label, home, away }
+ * et on renvoie null quand rien de reconnaissable n'est présent.
  */
 export function mapStatistics(raw: unknown): MatchStatistics | null {
   if (!Array.isArray(raw) || raw.length === 0) return null;
@@ -250,5 +292,16 @@ export function mapStandings(raw: RawStandings): StandingTable[] {
       points: r.pts,
       zone: orNull(r.promo_name),
     })),
+  }));
+}
+
+export function mapTopScorers(raw: RawTopScorers): TopScorer[] {
+  return (raw.scorers ?? []).map((s) => ({
+    rank: s.rank,
+    player: { id: s.player_slug || s.player, name: s.player, photo: orNull(s.player_logo) },
+    team: teamRef(s.team, s.team_slug, s.team_logo),
+    goals: s.goals,
+    assists: typeof s.assists === 'number' ? s.assists : null,
+    matches: typeof s.matches === 'number' ? s.matches : null,
   }));
 }

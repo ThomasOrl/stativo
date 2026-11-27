@@ -1,0 +1,17 @@
+{
+  "name": "@stativo/lint",
+  "private": true,
+  "description": "Outillage ESLint isolé : typescript-eslint ne sait pas lire TypeScript 7, il a donc son propre TypeScript 6.0 ici.",
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.1.0",
+    "eslint-plugin-prettier": "^5.5.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.4.0",
+    "prettier": "^3.6.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.46.0"
+  }
+}

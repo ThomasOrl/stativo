@@ -1,8 +1,8 @@
 import type { ApiErrorBody, ApiSuccess } from '@shared/domain';
 
 /**
- * The single HTTP client of the frontend. It only talks to the STATIVO
- * backend (`/api`), which holds the provider key, caches and normalizes data.
+ * L'unique client HTTP du frontend. Il ne parle qu'au backend Stativo (`/api`),
+ * qui détient la clé du fournisseur, met en cache et normalise les données.
  */
 const BASE = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
@@ -40,7 +40,7 @@ export async function apiGet<T>(path: string, params?: Record<string, string | n
     try {
       body = (await res.json()) as ApiErrorBody;
     } catch {
-      /* non-JSON error */
+      /* erreur qui n'est pas du JSON */
     }
     throw new ApiError(res.status, body?.error.code ?? 'http_error', body?.error.message ?? `Request failed with HTTP ${res.status}.`);
   }

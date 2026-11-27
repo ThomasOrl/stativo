@@ -1,4 +1,4 @@
-/** Deterministic pseudo-random helpers so the demo world is stable across restarts. */
+/** Aléatoire déterministe, pour que le monde de démo reste identique d'un redémarrage à l'autre. */
 
 export function hashString(input: string): number {
   let h = 0x811c9dc5;
@@ -16,7 +16,7 @@ export class Rng {
     this.state = typeof seed === 'number' ? seed >>> 0 : hashString(seed);
   }
 
-  /** Mulberry32 – float in [0, 1). */
+  /** Mulberry32 : nombre décimal dans [0, 1). */
   next(): number {
     this.state = (this.state + 0x6d2b79f5) >>> 0;
     let t = this.state;
@@ -57,7 +57,7 @@ export class Rng {
     return out;
   }
 
-  /** Knuth Poisson sampler, fine for small lambdas. */
+  /** Tirage de Poisson de Knuth, suffisant pour de petites valeurs de lambda. */
   poisson(lambda: number): number {
     const limit = Math.exp(-lambda);
     let k = 0;

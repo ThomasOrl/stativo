@@ -1,20 +1,13 @@
 /**
- * Builds the full, deterministic fixture list of a demo season.
+ * Construit la liste complète et déterministe des matchs d'une saison de démo.
  *
- * Match outcomes are simulated once up front; what the API exposes at a given
- * moment (status, live minute, partial score, which knockout ties are drawn)
- * is derived from the current time in `DemoProvider`.
+ * Les résultats sont simulés une fois pour toutes au départ ; ce que l'API expose
+ * à un instant donné (statut, minute en direct, score partiel, tirage des tours
+ * à élimination directe) est déduit de l'heure courante dans `DemoProvider`.
  */
 import { Rng } from './random';
 import { simulateMatch, type SimulatedMatch } from './simulator';
-import {
-  CONTINENTAL_GROUPS,
-  CUP_FOR_COUNTRY,
-  DEMO_CLUBS,
-  LEAGUE_CLUBS,
-  LEAGUE_FOR_COUNTRY,
-  requireClub,
-} from './world';
+import { CONTINENTAL_GROUPS, CUP_FOR_COUNTRY, DEMO_CLUBS, LEAGUE_CLUBS, LEAGUE_FOR_COUNTRY, requireClub } from './world';
 import type { Venue } from '../../../../shared/domain';
 
 export interface BaseFixture {
@@ -28,7 +21,7 @@ export interface BaseFixture {
   awayId: string;
   venue: Venue;
   knockout: boolean;
-  /** Knockout fixtures whose winners meet here; visible only once both are finished. */
+  /** Matchs à élimination directe dont les vainqueurs se retrouvent ici ; visible une fois les deux terminés. */
   feeders: [string, string] | null;
   sim: SimulatedMatch;
 }
@@ -41,7 +34,7 @@ export interface DemoSeason {
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Saturday on or after 15 August of the season's start year (UTC). */
+/** Le samedi qui tombe le 15 août de l'année de début de saison, ou juste après (UTC). */
 function seasonAnchor(season: number): Date {
   const d = new Date(Date.UTC(season, 7, 15));
   const offset = (6 - d.getUTCDay() + 7) % 7;
@@ -54,7 +47,7 @@ function at(anchor: Date, dayOffset: number, hour: number, minute = 0): Date {
   return d;
 }
 
-/** Circle-method round robin: returns rounds of [home, away] pairs. */
+/** Championnat aller simple par la méthode du cercle : renvoie des journées de paires [domicile, extérieur]. */
 function roundRobin(teams: string[]): Array<Array<[string, string]>> {
   const list = [...teams];
   const n = list.length;
@@ -73,7 +66,7 @@ function roundRobin(teams: string[]): Array<Array<[string, string]>> {
 }
 
 const LEAGUE_SLOTS: Array<[number, number, number]> = [
-  // [day offset from Saturday, hour, minute]
+  // [décalage en jours depuis le samedi, heure, minute]
   [0, 12, 30],
   [0, 15, 0],
   [0, 17, 30],
@@ -91,7 +84,7 @@ export function buildSeason(season: number): DemoSeason {
     fixtures.push({ ...f, season, sim });
   };
 
-  // Domestic leagues: double round robin, one matchday every two weeks, winter break after round 9.
+  // Championnats : aller-retour, une journée toutes les deux semaines, trêve hivernale après la 9e journée.
   for (const country of Object.keys(LEAGUE_FOR_COUNTRY)) {
     const leagueId = LEAGUE_FOR_COUNTRY[country]!;
     const rng = new Rng(`league:${leagueId}:${season}`);
@@ -118,7 +111,7 @@ export function buildSeason(season: number): DemoSeason {
     });
   }
 
-  // Continental group stage: Tuesday (group A) / Wednesday (group B) nights.
+  // Phase de groupes continentale : mardi soir (groupe A) et mercredi soir (groupe B).
   const continentalDays = [24, 45, 59, 80, 101, 115];
   Object.entries(CONTINENTAL_GROUPS).forEach(([group, teams], gi) => {
     const rr = roundRobin(teams);
@@ -141,7 +134,7 @@ export function buildSeason(season: number): DemoSeason {
     });
   });
 
-  // Domestic cups: 16-team knockout (10 league clubs + 6 lower-division clubs).
+  // Coupes nationales : tableau de 16 (10 clubs du championnat + 6 clubs de division inférieure).
   const cupRounds: Array<{ name: string; day: number }> = [
     { name: 'Round of 16', day: 74 },
     { name: 'Quarter-finals', day: 158 },

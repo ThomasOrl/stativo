@@ -1,6 +1,6 @@
 /**
- * Safe LocalStorage access: private windows or blocked storage must never
- * break the app, they only lose the remembered preference.
+ * Accès sûr au LocalStorage : une fenêtre privée ou un stockage bloqué ne doit jamais
+ * casser l'app, on perd seulement la préférence mémorisée.
  */
 export function readJson<T>(key: string, isValid: (value: unknown) => value is T): T | null {
   try {
@@ -17,7 +17,7 @@ export function writeJson(key: string, value: unknown): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    /* storage unavailable: keep the in-memory state only */
+    /* stockage indisponible : on garde seulement l'état en mémoire */
   }
 }
 
@@ -25,6 +25,6 @@ export function removeKey(key: string): void {
   try {
     window.localStorage.removeItem(key);
   } catch {
-    /* ignore */
+    /* on ignore */
   }
 }

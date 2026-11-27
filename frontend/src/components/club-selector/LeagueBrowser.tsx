@@ -57,13 +57,13 @@ function LeagueClubs({ league, onSelect, selectedId }: { league: LeagueSummary; 
 }
 
 /**
- * Leagues as a grouped list: tap a league to reveal its clubs, then tap the
- * club. One league is open at a time.
+ * Les championnats en liste groupée : on touche un championnat pour voir ses clubs,
+ * puis on touche le club. Un seul championnat ouvert à la fois.
  */
 export function LeagueBrowser({ onSelect, selected }: Props) {
   const { data, isPending, isError, error, refetch } = useLeagues();
   const { t } = useI18n();
-  // Start on the current club's league so changing club in Settings is one tap away.
+  // On ouvre le championnat du club actuel : changer de club depuis les Réglages ne demande qu'un geste.
   const [openId, setOpenId] = useState<string | null>(selected?.league?.id ?? null);
   const baseId = useId();
   const headers = useRef(new Map<string, HTMLButtonElement>());

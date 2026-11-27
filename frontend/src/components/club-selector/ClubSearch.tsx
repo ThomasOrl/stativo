@@ -12,7 +12,7 @@ import { LeagueBrowser } from './LeagueBrowser';
 interface Props {
   onSelect: (club: ClubSummary) => void;
   selected?: ClubSummary | null;
-  /** "desktop" skips auto-focus on touch screens, where it would pop the keyboard over the list. */
+  /** « desktop » évite le focus automatique sur écran tactile, où le clavier masquerait la liste. */
   autoFocus?: boolean | 'desktop';
 }
 
@@ -34,11 +34,7 @@ function SearchResults({ query, onSelect, selectedId }: { query: string; onSelec
   }
   if (isError) return <ErrorState error={error} onRetry={() => void refetch()} />;
   if (clubs.length === 0) {
-    return (
-      <p className="px-1 py-4 text-sm text-muted">
-        {query.length < 2 ? t.picker.typeMore : t.picker.noMatch(query)}
-      </p>
-    );
+    return <p className="px-1 py-4 text-sm text-muted">{query.length < 2 ? t.picker.typeMore : t.picker.noMatch(query)}</p>;
   }
   return (
     <ul
@@ -56,8 +52,8 @@ function SearchResults({ query, onSelect, selectedId }: { query: string; onSelec
 }
 
 /**
- * Club picker: browse leagues (open one, pick the club) or search by name.
- * Typing switches from the league list to search results.
+ * Choix du club : parcourir les championnats (en ouvrir un, choisir le club) ou chercher par nom.
+ * Dès qu'on tape, la liste des championnats laisse place aux résultats de recherche.
  */
 export function ClubSearch({ onSelect, selected = null, autoFocus }: Props) {
   const [query, setQuery] = useState('');
@@ -98,7 +94,7 @@ export function ClubSearch({ onSelect, selected = null, autoFocus }: Props) {
 
       <div aria-live="polite">
         {searching && debounced && <SearchResults query={debounced} onSelect={onSelect} selectedId={selected?.id ?? null} />}
-        {/* Stays mounted while searching so the open league is still open after clearing the search. */}
+        {/* Reste monté pendant la recherche, pour que le championnat ouvert le soit encore après avoir effacé la saisie. */}
         <section hidden={searching} aria-labelledby={`${inputId}-leagues`}>
           <h3 id={`${inputId}-leagues`} className="mb-2 px-1 text-[0.8rem] font-medium text-muted">
             {t.picker.leagues}

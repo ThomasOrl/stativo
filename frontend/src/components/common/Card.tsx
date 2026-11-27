@@ -8,13 +8,13 @@ interface CardProps {
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
-  /** Rows separated by hairlines, edge to edge (iOS grouped list). */
+  /** Lignes séparées par des filets, d'un bord à l'autre (liste groupée façon iOS). */
   flush?: boolean;
 }
 
 /**
- * A section: the title sits above a white grouped container, like a native
- * settings list, rather than inside a boxed card.
+ * Une section : le titre est posé au-dessus d'un conteneur blanc groupé, comme une
+ * liste de réglages native, plutôt qu'à l'intérieur d'une carte encadrée.
  */
 export function Card({ title, action, children, className, bodyClassName, flush }: CardProps) {
   return (
@@ -30,7 +30,7 @@ export function Card({ title, action, children, className, bodyClassName, flush 
   );
 }
 
-/** Rendered wherever the provider does not supply a value. Never a fake zero. */
+/** Affiché partout où le fournisseur ne donne pas la valeur. Jamais un faux zéro. */
 export function Unavailable({ label }: { label?: string }) {
   const { t } = useI18n();
   return (

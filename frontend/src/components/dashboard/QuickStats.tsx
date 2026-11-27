@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Card, Unavailable } from '@/components/common/Card';
+import { RecordBar } from '@/components/common/RecordBar';
 import type { Record3, SeasonStats } from '@/services/statisticsService';
 import { useI18n } from '@/i18n';
 import type { Messages } from '@/i18n/en';
@@ -14,19 +15,6 @@ function Row({ label, value, detail }: { label: string; value: ReactNode; detail
       </span>
       <span className="figure text-2xl">{value}</span>
     </li>
-  );
-}
-
-function RecordBar({ r }: { r: Record3 }) {
-  if (r.played === 0) return null;
-  const pct = (n: number) => `${(n / r.played) * 100}%`;
-  return (
-    <span className="mt-2 flex h-1 w-full max-w-44 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
-      {/* Neutral like the result badges: wins in ink, draws grey, losses a hairline. */}
-      <span className="rounded-full bg-ink" style={{ width: pct(r.won) }} />
-      <span className="rounded-full bg-faint" style={{ width: pct(r.drawn) }} />
-      <span className="rounded-full bg-line" style={{ width: pct(r.lost) }} />
-    </span>
   );
 }
 
@@ -47,7 +35,7 @@ export function QuickStats({ stats }: { stats: SeasonStats }) {
           detail={
             <>
               {recordText(stats.home, t)}
-              <RecordBar r={stats.home} />
+              <RecordBar r={stats.home} className="mt-2 max-w-44" />
             </>
           }
         />
@@ -57,7 +45,7 @@ export function QuickStats({ stats }: { stats: SeasonStats }) {
           detail={
             <>
               {recordText(stats.away, t)}
-              <RecordBar r={stats.away} />
+              <RecordBar r={stats.away} className="mt-2 max-w-44" />
             </>
           }
         />

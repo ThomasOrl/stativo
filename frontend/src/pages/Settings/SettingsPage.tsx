@@ -54,7 +54,11 @@ export function SettingsPage() {
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{club.name}</p>
             <p className="truncate text-[0.8rem] text-muted">
-              {[countryName(club.country, t), club.league?.name, favourite ? t.settings.since(formatDate(favourite.selectedAt, { day: 'numeric', month: 'short', year: 'numeric' })) : null]
+              {[
+                countryName(club.country, t),
+                club.league?.name,
+                favourite ? t.settings.since(formatDate(favourite.selectedAt, { day: 'numeric', month: 'short', year: 'numeric' })) : null,
+              ]
                 .filter(Boolean)
                 .join(', ')}
             </p>

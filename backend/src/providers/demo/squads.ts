@@ -4,7 +4,7 @@ import { FOREIGN_NATIONALITIES, NAME_POOLS, requireClub } from './world';
 
 export interface DemoPlayer extends Player {
   position: Position;
-  /** Higher = more likely to start and to score. */
+  /** Plus c'est haut, plus le joueur a de chances d'être titulaire et de marquer. */
   quality: number;
 }
 
@@ -45,7 +45,7 @@ export function squadFor(clubId: string): DemoPlayer[] {
         nationality,
         photo: null,
         age: rng.int(18, 34),
-        // Players listed first in each line are the usual starters.
+        // Les premiers joueurs de chaque ligne sont les titulaires habituels.
         quality: Math.max(40, 92 - idx * 6 + rng.int(-4, 4)),
       });
     });
@@ -55,7 +55,7 @@ export function squadFor(clubId: string): DemoPlayer[] {
   return players;
 }
 
-/** Pick a 4-3-3 starting XI, rotating slightly per match. */
+/** Choisit un onze de départ en 4-3-3, avec un peu de rotation selon le match. */
 export function pickLineup(clubId: string, seed: string): { startXI: DemoPlayer[]; bench: DemoPlayer[] } {
   const rng = new Rng(`lineup:${seed}:${clubId}`);
   const squad = squadFor(clubId);

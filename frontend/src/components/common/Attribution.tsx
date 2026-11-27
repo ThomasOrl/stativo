@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { useProviderInfo } from '@/hooks/useFootballData';
 
-/** Credit required by the data source's terms on every page showing its data. */
+/** Mention exigée par les conditions de la source sur chaque page qui affiche ses données. */
 export function Attribution({ className }: { className?: string }) {
   const { data } = useProviderInfo();
   if (!data?.attribution) return null;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** Current timestamp, refreshed every `intervalMs`. */
+/** Horodatage courant, rafraîchi toutes les `intervalMs` millisecondes. */
 export function useNow(intervalMs = 1000): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

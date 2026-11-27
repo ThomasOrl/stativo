@@ -2,7 +2,7 @@ import { CLUB_BY_ID, DEMO_COMPETITIONS } from './world';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Perceived brightness check to pick legible text on a colour. */
+/** Luminosité perçue, pour choisir un texte lisible sur une couleur. */
 function isLight(hex: string): boolean {
   const n = parseInt(hex.slice(1), 16);
   return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 165;
@@ -10,7 +10,7 @@ function isLight(hex: string): boolean {
 
 const SHIELD = 'M32 3 58 10.5v22.5c0 16-11 27.5-26 34C17 60.5 6 49 6 33V10.5Z';
 
-/** Restrained fictional crest: flat shield, one band below the initials, fine outline. */
+/** Écusson fictif et sobre : bouclier plat, une bande sous les initiales, contour fin. */
 function crest(primary: string, secondary: string, initials: string): string {
   const text = isLight(primary) ? (isLight(secondary) ? '#0B1220' : secondary) : '#FFFFFF';
   const outline = isLight(primary) ? '#0B1220' : primary;
@@ -25,7 +25,7 @@ function crest(primary: string, secondary: string, initials: string): string {
 </svg>`;
 }
 
-/** Neutral competition badge: hairline ring, initials, a small tint per type. */
+/** Badge de compétition neutre : anneau fin, initiales, légère teinte selon le type. */
 function competitionBadge(name: string, type: string): string {
   const tint: Record<string, string> = { league: '#1D63D6', cup: '#B7791F', continental: '#6D28D9' };
   const accent = tint[type] ?? '#5B6576';

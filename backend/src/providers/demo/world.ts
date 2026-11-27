@@ -1,9 +1,9 @@
 /**
- * The STATIVO demo world.
+ * Le monde de démo de Stativo.
  *
- * Every club, competition, venue and player here is FICTIONAL. The demo mode
- * exists to showcase the product without a provider key, and must never
- * attribute invented results to real clubs.
+ * Tous les clubs, compétitions, stades et joueurs ici sont FICTIFS. Le mode démo
+ * sert à présenter le produit sans clé de fournisseur, et ne doit jamais attribuer
+ * de résultats inventés à de vrais clubs.
  */
 import type { ClubColors, CompetitionType, Venue } from '../../../../shared/domain';
 
@@ -13,11 +13,11 @@ export interface DemoClub {
   shortName: string;
   country: string;
   colors: ClubColors;
-  /** 0–100 rating used by the match simulator. */
+  /** Note de 0 à 100 utilisée par le simulateur de matchs. */
   strength: number;
   venue: Venue;
   founded: number;
-  /** League clubs are searchable; lower-division clubs only appear in cups. */
+  /** Les clubs de championnat sont cherchables ; ceux de division inférieure n'apparaissent qu'en coupe. */
   leagueId: string | null;
 }
 
@@ -71,7 +71,7 @@ const ENG = 'England';
 const ESP = 'Spain';
 
 export const DEMO_CLUBS: DemoClub[] = [
-  // Albion Premier Division (England)
+  // Albion Premier Division (Angleterre)
   club('demo-northbridge', 'Northbridge Athletic', 'NBA', ENG, 'demo-apd', '#C8102E', '#0B1F3A', 86, ['The Foundry', 'Northbridge', 41200], 1886),
   club('demo-kingsport', 'Kingsport Rovers', 'KPR', ENG, 'demo-apd', '#1D4ED8', '#FACC15', 83, ['Harbourside Stadium', 'Kingsport', 38500], 1892),
   club('demo-ashford', 'Ashford Harbour FC', 'ASH', ENG, 'demo-apd', '#0E7490', '#F8FAFC', 74, ['Quay Lane', 'Ashford', 27000], 1901),
@@ -83,7 +83,7 @@ export const DEMO_CLUBS: DemoClub[] = [
   club('demo-ironmouth', 'Ironmouth Wanderers', 'IRW', ENG, 'demo-apd', '#F97316', '#111827', 68, ['The Anvil', 'Ironmouth', 22100], 1910),
   club('demo-marlow', 'Marlow Heath', 'MAH', ENG, 'demo-apd', '#0F766E', '#FBBF24', 63, ['Heathfield', 'Marlow', 15900], 1921),
 
-  // Liga Solaris (Spain)
+  // Liga Solaris (Espagne)
   club('demo-costa-azul', 'Real Costa Azul', 'RCA', ESP, 'demo-lso', '#FFFFFF', '#1E2A5A', 88, ['Estadio del Faro', 'Costa Azul', 72000], 1902, '#C9A227'),
   club('demo-montserra', 'Atlético Montserra', 'ATM', ESP, 'demo-lso', '#CE1126', '#1B2A4A', 84, ['Estadio Montserra', 'Montserra', 61000], 1903),
   club('demo-valdeluna', 'CD Valdeluna', 'VAL', ESP, 'demo-lso', '#2563EB', '#9F1239', 82, ['Camp de Lluna', 'Valdeluna', 54000], 1899),
@@ -95,7 +95,7 @@ export const DEMO_CLUBS: DemoClub[] = [
   club('demo-castellar', 'Unión Castellar', 'UCA', ESP, 'demo-lso', '#9333EA', '#F8FAFC', 64, ['Campo del Castillo', 'Castellar', 14200], 1940),
   club('demo-olivares', 'Club Olivares', 'OLI', ESP, 'demo-lso', '#65A30D', '#1F2937', 67, ['Los Olivos', 'Olivares', 17500], 1928),
 
-  // Lower-division clubs (domestic cups only)
+  // Clubs de division inférieure (coupes nationales uniquement)
   club('demo-brackwater', 'Brackwater FC', 'BRK', ENG, null, '#334155', '#F8FAFC', 52, ['Mill Lane', 'Brackwater', 6200], 1912),
   club('demo-ellerby', 'Ellerby Town', 'ELL', ENG, null, '#A16207', '#111827', 50, ['Ellerby Rec', 'Ellerby', 4800], 1924),
   club('demo-hollins', 'Hollins Park', 'HOL', ENG, null, '#BE185D', '#F8FAFC', 55, ['Hollins Lane', 'Hollins', 7100], 1919),
@@ -123,26 +123,150 @@ export const LEAGUE_CLUBS = (leagueId: string) => DEMO_CLUBS.filter((c) => c.lea
 export const CUP_FOR_COUNTRY: Record<string, string> = { England: 'demo-acc', Spain: 'demo-cso' };
 export const LEAGUE_FOR_COUNTRY: Record<string, string> = { England: 'demo-apd', Spain: 'demo-lso' };
 
-/** Continental groups: the four strongest clubs of each league, mixed. */
+/** Groupes continentaux : les quatre meilleurs clubs de chaque championnat, mélangés. */
 export const CONTINENTAL_GROUPS: Record<string, string[]> = {
   A: ['demo-costa-azul', 'demo-kingsport', 'demo-valdeluna', 'demo-redmoor'],
   B: ['demo-northbridge', 'demo-montserra', 'demo-stonebridge', 'demo-riomar'],
 };
 
-/** Name pools used to generate fictional squads. */
+/** Réserves de noms pour générer des effectifs fictifs. */
 export const NAME_POOLS: Record<string, { first: string[]; last: string[] }> = {
   England: {
-    first: ['Jack', 'Oliver', 'Harry', 'George', 'Callum', 'Reece', 'Owen', 'Ethan', 'Lewis', 'Mason', 'Tom', 'Ryan', 'Kieran', 'Declan', 'Jordan', 'Liam', 'Aaron', 'Joe', 'Ben', 'Sam'],
-    last: ['Hartley', 'Pembroke', 'Ashworth', 'Kendall', 'Whitlock', 'Barlow', 'Farrow', 'Ridley', 'Thornton', 'Mercer', 'Holloway', 'Garside', 'Pryce', 'Lockwood', 'Brennan', 'Caldwell', 'Dunmore', 'Fenwick', 'Marsden', 'Oakes', 'Rowntree', 'Stanway', 'Tilbury', 'Wainwright'],
+    first: [
+      'Jack',
+      'Oliver',
+      'Harry',
+      'George',
+      'Callum',
+      'Reece',
+      'Owen',
+      'Ethan',
+      'Lewis',
+      'Mason',
+      'Tom',
+      'Ryan',
+      'Kieran',
+      'Declan',
+      'Jordan',
+      'Liam',
+      'Aaron',
+      'Joe',
+      'Ben',
+      'Sam',
+    ],
+    last: [
+      'Hartley',
+      'Pembroke',
+      'Ashworth',
+      'Kendall',
+      'Whitlock',
+      'Barlow',
+      'Farrow',
+      'Ridley',
+      'Thornton',
+      'Mercer',
+      'Holloway',
+      'Garside',
+      'Pryce',
+      'Lockwood',
+      'Brennan',
+      'Caldwell',
+      'Dunmore',
+      'Fenwick',
+      'Marsden',
+      'Oakes',
+      'Rowntree',
+      'Stanway',
+      'Tilbury',
+      'Wainwright',
+    ],
   },
   Spain: {
-    first: ['Álvaro', 'Pablo', 'Sergio', 'Diego', 'Javier', 'Hugo', 'Marcos', 'Adrián', 'Iker', 'Raúl', 'Unai', 'Mikel', 'Rubén', 'Iván', 'Daniel', 'Óscar', 'Gonzalo', 'Nico', 'Carlos', 'Mario'],
-    last: ['Arriaga', 'Bermejo', 'Castaño', 'Dorado', 'Escudero', 'Fuentes', 'Galindo', 'Herrán', 'Ibarra', 'Lozano', 'Montero', 'Navarro', 'Olmedo', 'Peralta', 'Quintana', 'Robles', 'Salcedo', 'Tejada', 'Urrutia', 'Valverde', 'Zamora', 'Cabrera', 'Medina', 'Ortega'],
+    first: [
+      'Álvaro',
+      'Pablo',
+      'Sergio',
+      'Diego',
+      'Javier',
+      'Hugo',
+      'Marcos',
+      'Adrián',
+      'Iker',
+      'Raúl',
+      'Unai',
+      'Mikel',
+      'Rubén',
+      'Iván',
+      'Daniel',
+      'Óscar',
+      'Gonzalo',
+      'Nico',
+      'Carlos',
+      'Mario',
+    ],
+    last: [
+      'Arriaga',
+      'Bermejo',
+      'Castaño',
+      'Dorado',
+      'Escudero',
+      'Fuentes',
+      'Galindo',
+      'Herrán',
+      'Ibarra',
+      'Lozano',
+      'Montero',
+      'Navarro',
+      'Olmedo',
+      'Peralta',
+      'Quintana',
+      'Robles',
+      'Salcedo',
+      'Tejada',
+      'Urrutia',
+      'Valverde',
+      'Zamora',
+      'Cabrera',
+      'Medina',
+      'Ortega',
+    ],
   },
   International: {
     first: ['Lucas', 'Mateo', 'Noah', 'Elias', 'Kofi', 'Yann', 'Luka', 'Rafael', 'Jonas', 'Théo', 'Sven', 'Andrés', 'Kenji', 'Amadou', 'Bruno', 'Milan'],
-    last: ['Andersen', 'Moreau', 'Kovač', 'Silva', 'Mensah', 'Lindqvist', 'Dubois', 'Novak', 'Okafor', 'Rossi', 'Schneider', 'Tanaka', 'Diallo', 'Ferreira', 'Janssen', 'Petrov'],
+    last: [
+      'Andersen',
+      'Moreau',
+      'Kovač',
+      'Silva',
+      'Mensah',
+      'Lindqvist',
+      'Dubois',
+      'Novak',
+      'Okafor',
+      'Rossi',
+      'Schneider',
+      'Tanaka',
+      'Diallo',
+      'Ferreira',
+      'Janssen',
+      'Petrov',
+    ],
   },
 };
 
-export const FOREIGN_NATIONALITIES = ['France', 'Portugal', 'Brazil', 'Netherlands', 'Germany', 'Croatia', 'Ghana', 'Sweden', 'Senegal', 'Italy', 'Japan', 'Denmark', 'Argentina', 'Serbia'];
+export const FOREIGN_NATIONALITIES = [
+  'France',
+  'Portugal',
+  'Brazil',
+  'Netherlands',
+  'Germany',
+  'Croatia',
+  'Ghana',
+  'Sweden',
+  'Senegal',
+  'Italy',
+  'Japan',
+  'Denmark',
+  'Argentina',
+  'Serbia',
+];

@@ -11,7 +11,10 @@
     "dev": "concurrently -n api,web -c blue,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "npm run build -w backend && npm run build -w frontend",
     "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "tools/lint/node_modules/.bin/eslint -c tools/lint/eslint.config.js .",
+    "lint:fix": "tools/lint/node_modules/.bin/eslint -c tools/lint/eslint.config.js . --fix",
+    "lint:install": "npm install --prefix tools/lint"
   },
   "devDependencies": {
     "concurrently": "^10.0.7",

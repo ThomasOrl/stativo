@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { LANGUAGE_ORDER, LANGUAGES, useI18n } from '@/i18n';
 
-/** Segmented language choice. `compact` shows codes (FR/EN/ES), otherwise full names. */
+/** Choix de langue segmenté. `compact` affiche les codes (FR/EN/ES), sinon les noms complets. */
 export function LanguageSwitcher({ compact = false, className }: { compact?: boolean; className?: string }) {
   const { lang, setLang, t } = useI18n();
   return (

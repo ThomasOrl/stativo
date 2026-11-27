@@ -10,6 +10,7 @@ import type {
   StandingRow,
   StandingTable,
   TeamRef,
+  TopScorer,
 } from '../../../../shared/domain';
 import { seasonForDate } from '../../../../shared/domain';
 import type { FootballProvider } from '../FootballProvider';
@@ -32,20 +33,16 @@ const MINUTE = 60_000;
 
 export const demoLogoUrl = (id: string) => `/api/demo/logos/${encodeURIComponent(id)}.svg`;
 
-const normalize = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 interface Clock {
   status: MatchStatus;
   minute: number | null;
-  /** Events up to this minute are visible (Infinity once finished, -1 before kickoff). */
+  /** Les événements jusqu'à cette minute sont visibles (Infinity une fois le match fini, -1 avant le coup d'envoi). */
   visibleUntil: number;
 }
 
-/** Derives a match's state from wall-clock time: 45' halves + 15' break. */
+/** Déduit l'état d'un match de l'heure réelle : deux mi-temps de 45' et 15' de pause. */
 export function matchClock(kickoff: Date, now: Date): Clock {
   const elapsed = (now.getTime() - kickoff.getTime()) / MINUTE;
   if (elapsed < 0) return { status: 'scheduled', minute: null, visibleUntil: -1 };
@@ -62,7 +59,7 @@ export function matchClock(kickoff: Date, now: Date): Clock {
 }
 
 export interface DemoProviderOptions {
-  /** Moves the next league matchday to "now" to preview live states. */
+  /** Ramène la prochaine journée de championnat à « maintenant » pour prévisualiser le direct. */
   simulateLiveMatchday?: boolean;
   now?: () => Date;
 }
@@ -129,9 +126,7 @@ export class DemoProvider implements FootballProvider {
     const s = this.season(season);
     if (!s) return [];
     const now = this.now();
-    return s.fixtures
-      .filter((f) => (f.homeId === clubId || f.awayId === clubId) && this.isVisible(f, s, now))
-      .map((f) => this.toFixture(f, now));
+    return s.fixtures.filter((f) => (f.homeId === clubId || f.awayId === clubId) && this.isVisible(f, s, now)).map((f) => this.toFixture(f, now));
   }
 
   async getFixture(fixtureId: string): Promise<FixtureDetail | null> {
@@ -147,7 +142,7 @@ export class DemoProvider implements FootballProvider {
       return { ...fixture, events: [], lineups: null, statistics: null };
     }
 
-    // Statistics accumulate during the match.
+    // Les statistiques s'accumulent au fil du match.
     const progress = clock.visibleUntil === Infinity ? 1 : clock.visibleUntil / 90;
     const scale = (v: number) => Math.round(v * progress);
     const st = base.sim.stats;
@@ -184,6 +179,11 @@ export class DemoProvider implements FootballProvider {
         rows: this.table(s, competitionId, clubs, now),
       }));
     }
+    return [];
+  }
+
+  /** Le monde de démo ne suit pas les buteurs sur la saison. */
+  async getTopScorers(_competitionId: string, _season: number): Promise<TopScorer[]> {
     return [];
   }
 
@@ -254,7 +254,7 @@ export class DemoProvider implements FootballProvider {
     return s;
   }
 
-  /** Preview helper: every league's next matchday kicks off 20 minutes ago. */
+  /** Aide à la prévisualisation : la prochaine journée de chaque championnat a commencé il y a 20 minutes. */
   private moveNextMatchdayToNow(s: DemoSeason) {
     const now = this.now();
     const kickoff = new Date(now.getTime() - 20 * MINUTE);
@@ -268,7 +268,7 @@ export class DemoProvider implements FootballProvider {
     s.fixtures.sort((a, b) => a.kickoff.getTime() - b.kickoff.getTime());
   }
 
-  /** A knockout tie only exists once both feeder ties are finished. */
+  /** Un match à élimination directe n'existe qu'une fois les deux matchs qui y mènent terminés. */
   private isVisible(f: BaseFixture, s: DemoSeason, now: Date): boolean {
     if (!f.feeders) return true;
     return f.feeders.every((id) => {
@@ -358,9 +358,7 @@ export class DemoProvider implements FootballProvider {
   }
 
   private cupState(s: DemoSeason, cupId: string, clubId: string, now: Date) {
-    const ties = s.fixtures.filter(
-      (f) => f.competitionId === cupId && (f.homeId === clubId || f.awayId === clubId) && this.isVisible(f, s, now),
-    );
+    const ties = s.fixtures.filter((f) => f.competitionId === cupId && (f.homeId === clubId || f.awayId === clubId) && this.isVisible(f, s, now));
     const last = ties[ties.length - 1];
     const common = { position: null, points: null, played: ties.filter((t) => matchClock(t.kickoff, now).status === 'finished').length, tableSize: null };
     if (!last) return { ...common, stage: null, active: null };

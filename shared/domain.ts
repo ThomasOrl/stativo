@@ -1,11 +1,11 @@
 /**
- * STATIVO normalized domain model.
+ * Modèle de domaine normalisé de Stativo.
  *
- * Every football provider (demo, API-Football, …) is mapped by the backend into
- * these shapes, so the frontend never depends on a provider's raw format.
+ * Chaque fournisseur (démo, SportScore, API-Football…) est converti par le backend
+ * vers ces formes : le frontend ne dépend jamais du format brut d'un fournisseur.
  *
- * Convention: a value that the provider does not supply is `null`, never `0`.
- * The UI must render `null` as "unavailable", not as a number.
+ * Convention : une valeur que le fournisseur ne donne pas vaut `null`, jamais `0`.
+ * L'interface doit afficher `null` comme « non disponible », pas comme un nombre.
  */
 
 export type DataSource = 'demo' | 'api-football' | 'sportscore';
@@ -13,7 +13,7 @@ export type DataSource = 'demo' | 'api-football' | 'sportscore';
 export interface ClubColors {
   primary: string;
   secondary: string;
-  /** Optional third colour (e.g. Real Madrid gold). */
+  /** Troisième couleur facultative (par exemple l'or du Real Madrid). */
   accent?: string;
 }
 
@@ -33,14 +33,14 @@ export interface TeamRef {
 export interface ClubSummary extends TeamRef {
   country: string | null;
   countryFlag: string | null;
-  /** Main domestic league, when the provider exposes it. */
+  /** Championnat national principal, quand le fournisseur l'indique. */
   league: { id: string; name: string } | null;
   colors: ClubColors | null;
   founded: number | null;
   venue: Venue | null;
 }
 
-/** A league offered for browsing clubs during onboarding. */
+/** Un championnat proposé pour parcourir les clubs pendant l'accueil. */
 export interface LeagueSummary {
   id: string;
   name: string;
@@ -59,7 +59,7 @@ export interface CompetitionRef {
   round: string | null;
 }
 
-/** A competition the selected club takes part in during a given season. */
+/** Une compétition à laquelle le club participe pendant une saison donnée. */
 export interface ClubCompetition {
   id: string;
   name: string;
@@ -67,41 +67,34 @@ export interface ClubCompetition {
   country: string | null;
   logo: string | null;
   season: number;
-  /** League/group position, or null when not applicable / unavailable. */
+  /** Position au classement ou dans le groupe, ou null si sans objet ou indisponible. */
   position: number | null;
   points: number | null;
   played: number | null;
-  /** Number of teams in the table the position refers to. */
+  /** Nombre d'équipes du classement auquel la position se rapporte. */
   tableSize: number | null;
-  /** Free text such as "Round of 16" or "Group A". */
+  /** Texte libre, comme « Huitièmes de finale » ou « Groupe A ». */
   stage: string | null;
-  /** Whether the club is still involved (null = unknown). */
+  /** Le club est-il encore en lice (null = inconnu). */
   active: boolean | null;
 }
 
-export type MatchStatus =
-  | 'scheduled'
-  | 'live'
-  | 'halftime'
-  | 'finished'
-  | 'postponed'
-  | 'cancelled'
-  | 'unknown';
+export type MatchStatus = 'scheduled' | 'live' | 'halftime' | 'finished' | 'postponed' | 'cancelled' | 'unknown';
 
 export interface Fixture {
   id: string;
   season: number;
   competition: CompetitionRef;
-  /** ISO-8601 kickoff in UTC. */
+  /** Coup d'envoi au format ISO-8601, en UTC. */
   kickoff: string;
   status: MatchStatus;
-  /** Current minute when live, null otherwise. */
+  /** Minute en cours pendant le direct, null sinon. */
   minute: number | null;
   venue: Venue | null;
   home: TeamRef;
   away: TeamRef;
   score: { home: number | null; away: number | null };
-  /** Penalty shoot-out score for knockout ties, null otherwise. */
+  /** Score de la séance de tirs au but pour les matchs à élimination directe, null sinon. */
   penalties: { home: number; away: number } | null;
 }
 
@@ -110,24 +103,16 @@ export interface PlayerRef {
   name: string;
 }
 
-export type MatchEventType =
-  | 'goal'
-  | 'own-goal'
-  | 'penalty-goal'
-  | 'missed-penalty'
-  | 'yellow'
-  | 'second-yellow'
-  | 'red'
-  | 'substitution';
+export type MatchEventType = 'goal' | 'own-goal' | 'penalty-goal' | 'missed-penalty' | 'yellow' | 'second-yellow' | 'red' | 'substitution';
 
 export interface MatchEvent {
   minute: number;
   extraMinute: number | null;
   type: MatchEventType;
   teamId: string;
-  /** Scorer, booked player, or player coming ON for a substitution. */
+  /** Buteur, joueur averti, ou joueur qui ENTRE lors d'un remplacement. */
   player: PlayerRef | null;
-  /** Assist provider for goals, or player going OFF for a substitution. */
+  /** Passeur décisif pour un but, ou joueur qui SORT lors d'un remplacement. */
   related: PlayerRef | null;
 }
 
@@ -178,7 +163,7 @@ export interface StandingRow {
   goalsAgainst: number;
   goalDiff: number;
   points: number;
-  /** Provider label for the table zone ("Relegation", "Champions League league stage"), or null. */
+  /** Libellé de zone du fournisseur (« Relegation », « Champions League league stage »), ou null. */
   zone: string | null;
 }
 
@@ -186,6 +171,16 @@ export interface StandingTable {
   competitionId: string;
   group: string | null;
   rows: StandingRow[];
+}
+
+/** Un joueur de la liste des meilleurs buteurs d'une compétition. */
+export interface TopScorer {
+  rank: number;
+  player: { id: string; name: string; photo: string | null };
+  team: TeamRef;
+  goals: number;
+  assists: number | null;
+  matches: number | null;
 }
 
 export interface Player {
@@ -203,11 +198,11 @@ export interface ProviderInfo {
   isDemo: boolean;
   label: string;
   currentSeason: number;
-  /** Credit the data source requires on every page that shows its data. */
+  /** Mention que la source de données exige sur chaque page qui affiche ses données. */
   attribution: { text: string; href: string } | null;
-  /** What the source can supply, so the UI never overstates its figures. */
+  /** Ce que la source peut fournir, pour que l'interface n'exagère jamais ses chiffres. */
   coverage: {
-    /** False when only a recent window of fixtures is available, not the whole season. */
+    /** Faux quand seule une fenêtre récente de matchs est disponible, pas la saison entière. */
     fullSeason: boolean;
     previousSeasons: boolean;
     squads: boolean;
@@ -217,15 +212,15 @@ export interface ProviderInfo {
 export interface ApiMeta {
   source: DataSource;
   isDemo: boolean;
-  /** When the backend obtained this data from the provider (ISO). */
+  /** Moment où le backend a obtenu ces données auprès du fournisseur (ISO). */
   fetchedAt: string;
-  /** Set when the data for this club is knowingly incomplete. */
+  /** Renseigné quand on sait que les données de ce club sont incomplètes. */
   notice?: DataNotice;
 }
 
 /**
- * - `league-only`: the source's own schedule for the club is unusable, so it
- *   was rebuilt from league opponents' schedules (cups and Europe may be missing).
+ * - `league-only` : le calendrier propre au club est inutilisable chez la source ; il a été
+ *   reconstruit à partir de ceux des adversaires en championnat (coupes et Europe peuvent manquer).
  */
 export type DataNotice = 'league-only';
 
@@ -244,12 +239,12 @@ export function isLive(status: MatchStatus): boolean {
   return LIVE_STATUSES.includes(status);
 }
 
-/** Season label "2026/27" from the season start year. */
+/** Libellé de saison « 2026/27 » à partir de l'année de début. */
 export function seasonLabel(season: number): string {
   return `${season}/${String((season + 1) % 100).padStart(2, '0')}`;
 }
 
-/** European season start year for a given date (seasons start in July). */
+/** Année de début de la saison européenne pour une date donnée (les saisons commencent en juillet). */
 export function seasonForDate(date: Date): number {
   return date.getUTCMonth() >= 6 ? date.getUTCFullYear() : date.getUTCFullYear() - 1;
 }

@@ -18,7 +18,11 @@ function Standing({ c }: { c: ClubCompetition }) {
     );
   }
   if (c.stage) {
-    return <span className={clsx('max-w-32 text-right text-[0.8rem] leading-snug sm:max-w-none', c.active === false ? 'text-muted' : 'font-medium text-accent')}>{c.stage}</span>;
+    return (
+      <span className={clsx('max-w-32 text-right text-[0.8rem] leading-snug sm:max-w-none', c.active === false ? 'text-muted' : 'font-medium text-accent')}>
+        {c.stage}
+      </span>
+    );
   }
   return <span className="text-xs text-faint">{t.competitions.noPosition}</span>;
 }

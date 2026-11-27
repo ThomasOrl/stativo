@@ -5,7 +5,7 @@ import { useClub } from './ClubContext';
 
 export type Appearance = 'light' | 'dark';
 
-/** Must match the inline script in index.html that applies it before first paint. */
+/** Doit correspondre au script en ligne d'index.html, qui l'applique avant le premier affichage. */
 const APPEARANCE_KEY = 'stativo:appearance:v1';
 
 const isAppearance = (v: unknown): v is Appearance => v === 'light' || v === 'dark';
@@ -19,8 +19,8 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 /**
- * Applies the appearance (light by default) and the selected club's colours
- * as CSS variables. Components only use tokens, never club-specific values.
+ * Applique l'apparence (claire par défaut) et les couleurs du club choisi sous forme de
+ * variables CSS. Les composants n'utilisent que des jetons, jamais de valeurs propres à un club.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const { club } = useClub();
@@ -34,7 +34,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = appearance;
-    // The mobile browser bar takes the same club tint as the app header.
+    // La barre du navigateur mobile prend la même teinte de club que l'en-tête de l'app.
     const bar = club ? (appearance === 'dark' ? theme.tintDark : theme.tintLight) : appearance === 'dark' ? '#000000' : '#F5F6F8';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
   }, [appearance, club, theme]);
