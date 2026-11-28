@@ -30,6 +30,7 @@ import type {
   ProviderInfo,
   StandingTable,
   TopScorer,
+  PlayerProfile,
 } from '../../../../shared/domain';
 import { seasonForDate } from '../../../../shared/domain';
 import { MemoryCache } from '../../cache/MemoryCache';
@@ -43,6 +44,7 @@ import {
   mapMatch,
   mapStandings,
   mapTopScorers,
+  mapPlayer,
   mapStatistics,
   parseMatchUrl,
   splitFixtureId,
@@ -51,6 +53,7 @@ import {
   type RawMatchDetail,
   type RawStandings,
   type RawTopScorers,
+  type RawPlayer,
   type RawTeamSchedule,
 } from './mappers';
 
@@ -262,6 +265,11 @@ export class SportScoreProvider implements FootballProvider {
       this.client.get<RawTopScorers>('topscorers', { slug: competitionId }),
     );
     return value ? mapTopScorers(value) : [];
+  }
+
+  async getPlayer(playerId: string): Promise<PlayerProfile | null> {
+    const raw = await this.client.get<RawPlayer>('player', { slug: playerId });
+    return raw ? mapPlayer(raw) : null;
   }
 
   async getClubCompetitions(clubId: string, season: number): Promise<ClubCompetition[]> {

@@ -63,6 +63,10 @@ export function apiRouter(service: FootballService): Router {
     res.json(await service.getClubFixtures(id(req.params.id), season(req.query.season, current())));
   });
 
+  r.get('/clubs/:id/squad-report', async (req, res) => {
+    res.json(await service.getSquadReport(id(req.params.id), season(req.query.season, current())));
+  });
+
   r.get('/clubs/:id/squad', async (req, res) => {
     res.json(await service.getSquad(id(req.params.id)));
   });
@@ -73,6 +77,10 @@ export function apiRouter(service: FootballService): Router {
 
   r.get('/competitions/:id/topscorers', async (req, res) => {
     res.json(await service.getTopScorers(id(req.params.id), season(req.query.season, current())));
+  });
+
+  r.get('/players/:id', async (req, res) => {
+    res.json(found(await service.getPlayer(id(req.params.id)), 'Player'));
   });
 
   r.get('/fixtures/:id', async (req, res) => {

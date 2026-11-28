@@ -1,6 +1,7 @@
 import type { ApiSuccess, Fixture, ProviderInfo } from '../../../shared/domain';
 import { isLive } from '../../../shared/domain';
 import { MemoryCache } from '../cache/MemoryCache';
+import { buildSquadReport } from './squadReport';
 import type { FootballProvider } from '../providers/FootballProvider';
 
 const SEC = 1000;
@@ -90,6 +91,36 @@ export class FootballService {
 
   getTopScorers(competitionId: string, season: number) {
     return this.wrap(`topscorers:${competitionId}:${season}`, 30 * MIN, () => this.provider.getTopScorers(competitionId, season));
+  }
+
+  /**
+   * Effectif reconstitué à partir des feuilles de match récentes. Chaque détail de match passe
+   * par le cache habituel : seul le premier calcul interroge vraiment le fournisseur.
+   */
+  getSquadReport(id: string, season: number) {
+    return this.wrap(
+      `squad-report:${id}:${season}`,
+      30 * MIN,
+      async () => {
+        const { data: fixtures } = await this.getClubFixtures(id, season);
+        const finished = fixtures.filter((f) => f.status === 'finished');
+        // Un match introuvable ne doit pas faire échouer tout l'effectif : il est simplement ignoré.
+        const details = await Promise.all(
+          finished.map((f) =>
+            this.getFixture(f.id).then(
+              (r) => r.data,
+              () => null,
+            ),
+          ),
+        );
+        return buildSquadReport(details, id);
+      },
+      id,
+    );
+  }
+
+  getPlayer(id: string) {
+    return this.wrap(`player:${id}`, 6 * HOUR, () => this.provider.getPlayer(id));
   }
 
   getSquad(id: string) {

@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { competitionType, fixtureIdFor, mapIncidents, mapMatch, mapStatistics, mapStatus, mapTopScorers, splitFixtureId, type RawMatch } from './mappers';
+import {
+  competitionType,
+  fixtureIdFor,
+  mapIncidents,
+  mapMatch,
+  mapPlayer,
+  mapStatistics,
+  mapStatus,
+  mapTopScorers,
+  splitFixtureId,
+  type RawMatch,
+} from './mappers';
 
 // Échantillon synthétique au format de l'API réelle (noms fictifs).
 const raw: RawMatch = {
@@ -113,5 +124,22 @@ describe('mapTopScorers', () => {
     });
     expect(second).toMatchObject({ player: { photo: null }, assists: null, matches: null });
     expect(mapTopScorers({})).toEqual([]);
+  });
+});
+
+describe('mapPlayer', () => {
+  it('maps the profile and keeps missing figures as null', () => {
+    const p = mapPlayer({
+      player: { name: 'A. Striker', logo: 'https://img.example/a.png', slug: 'a-striker' },
+      stats: { team: 'Northbridge FC', team_logo: '', competition: 'Fictional League', matches: 10, goals: 6, assists: 2, passes: 90, passes_accuracy: 81 },
+    });
+    expect(p).toMatchObject({ id: 'a-striker', team: { id: 'northbridge-fc' }, competition: 'Fictional League' });
+    expect(p?.stats).toMatchObject({ matches: 10, goals: 6, assists: 2, passes: 90, accuratePasses: 81, shots: null, minutes: null });
+  });
+
+  it('has no statistics when the source sends an empty object', () => {
+    const p = mapPlayer({ player: { name: 'B. Keeper', logo: '', slug: 'b-keeper' }, stats: {} });
+    expect(p).toMatchObject({ photo: null, competition: null, stats: null, team: null });
+    expect(mapPlayer({})).toBeNull();
   });
 });

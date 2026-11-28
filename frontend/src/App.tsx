@@ -11,8 +11,8 @@ import { CalendarPage } from '@/pages/Calendar/CalendarPage';
 import { DashboardPage } from '@/pages/Dashboard/DashboardPage';
 import { MatchDetailsPage } from '@/pages/MatchDetails/MatchDetailsPage';
 import { SeasonPage } from '@/pages/Season/SeasonPage';
-import { UpcomingPage } from '@/pages/Placeholder/UpcomingPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
+import { SquadPage } from '@/pages/Squad/SquadPage';
 import { StatsPage } from '@/pages/Stats/StatsPage';
 import { WelcomePage } from '@/pages/Welcome/WelcomePage';
 
@@ -51,7 +51,7 @@ const router = createBrowserRouter([
           { path: 'season', element: <SeasonPage /> },
           { path: 'calendar', element: <CalendarPage /> },
           { path: 'statistics', element: <StatsPage /> },
-          { path: 'squad', element: <UpcomingPage section="squad" /> },
+          { path: 'squad', element: <SquadPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'match/:fixtureId', element: <MatchDetailsPage /> },
           { path: '*', element: <NotFound /> },

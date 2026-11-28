@@ -173,6 +173,71 @@ export interface StandingTable {
   rows: StandingRow[];
 }
 
+/**
+ * Un joueur vu dans les compositions récentes du club. Quand la source n'a pas
+ * d'effectif officiel (SportScore), c'est la seule façon honnête de le reconstituer.
+ */
+export interface SquadPlayer {
+  id: string;
+  name: string;
+  /** Numéro et poste lors de sa dernière apparition. */
+  number: number | null;
+  position: Position | null;
+  starts: number;
+  /** Entrées en jeu en cours de match. */
+  cameOn: number;
+  /** Matchs passés sur le banc sans entrer. */
+  unusedSub: number;
+  goals: number;
+  /** null quand la source ne fournit jamais les passes décisives. */
+  assists: number | null;
+  yellowCards: number;
+  redCards: number;
+  /** Coup d'envoi de son dernier match dans la feuille de match (ISO). */
+  lastSeen: string;
+}
+
+/**
+ * Fiche d'un joueur. Chez SportScore, les statistiques détaillées ne portent que sur
+ * une seule compétition (celle de son dernier match) : `competition` le dit toujours.
+ */
+export interface PlayerProfile {
+  id: string;
+  name: string;
+  photo: string | null;
+  team: TeamRef | null;
+  /** Compétition à laquelle se rapportent les statistiques, null sans statistiques. */
+  competition: string | null;
+  stats: PlayerStats | null;
+}
+
+/** Chaque valeur vaut null quand la source ne la fournit pas. */
+export interface PlayerStats {
+  matches: number | null;
+  minutes: number | null;
+  goals: number | null;
+  assists: number | null;
+  shots: number | null;
+  shotsOnTarget: number | null;
+  passes: number | null;
+  /** Nombre de passes réussies (et non un pourcentage, malgré le nom du champ chez SportScore). */
+  accuratePasses: number | null;
+  keyPasses: number | null;
+  dribbles: number | null;
+  tackles: number | null;
+  interceptions: number | null;
+  yellowCards: number | null;
+  redCards: number | null;
+}
+
+export interface SquadReport {
+  /** Matchs terminés dont la composition du club est connue. */
+  matchesWithLineups: number;
+  /** Matchs terminés dans la fenêtre de la source. */
+  matchesPlayed: number;
+  players: SquadPlayer[];
+}
+
 /** Un joueur de la liste des meilleurs buteurs d'une compétition. */
 export interface TopScorer {
   rank: number;

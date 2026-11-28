@@ -1,6 +1,9 @@
-import type { Player } from '@shared/domain';
+import type { PlayerProfile, SquadReport } from '@shared/domain';
 import { apiGet } from './footballApi';
 
 export const playerService = {
-  squad: (clubId: string, signal?: AbortSignal) => apiGet<Player[]>(`/clubs/${encodeURIComponent(clubId)}/squad`, undefined, signal),
+  /** Effectif reconstitué à partir des compositions des matchs récents. */
+  squadReport: (clubId: string, season: number, signal?: AbortSignal) =>
+    apiGet<SquadReport>(`/clubs/${encodeURIComponent(clubId)}/squad-report`, { season }, signal),
+  profile: (playerId: string, signal?: AbortSignal) => apiGet<PlayerProfile>(`/players/${encodeURIComponent(playerId)}`, undefined, signal),
 };

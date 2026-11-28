@@ -25,6 +25,7 @@ import type {
   StandingTable,
   TeamRef,
   TopScorer,
+  PlayerProfile,
 } from '../../../../shared/domain';
 import { seasonForDate } from '../../../../shared/domain';
 import { colorsForApiFootballTeam } from '../../config/clubColors';
@@ -360,6 +361,11 @@ export class ApiFootballProvider implements FootballProvider {
         },
       ];
     });
+  }
+
+  /** Pas encore branché : /players demande une saison et renvoie une ligne par compétition (À VÉRIFIER). */
+  async getPlayer(_playerId: string): Promise<PlayerProfile | null> {
+    return null;
   }
 
   async getSquad(clubId: string): Promise<Player[]> {

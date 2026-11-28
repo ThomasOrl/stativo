@@ -9,6 +9,7 @@ import type {
   ProviderInfo,
   StandingTable,
   TopScorer,
+  PlayerProfile,
 } from '../../../shared/domain';
 
 /**
@@ -29,6 +30,8 @@ export interface FootballProvider {
   getStandings(competitionId: string, season: number): Promise<StandingTable[]>;
   /** Meilleurs buteurs de la compétition, du premier au dernier ; vide si la source n'en a pas. */
   getTopScorers(competitionId: string, season: number): Promise<TopScorer[]>;
+  /** Fiche d'un joueur, ou null si la source ne le connaît pas. */
+  getPlayer(playerId: string): Promise<PlayerProfile | null>;
   getSquad(clubId: string): Promise<Player[]>;
   /** Lacunes connues dans les données d'un club, renvoyées avec ses matchs. */
   clubNotice?(clubId: string): DataNotice | null;

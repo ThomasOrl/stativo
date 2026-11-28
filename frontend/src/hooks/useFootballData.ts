@@ -14,7 +14,8 @@ export const queryKeys = {
   fixtures: (id: string, season: number) => ['clubs', id, 'fixtures', season] as const,
   competitions: (id: string, season: number) => ['clubs', id, 'competitions', season] as const,
   fixture: (id: string) => ['fixtures', id] as const,
-  squad: (id: string) => ['clubs', id, 'squad'] as const,
+  squad: (id: string, season: number) => ['clubs', id, 'squad', season] as const,
+  player: (id: string) => ['players', id] as const,
   standings: (id: string, season: number) => ['competitions', id, 'standings', season] as const,
   topScorers: (id: string, season: number) => ['competitions', id, 'topscorers', season] as const,
 };
@@ -97,6 +98,20 @@ export function useFixture(fixtureId: string) {
   });
 }
 
-export function useSquad(clubId: string) {
-  return useQuery({ queryKey: queryKeys.squad(clubId), queryFn: ({ signal }) => playerService.squad(clubId, signal), staleTime: 60 * 60_000 });
+/** Chargé seulement quand une fiche joueur s'ouvre. */
+export function usePlayerProfile(playerId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.player(playerId ?? ''),
+    queryFn: ({ signal }) => playerService.profile(playerId!, signal),
+    enabled: Boolean(playerId),
+    staleTime: 60 * 60_000,
+  });
+}
+
+export function useSquadReport(clubId: string, season: number) {
+  return useQuery({
+    queryKey: queryKeys.squad(clubId, season),
+    queryFn: ({ signal }) => playerService.squadReport(clubId, season, signal),
+    staleTime: 10 * 60_000,
+  });
 }

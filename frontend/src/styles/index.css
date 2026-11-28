@@ -204,7 +204,19 @@
   animation: goal-line-in 0.6s ease-out 1s both;
 }
 
+/* La fiche joueur monte du bas de l'écran : le geste répond à l'action, il n'est pas décoratif. */
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+.sheet[open] {
+  animation: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sheet[open],
   .live-dot,
   .goal-frame .goal-posts,
   .goal-frame .goal-line {

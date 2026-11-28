@@ -11,6 +11,7 @@ import type {
   StandingTable,
   TeamRef,
   TopScorer,
+  PlayerProfile,
 } from '../../../../shared/domain';
 import { seasonForDate } from '../../../../shared/domain';
 import type { FootballProvider } from '../FootballProvider';
@@ -185,6 +186,11 @@ export class DemoProvider implements FootballProvider {
   /** Le monde de démo ne suit pas les buteurs sur la saison. */
   async getTopScorers(_competitionId: string, _season: number): Promise<TopScorer[]> {
     return [];
+  }
+
+  /** Le monde de démo n'a pas de fiches joueurs détaillées. */
+  async getPlayer(_playerId: string): Promise<PlayerProfile | null> {
+    return null;
   }
 
   async getClubCompetitions(clubId: string, season: number): Promise<ClubCompetition[]> {

@@ -14,6 +14,7 @@ import type {
   Position,
   StandingTable,
   TopScorer,
+  PlayerProfile,
   TeamRef,
 } from '../../../../shared/domain';
 import { seasonForDate } from '../../../../shared/domain';
@@ -117,6 +118,29 @@ export interface RawTopScorers {
     goals: number;
     assists?: number | null;
     matches?: number | null;
+  }>;
+}
+
+export interface RawPlayer {
+  player?: { name: string; logo: string; slug: string };
+  stats?: Partial<{
+    team: string;
+    team_logo: string;
+    competition: string;
+    matches: number;
+    minutes: number;
+    goals: number;
+    assists: number;
+    shots: number;
+    shots_on_target: number;
+    passes: number;
+    passes_accuracy: number;
+    key_passes: number;
+    dribbles: number;
+    tackles: number;
+    interceptions: number;
+    yellow_cards: number;
+    red_cards: number;
   }>;
 }
 
@@ -228,7 +252,8 @@ export function mapIncidents(incidents: RawIncident[], homeSlug: string, awaySlu
 const POSITIONS: Record<string, Position> = { G: 'GK', D: 'DEF', M: 'MID', F: 'FWD' };
 
 function lineupPlayer(p: RawLineupPlayer): LineupPlayer {
-  return { id: p.slug || p.name, name: p.name, number: p.number ?? null, position: p.position ? (POSITIONS[p.position] ?? null) : null };
+  // SportScore met 0 quand il ne connaît pas le numéro : aucun maillot ne porte le 0, c'est donc « inconnu ».
+  return { id: p.slug || p.name, name: p.name, number: p.number ? p.number : null, position: p.position ? (POSITIONS[p.position] ?? null) : null };
 }
 
 export function mapLineups(raw: RawMatchDetail['match']['lineups'], homeSlug: string, awaySlug: string): Lineup[] | null {
@@ -304,4 +329,46 @@ export function mapTopScorers(raw: RawTopScorers): TopScorer[] {
     assists: typeof s.assists === 'number' ? s.assists : null,
     matches: typeof s.matches === 'number' ? s.matches : null,
   }));
+}
+
+/** Un nombre, ou null : on ne transforme jamais une valeur absente en 0. */
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+export function mapPlayer(raw: RawPlayer): PlayerProfile | null {
+  if (!raw.player) return null;
+  const s = raw.stats ?? {};
+  // Les gardiens et les jeunes joueurs reviennent souvent avec `stats: {}` : pas de statistiques.
+  const hasStats = Object.keys(s).length > 0;
+  const teamSlug = (s.team ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return {
+    id: raw.player.slug,
+    name: raw.player.name,
+    photo: orNull(raw.player.logo),
+    team: s.team ? teamRef(s.team, teamSlug, s.team_logo ?? '') : null,
+    competition: hasStats ? orNull(s.competition) : null,
+    stats: hasStats
+      ? {
+          matches: num(s.matches),
+          minutes: num(s.minutes),
+          goals: num(s.goals),
+          assists: num(s.assists),
+          shots: num(s.shots),
+          shotsOnTarget: num(s.shots_on_target),
+          passes: num(s.passes),
+          // `passes_accuracy` est un nombre de passes réussies (79 sur 87 pour un joueur testé), pas un %.
+          accuratePasses: num(s.passes_accuracy),
+          keyPasses: num(s.key_passes),
+          dribbles: num(s.dribbles),
+          tackles: num(s.tackles),
+          interceptions: num(s.interceptions),
+          yellowCards: num(s.yellow_cards),
+          redCards: num(s.red_cards),
+        }
+      : null,
+  };
 }
