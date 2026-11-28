@@ -2,7 +2,7 @@
   "name": "stativo",
   "private": true,
   "version": "0.1.0",
-  "description": "STATIVO – Your club. Your stats. Your passion.",
+  "description": "STATIVO \u2013 Your club. Your stats. Your passion.",
   "workspaces": [
     "frontend",
     "backend"
@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "concurrently -n api,web -c blue,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "npm run build -w backend && npm run build -w frontend",
+    "start": "npm run start -w backend",
     "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
     "test": "vitest run",
     "lint": "tools/lint/node_modules/.bin/eslint -c tools/lint/eslint.config.js .",
@@ -21,5 +22,8 @@
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  }
 }

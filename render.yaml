@@ -1,0 +1,17 @@
+# Déploiement Render : un seul service web sert l'API et l'interface.
+# Render > New > Blueprint, puis choisir ce dépôt.
+services:
+  - type: web
+    name: stativo
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: FOOTBALL_PROVIDER
+        value: sportscore
+      - key: SPORTSCORE_USER_AGENT
+        value: stativo/0.1
