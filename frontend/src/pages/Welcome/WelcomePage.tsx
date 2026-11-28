@@ -1,6 +1,8 @@
 import type { ClubSummary } from '@shared/domain';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ClubSearch } from '@/components/club-selector/ClubSearch';
+import { ClubSetup } from '@/components/club-selector/ClubSetup';
 import { Attribution } from '@/components/common/Attribution';
 import { DemoNotice } from '@/components/common/DemoNotice';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
@@ -14,10 +16,13 @@ export function WelcomePage() {
   const { data: provider } = useProviderInfo();
   const navigate = useNavigate();
   const { t } = useI18n();
+  const [setting, setSetting] = useState<ClubSummary | null>(null);
 
+  // Le club est enregistré tout de suite (ses couleurs s'appliquent sous l'écran de
+  // configuration) ; on n'entre dans l'app qu'une fois les premières données chargées.
   const choose = (selected: ClubSummary) => {
     selectClub(selected, provider?.source ?? 'unknown');
-    navigate('/', { replace: true });
+    setSetting(selected);
   };
 
   return (
@@ -49,6 +54,7 @@ export function WelcomePage() {
           <Attribution className="mt-6 px-1" />
         </main>
       </div>
+      {setting && <ClubSetup club={setting} onDone={() => navigate('/', { replace: true })} />}
     </div>
   );
 }

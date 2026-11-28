@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ClubSearch } from '@/components/club-selector/ClubSearch';
+import { ClubSetup } from '@/components/club-selector/ClubSetup';
 import { Card } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
@@ -21,7 +22,7 @@ export function SettingsPage() {
   const { data: provider } = useProviderInfo();
   const { t } = useI18n();
   const [changing, setChanging] = useState(false);
-  const [saved, setSaved] = useState<string | null>(null);
+  const [setting, setSetting] = useState<ClubSummary | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -33,7 +34,7 @@ export function SettingsPage() {
   const change = (next: ClubSummary) => {
     selectClub(next, provider?.source ?? 'unknown');
     setChanging(false);
-    setSaved(t.settings.nowYourClub(next.name));
+    setSetting(next);
   };
 
   const reset = () => {
@@ -65,21 +66,13 @@ export function SettingsPage() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              setChanging((v) => !v);
-              setSaved(null);
-            }}
+            onClick={() => setChanging((v) => !v)}
             className="h-9 shrink-0 rounded-full border border-line px-3.5 text-sm font-medium transition-colors hover:bg-card-hi"
             aria-expanded={changing}
           >
             {changing ? t.settings.cancel : t.settings.change}
           </button>
         </div>
-        {saved && (
-          <p role="status" className="border-t border-line px-4 py-3 text-sm text-win sm:px-5">
-            {saved}
-          </p>
-        )}
       </Card>
       {changing && <ClubSearch onSelect={change} selected={club} />}
 
@@ -120,6 +113,7 @@ export function SettingsPage() {
           {t.settings.clear}
         </button>
       </Card>
+      {setting && <ClubSetup club={setting} onDone={() => navigate('/')} />}
     </div>
   );
 }

@@ -215,7 +215,38 @@
   animation: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Écran de configuration après le choix d'un club : l'écusson se pose, les étapes se cochent. */
+@keyframes setup-crest-in {
+  from {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+}
+@keyframes setup-check-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes setup-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.setup-crest {
+  animation: setup-crest-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.setup-check {
+  animation: setup-check-in 0.28s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.setup-spinner {
+  animation: setup-spin 0.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .setup-crest,
+  .setup-check,
+  .setup-spinner,
   .sheet[open],
   .live-dot,
   .goal-frame .goal-posts,
