@@ -54,7 +54,7 @@ export function WelcomePage() {
           <Attribution className="mt-6 px-1" />
         </main>
       </div>
-      {setting && <ClubSetup club={setting} onDone={() => navigate('/', { replace: true })} />}
+      {setting && <ClubSetup club={setting} onDone={() => navigate('/', { replace: true, state: { fromSetup: true } })} />}
     </div>
   );
 }

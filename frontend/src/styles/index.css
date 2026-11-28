@@ -215,16 +215,21 @@
   animation: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Écran de configuration après le choix d'un club : l'écusson se pose, les étapes se cochent. */
-@keyframes setup-crest-in {
+/* Écran de configuration après le choix d'un club : tout glisse doucement, rien ne saute. */
+@keyframes setup-fade-in {
   from {
-    transform: scale(0.86);
     opacity: 0;
   }
 }
-@keyframes setup-check-in {
+@keyframes setup-crest-in {
   from {
-    transform: scale(0.4);
+    transform: scale(0.88);
+    opacity: 0;
+  }
+}
+@keyframes setup-rise-in {
+  from {
+    transform: translateY(10px);
     opacity: 0;
   }
 }
@@ -233,19 +238,61 @@
     transform: rotate(360deg);
   }
 }
+.setup-screen {
+  animation: setup-fade-in 0.4s ease-out both;
+}
+/* À la sortie, seul le contenu s'efface : le fond reste, et le tableau de bord apparaît en fondu dessous. */
+.setup-content {
+  transition:
+    opacity var(--setup-fade) ease-in-out,
+    transform var(--setup-fade) ease-in-out;
+}
+.setup-screen.is-leaving .setup-content {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+.setup-reveal {
+  animation: setup-fade-in 0.6s ease-out both;
+}
 .setup-crest {
-  animation: setup-crest-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: setup-crest-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.setup-rise {
+  animation: setup-rise-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* Fondu enchaîné sans chevauchement : l'élément sortant part vite, l'entrant arrive juste après. */
+.setup-swap {
+  transition:
+    opacity 0.45s ease-out 0.22s,
+    transform 0.45s ease-out 0.22s;
+}
+.setup-swap.is-hidden {
+  opacity: 0;
+  transform: translateY(4px);
+  transition-duration: 0.22s;
+  transition-delay: 0s;
 }
 .setup-check {
-  animation: setup-check-in 0.28s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  transition:
+    opacity 0.45s ease-out,
+    transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+.setup-check.is-off {
+  opacity: 0;
+  transform: scale(0.5);
 }
 .setup-spinner {
-  animation: setup-spin 0.8s linear infinite;
+  animation: setup-spin 0.9s linear infinite;
+}
+.setup-progress {
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .setup-screen,
+  .setup-reveal,
   .setup-crest,
-  .setup-check,
+  .setup-rise,
   .setup-spinner,
   .sheet[open],
   .live-dot,
@@ -253,4 +300,12 @@
   .goal-frame .goal-line {
     animation: none;
   }
+  .setup-screen,
+  .setup-content,
+  .setup-swap,
+  .setup-check,
+  .setup-progress {
+    transition: none;
+  }
 }
+

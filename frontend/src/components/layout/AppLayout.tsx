@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { Outlet, useLocation } from 'react-router';
 import { Attribution } from '@/components/common/Attribution';
 import { useEffect } from 'react';
@@ -6,13 +7,15 @@ import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 
 export function AppLayout() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  // En sortant de l'écran de configuration du club, l'app apparaît en fondu plutôt que d'un coup.
+  const fromSetup = Boolean((state as { fromSetup?: boolean } | null)?.fromSetup);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
   return (
-    <div className="flex min-h-dvh">
+    <div className={clsx('flex min-h-dvh', fromSetup && 'setup-reveal')}>
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />

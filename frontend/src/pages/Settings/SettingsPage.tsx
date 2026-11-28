@@ -113,7 +113,7 @@ export function SettingsPage() {
           {t.settings.clear}
         </button>
       </Card>
-      {setting && <ClubSetup club={setting} onDone={() => navigate('/')} />}
+      {setting && <ClubSetup club={setting} onDone={() => navigate('/', { state: { fromSetup: true } })} />}
     </div>
   );
 }
