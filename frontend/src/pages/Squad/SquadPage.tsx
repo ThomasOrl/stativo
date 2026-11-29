@@ -6,6 +6,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Card } from '@/components/common/Card';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { PlayerSheet } from '@/components/squad/PlayerSheet';
+import { Page } from '@/components/layout/Page';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useSquadReport } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
@@ -232,19 +233,18 @@ export function SquadPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <header className="px-1">
-        <h1 className="text-[1.75rem] font-semibold tracking-[-0.02em]">{t.nav.squad}</h1>
-        {report && report.matchesWithLineups > 0 && (
-          <p className="mt-0.5 text-[0.95rem] text-muted">
-            {report.matchesWithLineups === report.matchesPlayed
-              ? t.squad.subtitle(report.matchesWithLineups)
-              : t.squad.partial(report.matchesWithLineups, report.matchesPlayed)}
-          </p>
-        )}
-      </header>
+    <Page
+      title={t.nav.squad}
+      subtitle={
+        report && report.matchesWithLineups > 0
+          ? report.matchesWithLineups === report.matchesPlayed
+            ? t.squad.subtitle(report.matchesWithLineups)
+            : t.squad.partial(report.matchesWithLineups, report.matchesPlayed)
+          : null
+      }
+    >
       {body}
       {openPlayer && report && <PlayerSheet key={openPlayer.id} player={openPlayer} matches={report.matchesWithLineups} onClose={closeSheet} />}
-    </div>
+    </Page>
   );
 }

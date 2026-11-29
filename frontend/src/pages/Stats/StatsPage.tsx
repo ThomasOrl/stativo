@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { GoalsView } from '@/components/stats/GoalsView';
 import { LeagueView } from '@/components/stats/LeagueView';
 import { ResultsView } from '@/components/stats/ResultsView';
+import { Page } from '@/components/layout/Page';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useClubCompetitions, useClubFixtures, useStandings, useTopScorers } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
@@ -92,12 +93,7 @@ export function StatsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <header className="px-1">
-        <h1 className="text-[1.75rem] font-semibold tracking-[-0.02em]">{t.nav.statistics}</h1>
-        <p className="mt-0.5 text-[0.95rem] text-muted">{t.stats.subtitle}</p>
-      </header>
-
+    <Page title={t.nav.statistics} subtitle={t.stats.subtitle}>
       <div className="flex gap-1 rounded-xl bg-card-hi p-1" role="group" aria-label={t.stats.views}>
         {VIEWS.map((v) => (
           <button
@@ -116,6 +112,6 @@ export function StatsPage() {
       </div>
 
       {body}
-    </div>
+    </Page>
   );
 }

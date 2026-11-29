@@ -8,6 +8,7 @@ import { ClubSetup } from '@/components/club-selector/ClubSetup';
 import { Card } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
+import { Page } from '@/components/layout/Page';
 import { useClub, useSelectedClub } from '@/context/ClubContext';
 import { useTheme, type Appearance } from '@/context/ThemeContext';
 import { useProviderInfo } from '@/hooks/useFootballData';
@@ -46,9 +47,7 @@ export function SettingsPage() {
   const sourceText = provider?.isDemo ? t.settings.demoText : provider?.coverage.fullSeason === false ? t.settings.limitedText : t.settings.fullText;
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-7">
-      <h1 className="px-1 text-[1.75rem] font-semibold">{t.settings.title}</h1>
-
+    <Page title={t.settings.title}>
       <Card title={t.settings.yourClub} flush>
         <div className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
           <ClubLogo src={club.logo} name={club.name} className="size-11" />
@@ -114,6 +113,6 @@ export function SettingsPage() {
         </button>
       </Card>
       {setting && <ClubSetup club={setting} onDone={() => navigate('/', { state: { fromSetup: true } })} />}
-    </div>
+    </Page>
   );
 }

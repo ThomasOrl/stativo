@@ -9,6 +9,7 @@ import { ClubLogo } from '@/components/common/ClubLogo';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { FormOverview } from '@/components/dashboard/FormOverview';
 import { MatchRow } from '@/components/matches/MatchRow';
+import { Page } from '@/components/layout/Page';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useClubCompetitions, useClubFixtures, useClubInfo, useProviderInfo, useStandings } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
@@ -131,23 +132,21 @@ export function TeamPage() {
 
   if (fixturesQuery.isPending || (info.isPending && !fromFixture)) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6" aria-busy="true" aria-label={t.team.loading}>
-        {back}
+      <Page before={back} busyLabel={t.team.loading}>
         <Skeleton className="h-20 rounded-card" />
         <Skeleton className="h-32 rounded-card" />
         <Skeleton className="h-80 rounded-card" />
-      </div>
+      </Page>
     );
   }
 
   if (fixturesQuery.isError || !split || !name) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        {back}
+      <Page before={back}>
         <Card title={t.team.loadError}>
           <ErrorState error={fixturesQuery.error ?? info.error} onRetry={() => void Promise.all([fixturesQuery.refetch(), info.refetch()])} />
         </Card>
-      </div>
+      </Page>
     );
   }
 
@@ -160,16 +159,12 @@ export function TeamPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      {back}
-      <header className="-mt-3 flex items-center gap-4 px-1">
-        <ClubLogo src={logo} name={name} className="logo size-16" />
-        <div className="min-w-0">
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">{name}</h1>
-          {(subtitle || isFavourite) && <p className="mt-0.5 text-[0.95rem] text-muted">{isFavourite ? t.team.yourClub : subtitle}</p>}
-        </div>
-      </header>
-
+    <Page
+      before={back}
+      leading={<ClubLogo src={logo} name={name} className="logo size-16" />}
+      title={name}
+      subtitle={isFavourite ? t.team.yourClub : subtitle || null}
+    >
       <LeaguePosition teamId={teamId} />
 
       {/* Le même bloc que l'accueil : bilan, buts, frise de forme et dernier résultat, vus par cette équipe. */}
@@ -211,6 +206,6 @@ export function TeamPage() {
         </Card>
         <p className="px-1 text-[0.75rem] text-faint">{t.team.window}</p>
       </section>
-    </div>
+    </Page>
   );
 }

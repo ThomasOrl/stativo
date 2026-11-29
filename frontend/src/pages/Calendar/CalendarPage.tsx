@@ -8,6 +8,7 @@ import { Card } from '@/components/common/Card';
 import { MatchRow } from '@/components/matches/MatchRow';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
+import { Page } from '@/components/layout/Page';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useClubFixtures } from '@/hooks/useFootballData';
 import { useNow } from '@/hooks/useNow';
@@ -192,25 +193,19 @@ export function CalendarPage() {
     setParams(p, { replace: true });
   };
 
-  const header = (
-    <header className="px-1">
-      <h1 className="text-[1.75rem] font-semibold tracking-[-0.02em]">{t.nav.calendar}</h1>
-      {all && all.length > 0 && (
-        <p className="mt-0.5 text-[0.95rem] text-muted">
-          {t.calendar.range(
-            formatDate(
-              all.reduce((a, f) => (f.kickoff < a ? f.kickoff : a), all[0]!.kickoff),
-              { day: 'numeric', month: 'short' },
-            ),
-            formatDate(
-              all.reduce((a, f) => (f.kickoff > a ? f.kickoff : a), all[0]!.kickoff),
-              { day: 'numeric', month: 'short' },
-            ),
-          )}
-        </p>
-      )}
-    </header>
-  );
+  const subtitle =
+    all && all.length > 0
+      ? t.calendar.range(
+          formatDate(
+            all.reduce((a, f) => (f.kickoff < a ? f.kickoff : a), all[0]!.kickoff),
+            { day: 'numeric', month: 'short' },
+          ),
+          formatDate(
+            all.reduce((a, f) => (f.kickoff > a ? f.kickoff : a), all[0]!.kickoff),
+            { day: 'numeric', month: 'short' },
+          ),
+        )
+      : null;
 
   let body;
   if (fixturesQuery.isPending) {
@@ -260,9 +255,8 @@ export function CalendarPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      {header}
+    <Page title={t.nav.calendar} subtitle={subtitle}>
       {body}
-    </div>
+    </Page>
   );
 }

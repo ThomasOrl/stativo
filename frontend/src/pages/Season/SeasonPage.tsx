@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router';
 import { Card } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
+import { Page } from '@/components/layout/Page';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useClubCompetitions, useStandings } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
@@ -304,13 +305,9 @@ export function SeasonPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <header className="px-1">
-        <h1 className="text-[1.75rem] font-semibold tracking-[-0.02em]">{t.nav.season}</h1>
-        <p className="mt-0.5 text-[0.95rem] text-muted">{t.standings.subtitle(seasonLabel(season))}</p>
-      </header>
+    <Page title={t.nav.season} subtitle={t.standings.subtitle(seasonLabel(season))}>
       {list.length > 1 && selected && <CompetitionPicker list={list} selectedId={selected.id} onSelect={select} />}
       {body}
-    </div>
+    </Page>
   );
 }
