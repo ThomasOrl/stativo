@@ -78,17 +78,23 @@ export function FormOverview({ stats, form, latest, fullSeason, leagueOnly }: Pr
 
   return (
     <section aria-labelledby="season-overview" className="min-w-0">
-      <h2 id="season-overview" className="mb-2 px-1 text-[0.95rem] font-semibold">
-        {fullSeason ? (
-          <>
-            {t.overview.season} <span className="font-normal text-muted">{t.overview.seasonSub}</span>
-          </>
-        ) : (
-          <>
-            {t.overview.recent}{' '}
-            <span className="font-normal text-muted">{leagueOnly ? t.overview.recentSubPartial(stats.played) : t.overview.recentSub(stats.played)}</span>
-          </>
-        )}
+      {/* Sur desktop, le sous-titre passe à la ligne et le titre a une hauteur fixe : le haut de la carte
+          s'aligne alors sur le match vedette d'à côté (xl:pt-14 dans DashboardPage), quelle que soit la largeur. */}
+      <h2 id="season-overview" className="mb-2 flex min-h-7 items-end px-1 text-[0.95rem] font-semibold xl:min-h-12">
+        <span>
+          {fullSeason ? (
+            <>
+              {t.overview.season} <span className="font-normal text-muted xl:block">{t.overview.seasonSub}</span>
+            </>
+          ) : (
+            <>
+              {t.overview.recent}{' '}
+              <span className="font-normal text-muted xl:block">
+                {leagueOnly ? t.overview.recentSubPartial(stats.played) : t.overview.recentSub(stats.played)}
+              </span>
+            </>
+          )}
+        </span>
       </h2>
 
       <div className="overflow-hidden rounded-card border border-line bg-card">

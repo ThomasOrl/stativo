@@ -167,7 +167,7 @@ export const fr: Messages = {
     record: (w, d, l, gf, ga) => `${w}V ${d}N ${l}D, buts ${gf}–${ga}`,
     noMatch: 'Aucun match pour l’instant',
   },
-  dashboard: { loadError: 'Ton tableau de bord n’a pas pu se charger', loading: 'Chargement du tableau de bord' },
+  dashboard: { loadError: 'Ton tableau de bord n’a pas pu se charger', loading: 'Chargement du tableau de bord', upcoming: 'À venir', calendar: 'Calendrier' },
   match: {
     loadError: 'Ce match n’a pas pu se charger',
     refreshing: 'Actualisé toutes les 30 secondes, mis à jour',

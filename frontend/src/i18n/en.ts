@@ -169,7 +169,7 @@ export const en = {
     record: (w: number, d: number, l: number, gf: number, ga: number) => `${w}W ${d}D ${l}L, goals ${gf}–${ga}`,
     noMatch: 'No match yet',
   },
-  dashboard: { loadError: 'Your dashboard could not load', loading: 'Loading dashboard' },
+  dashboard: { loadError: 'Your dashboard could not load', loading: 'Loading dashboard', upcoming: 'Coming up', calendar: 'Calendar' },
   match: {
     loadError: 'This match could not load',
     refreshing: 'Refreshing every 30 seconds, updated',

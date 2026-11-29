@@ -167,7 +167,7 @@ export const es: Messages = {
     record: (w, d, l, gf, ga) => `${w}G ${d}E ${l}P, goles ${gf}–${ga}`,
     noMatch: 'Todavía sin partidos',
   },
-  dashboard: { loadError: 'No se ha podido cargar tu panel', loading: 'Cargando el panel' },
+  dashboard: { loadError: 'No se ha podido cargar tu panel', loading: 'Cargando el panel', upcoming: 'Próximos partidos', calendar: 'Calendario' },
   match: {
     loadError: 'No se ha podido cargar este partido',
     refreshing: 'Se actualiza cada 30 segundos, actualizado',
