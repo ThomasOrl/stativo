@@ -14,12 +14,18 @@ interface Props {
   clubId: string;
 }
 
+/** Chaque équipe ouvre sa page, comme dans l'en-tête d'un match. */
 function Team({ team, isClub }: { team: TeamRef; isClub: boolean }) {
+  const { t } = useI18n();
   return (
-    <div className="flex min-w-0 flex-col items-center gap-2.5 text-center">
+    <Link
+      to={`/team/${encodeURIComponent(team.id)}`}
+      className="flex min-w-0 flex-col items-center gap-2.5 rounded-xl py-1 text-center transition-opacity hover:opacity-80"
+      aria-label={t.team.open(team.name)}
+    >
       <ClubLogo src={team.logo} name={team.name} className="size-14 sm:size-18" />
       <p className={clsx('max-w-full text-[0.9rem] leading-snug text-balance sm:text-base', isClub ? 'font-semibold' : 'text-ink/80')}>{team.name}</p>
-    </div>
+    </Link>
   );
 }
 
