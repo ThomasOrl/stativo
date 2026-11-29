@@ -10,6 +10,7 @@ import { ApiError } from '@/services/footballApi';
 import { CalendarPage } from '@/pages/Calendar/CalendarPage';
 import { DashboardPage } from '@/pages/Dashboard/DashboardPage';
 import { MatchDetailsPage } from '@/pages/MatchDetails/MatchDetailsPage';
+import { TeamPage } from '@/pages/Team/TeamPage';
 import { SeasonPage } from '@/pages/Season/SeasonPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
 import { SquadPage } from '@/pages/Squad/SquadPage';
@@ -54,6 +55,7 @@ const router = createBrowserRouter([
           { path: 'squad', element: <SquadPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'match/:fixtureId', element: <MatchDetailsPage /> },
+          { path: 'team/:teamId', element: <TeamPage /> },
           { path: '*', element: <NotFound /> },
         ],
       },

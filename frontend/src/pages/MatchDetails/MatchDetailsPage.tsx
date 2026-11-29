@@ -36,12 +36,17 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-7 pl-6 sm:gap-6 sm:px-8 sm:py-9 sm:pl-10">
         {[f.home, null, f.away].map((team, i) =>
           team ? (
-            <div key={team.id} className="flex min-w-0 flex-col items-center gap-2.5 text-center">
+            <Link
+              key={team.id}
+              to={`/team/${encodeURIComponent(team.id)}`}
+              className="flex min-w-0 flex-col items-center gap-2.5 rounded-xl py-1 text-center transition-opacity hover:opacity-80"
+              aria-label={t.team.open(team.name)}
+            >
               <ClubLogo src={team.logo} name={team.name} className="size-14 sm:size-18" />
               <p className={clsx('max-w-full text-[0.9rem] leading-snug text-balance sm:text-base', team.id === clubId ? 'font-semibold' : 'text-ink/80')}>
                 {team.name}
               </p>
-            </div>
+            </Link>
           ) : (
             <div key={`centre-${i}`} className="flex flex-col items-center gap-2">
               {isLive(f.status) ? <LiveIndicator status={f.status} minute={f.minute} /> : <span className="text-xs text-muted">{statusText}</span>}

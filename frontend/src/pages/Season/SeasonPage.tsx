@@ -2,7 +2,7 @@ import type { ClubCompetition, StandingRow, StandingTable } from '@shared/domain
 import { seasonLabel } from '@shared/domain';
 import clsx from 'clsx';
 import { Fragment, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Card } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
@@ -189,11 +189,16 @@ function StandingsTable({ table, title, clubId, view, action }: { table: Standin
                     {isClub && <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" />}
                     {r.rank}
                   </td>
-                  <td className="w-full max-w-0 py-2">
-                    <span className="flex min-w-0 items-center gap-2.5">
+                  <td className="w-full max-w-0 p-0">
+                    {/* Le nom ouvre la page de l'équipe : la cellule entière sert de cible (48 px de haut). */}
+                    <Link
+                      to={`/team/${encodeURIComponent(r.team.id)}`}
+                      className="flex h-12 min-w-0 items-center gap-2.5 underline-offset-2 hover:underline"
+                      aria-label={t.team.open(r.team.name)}
+                    >
                       <ClubLogo src={r.team.logo} name={r.team.name} className="size-5" />
                       <span className="truncate">{r.team.name}</span>
-                    </span>
+                    </Link>
                   </td>
                   <td className={clsx(num, pointsCol, !isClub && 'text-muted')}>{r.played}</td>
                   <td className={clsx(num, recordCol)}>{r.won}</td>

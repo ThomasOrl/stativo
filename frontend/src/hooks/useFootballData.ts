@@ -37,6 +37,11 @@ export function useLeagues() {
   return useQuery({ queryKey: queryKeys.leagues, queryFn: ({ signal }) => clubService.leagues(signal), staleTime: 60 * 60_000 });
 }
 
+/** N'importe quel club, pas seulement le favori : sert la page d'une équipe adverse. */
+export function useClubInfo(clubId: string) {
+  return useQuery({ queryKey: queryKeys.club(clubId), queryFn: ({ signal }) => clubService.get(clubId, signal), staleTime: 24 * 60 * 60_000 });
+}
+
 /** Chargé à la demande, seulement quand on ouvre le championnat. */
 export function useLeagueClubs(leagueId: string, season: number, enabled: boolean) {
   return useQuery({
