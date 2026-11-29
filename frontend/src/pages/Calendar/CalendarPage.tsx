@@ -36,7 +36,7 @@ function CompetitionFilter({ list, selected, onSelect }: { list: CompetitionRef[
         </button>
         {list.map((c) => (
           <button key={c.id} type="button" className={pill(selected === c.id)} aria-pressed={selected === c.id} onClick={() => onSelect(c.id)}>
-            <ClubLogo src={c.logo} name={c.name} className="size-5" />
+            <ClubLogo kind="competition" src={c.logo} name={c.name} className="size-5" />
             {c.name}
           </button>
         ))}

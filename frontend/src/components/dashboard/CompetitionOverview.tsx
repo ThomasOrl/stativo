@@ -39,7 +39,7 @@ export function CompetitionOverview({ competitions }: { competitions: ClubCompet
         <ul className="divide-y divide-line">
           {competitions.map((c) => (
             <li key={c.id} className="flex min-h-16 items-center gap-3.5 px-4 py-3 sm:px-5">
-              <ClubLogo src={c.logo} name={c.name} className="size-8" />
+              <ClubLogo kind="competition" src={c.logo} name={c.name} className="size-8" />
               <div className="min-w-0 flex-1">
                 <p className="text-[0.95rem] leading-snug font-medium">{c.name}</p>
                 <p className="text-[0.8rem] text-muted">

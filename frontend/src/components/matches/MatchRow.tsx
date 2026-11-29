@@ -64,7 +64,7 @@ export function MatchRow({ fixture, clubId, dateDetail = 'weekday' }: Props) {
             <span className="font-medium">{opponent.name}</span>
           </p>
           <p className="mt-0.5 flex min-w-0 items-start gap-1.5 text-[0.8rem] leading-snug text-muted">
-            <ClubLogo src={fixture.competition.logo} name={fixture.competition.name} className="mt-px size-3.5" />
+            <ClubLogo kind="competition" src={fixture.competition.logo} name={fixture.competition.name} className="mt-px size-3.5" />
             <span>{fixture.competition.name}</span>
           </p>
         </div>

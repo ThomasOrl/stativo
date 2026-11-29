@@ -36,11 +36,16 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <NavLink to="/settings" className="mt-auto flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-card-hi">
+      {/* Le bloc club ouvre la page de son équipe ; changer de club se fait dans Réglages, déjà dans la navigation. */}
+      <NavLink
+        to={`/team/${encodeURIComponent(club.id)}`}
+        className={({ isActive }) => clsx('mt-auto flex min-h-12 items-center gap-3 rounded-lg px-3 py-2.5', isActive ? 'bg-accent/10' : 'hover:bg-card-hi')}
+        aria-label={t.team.open(club.name)}
+      >
         <ClubLogo src={club.logo} name={club.name} className="size-8" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium">{club.name}</span>
-          <span className="block truncate text-xs text-muted">{t.settings.change}</span>
+          <span className="block truncate text-xs text-muted">{t.team.yourClub}</span>
         </span>
       </NavLink>
     </aside>

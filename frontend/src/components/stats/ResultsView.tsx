@@ -13,7 +13,7 @@ function RecordRow({ label, logo, r }: { label: string; logo?: CompetitionRef; r
   return (
     <li className="px-4 py-3.5 sm:px-5">
       <div className="flex items-center gap-3">
-        {logo && <ClubLogo src={logo.logo} name={logo.name} className="size-5" />}
+        {logo && <ClubLogo kind="competition" src={logo.logo} name={logo.name} className="size-5" />}
         <div className="min-w-0 flex-1">
           <p className="text-[0.95rem]">{label}</p>
           <p className="mt-0.5 text-[0.8rem] text-muted">{t.stats.record(r.won, r.drawn, r.lost)}</p>

@@ -105,7 +105,7 @@ export function LeagueBrowser({ onSelect, selected }: Props) {
               aria-controls={panelId}
               className="flex min-h-15 w-full scroll-mt-24 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-card-hi active:bg-card-hi"
             >
-              <ClubLogo src={league.logo} name={league.name} className="size-8" />
+              <ClubLogo kind="competition" src={league.logo} name={league.name} className="size-8" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[0.95rem] font-medium">{league.name}</span>
                 <span className="flex items-center gap-1.5 text-[0.8rem] text-muted">

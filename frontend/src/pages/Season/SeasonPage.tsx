@@ -47,7 +47,7 @@ function CompetitionPicker({ list, selectedId, onSelect }: { list: ClubCompetiti
                 active ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted hover:text-ink',
               )}
             >
-              <ClubLogo src={c.logo} name={c.name} className="size-5" />
+              <ClubLogo kind="competition" src={c.logo} name={c.name} className="size-5" />
               <span className="max-w-full truncate">{c.name}</span>
             </button>
           );
@@ -79,7 +79,7 @@ function CompetitionList({ list, selectedId, onSelect }: { list: ClubCompetition
                   active ? 'bg-accent/8' : 'hover:bg-card-hi',
                 )}
               >
-                <ClubLogo src={c.logo} name={c.name} className="size-7" />
+                <ClubLogo kind="competition" src={c.logo} name={c.name} className="size-7" />
                 <span className={clsx('min-w-0 flex-1 truncate text-[0.95rem]', active && 'font-medium')} title={c.name}>
                   {c.name}
                 </span>
@@ -121,7 +121,7 @@ function PositionCard({ competition, table, row }: { competition: ClubCompetitio
       aria-labelledby="position-heading"
     >
       <div className="flex items-center gap-2.5">
-        <ClubLogo src={competition.logo} name={competition.name} className="size-6" />
+        <ClubLogo kind="competition" src={competition.logo} name={competition.name} className="size-6" />
         <h2 id="position-heading" className="min-w-0 truncate text-[0.95rem] font-semibold text-accent">
           {table.group ? `${competition.name}, ${table.group}` : competition.name}
         </h2>

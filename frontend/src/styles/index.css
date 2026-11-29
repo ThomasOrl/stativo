@@ -169,6 +169,14 @@
   filter: drop-shadow(0 0 0.6px rgb(255 255 255 / 0.7)) drop-shadow(0 0 1.5px rgb(255 255 255 / 0.18));
 }
 
+/* Logos de compétition en sombre : le halo ne suffit pas pour des tracés fins et foncés, une pastille claire les rend lisibles. */
+:root[data-theme='dark'] img.logo-competition {
+  filter: none;
+  background: rgb(255 255 255 / 0.92);
+  border-radius: 22%;
+  padding: 1.5px;
+}
+
 @keyframes live-pulse {
   0%,
   100% {
@@ -308,4 +316,3 @@
     transition: none;
   }
 }
-
