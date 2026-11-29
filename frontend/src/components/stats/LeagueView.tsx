@@ -136,15 +136,21 @@ export function LeagueView({ competition, table, scorers, clubId }: Props) {
     <div className="flex flex-col gap-7">
       <section>
         <p className="mb-2 px-1 text-[0.8rem] text-muted">{t.stats.leagueCaption(competition.name, c.row.played)}</p>
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line xl:grid-cols-4">
           <Tile value={String(c.row.goalsFor)} label={t.stats.goalsScored} note={t.stats.attackRank(c.attackRank, c.teams)} />
           <Tile value={String(c.row.goalsAgainst)} label={t.stats.goalsConceded} note={t.stats.defenseRank(c.defenseRank, c.teams)} />
           <Tile value={avg(c.pointsPerMatch)} label={t.stats.pointsPerMatch} note={t.stats.leagueAverage(avg(c.leaguePointsPerMatch))} />
           <Tile value={avg(c.goalsPerMatch)} label={t.stats.goalsPerMatch} note={t.stats.leagueAverage(avg(c.leagueGoalsPerMatch))} />
         </dl>
       </section>
-      <Ranking table={table} clubId={clubId} league={competition.name} />
-      <Scorers scorers={scorers} clubId={clubId} league={competition.name} />
+      {/* Sur desktop, le classement attaque/défense à côté des buteurs du club. */}
+      <div className="flex flex-col gap-7 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-6">
+        <Ranking table={table} clubId={clubId} league={competition.name} />
+        {/* Le sélecteur Attaque/Défense rend le titre du classement 8 px plus haut : même décalage ici pour aligner les cartes. */}
+        <div className="xl:pt-2">
+          <Scorers scorers={scorers} clubId={clubId} league={competition.name} />
+        </div>
+      </div>
     </div>
   );
 }

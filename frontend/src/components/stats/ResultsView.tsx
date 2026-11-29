@@ -1,4 +1,5 @@
 import type { CompetitionRef, Fixture } from '@shared/domain';
+import clsx from 'clsx';
 import { useMemo } from 'react';
 import { Card } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
@@ -47,7 +48,8 @@ export function ResultsView({ fixtures, clubId }: { fixtures: Fixture[]; clubId:
   const legend = <RecordLegend labels={t.result} />;
 
   return (
-    <div className="flex flex-col gap-7">
+    // Sur desktop, les deux bilans côte à côte quand il y en a deux.
+    <div className={clsx('flex flex-col gap-7', byCompetition.length > 1 && 'xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-6')}>
       <Card title={t.stats.split} action={legend} flush>
         <ul className="divide-y divide-line">
           <RecordRow label={t.stats.total} r={all} />

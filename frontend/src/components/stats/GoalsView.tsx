@@ -82,7 +82,7 @@ export function GoalsView({ stats, matches }: { stats: SeasonStats; matches: Clu
         }
       >
         {/* Buts marqués au-dessus de la ligne, encaissés en dessous : un seul axe, une seule échelle, lu du plus ancien au plus récent. */}
-        <div className="h-56 sm:h-64" role="img" aria-label={t.stats.chartLabel(matches.length)}>
+        <div className="h-56 sm:h-64 xl:h-80" role="img" aria-label={t.stats.chartLabel(matches.length)}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} stackOffset="sign" barCategoryGap={2} margin={{ top: 4, right: 0, bottom: 4, left: 0 }}>
               <XAxis dataKey="id" hide />

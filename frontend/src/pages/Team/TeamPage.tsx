@@ -165,47 +165,59 @@ export function TeamPage() {
       title={name}
       subtitle={isFavourite ? t.team.yourClub : subtitle || null}
     >
-      <LeaguePosition teamId={teamId} />
+      {/* À partir de xl, comme l'accueil : la place, les confrontations et les matchs à gauche, la forme à droite.
+          Sur téléphone, une seule pile ; les colonnes sont « contents » et l'ordre suit les classes order-*. */}
+      <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-6">
+        <div className="contents xl:flex xl:flex-col xl:gap-6 xl:pt-5">
+          <div className="order-1 empty:hidden xl:order-none">
+            <LeaguePosition teamId={teamId} />
+          </div>
 
-      {/* Le même bloc que l'accueil : bilan, buts, frise de forme et dernier résultat, vus par cette équipe. */}
-      {stats.played > 0 && (
-        <FormOverview
-          stats={stats}
-          form={split.form}
-          latest={split.form[0] ?? null}
-          fullSeason={provider?.coverage.fullSeason ?? true}
-          leagueOnly={leagueOnly}
-        />
-      )}
+          {!isFavourite && split.meetings.length > 0 && (
+            <div className="order-3 xl:order-none">
+              <Card title={t.team.against(favourite.name)} flush>
+                <MatchList fixtures={split.meetings} teamId={teamId} empty="" />
+              </Card>
+            </div>
+          )}
 
-      {!isFavourite && split.meetings.length > 0 && (
-        <Card title={t.team.against(favourite.name)} flush>
-          <MatchList fixtures={split.meetings} teamId={teamId} empty="" />
-        </Card>
-      )}
-
-      <section className="flex flex-col gap-3">
-        <div className="flex gap-1 rounded-xl bg-card-hi p-1" role="group" aria-label={t.team.matches}>
-          {(['upcoming', 'results'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setParams({ v }, { replace: true })}
-              aria-pressed={view === v}
-              className={clsx(
-                'h-11 min-w-0 flex-1 truncate rounded-lg px-2 text-sm transition-colors',
-                view === v ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted hover:text-ink',
-              )}
-            >
-              {lists[v].label} <span className="tabular text-muted">{lists[v].items.length}</span>
-            </button>
-          ))}
+          <section className="order-4 flex flex-col gap-3 xl:order-none">
+            <div className="flex gap-1 rounded-xl bg-card-hi p-1" role="group" aria-label={t.team.matches}>
+              {(['upcoming', 'results'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setParams({ v }, { replace: true })}
+                  aria-pressed={view === v}
+                  className={clsx(
+                    'h-11 min-w-0 flex-1 truncate rounded-lg px-2 text-sm transition-colors',
+                    view === v ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted hover:text-ink',
+                  )}
+                >
+                  {lists[v].label} <span className="tabular text-muted">{lists[v].items.length}</span>
+                </button>
+              ))}
+            </div>
+            <Card flush>
+              <MatchList fixtures={lists[view].items} teamId={teamId} empty={lists[view].empty} />
+            </Card>
+            <p className="px-1 text-[0.75rem] text-faint">{t.team.window}</p>
+          </section>
         </div>
-        <Card flush>
-          <MatchList fixtures={lists[view].items} teamId={teamId} empty={lists[view].empty} />
-        </Card>
-        <p className="px-1 text-[0.75rem] text-faint">{t.team.window}</p>
-      </section>
+
+        {/* Le même bloc que l'accueil : bilan, buts, frise de forme et dernier résultat, vus par cette équipe. */}
+        {stats.played > 0 && (
+          <div className="order-2 xl:order-none">
+            <FormOverview
+              stats={stats}
+              form={split.form}
+              latest={split.form[0] ?? null}
+              fullSeason={provider?.coverage.fullSeason ?? true}
+              leagueOnly={leagueOnly}
+            />
+          </div>
+        )}
+      </div>
     </Page>
   );
 }
