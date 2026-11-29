@@ -6,15 +6,15 @@ import { useMemo, type ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Card } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
-import { RecordBar } from '@/components/common/RecordBar';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
+import { FormOverview } from '@/components/dashboard/FormOverview';
 import { MatchRow } from '@/components/matches/MatchRow';
 import { useSelectedClub } from '@/context/ClubContext';
-import { useClubCompetitions, useClubFixtures, useClubInfo, useStandings } from '@/hooks/useFootballData';
+import { useClubCompetitions, useClubFixtures, useClubInfo, useProviderInfo, useStandings } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
 import { useI18n } from '@/i18n';
 import { countryName } from '@/i18n/country';
-import { computeSeasonStats } from '@/services/statisticsService';
+import { computeSeasonStats, recentForm } from '@/services/statisticsService';
 
 type View = 'upcoming' | 'results';
 
@@ -91,6 +91,7 @@ export function TeamPage() {
   const [params, setParams] = useSearchParams();
   const info = useClubInfo(teamId);
   const fixturesQuery = useClubFixtures(teamId, season);
+  const { data: provider } = useProviderInfo();
   const fixtures = fixturesQuery.data?.data;
 
   const split = useMemo(() => {
@@ -103,6 +104,8 @@ export function TeamPage() {
       // Les confrontations avec le club favori, de la plus récente à la plus lointaine.
       meetings: byDate.filter((f) => f.home.id === favourite.id || f.away.id === favourite.id).reverse(),
       stats: computeSeasonStats(fixtures, teamId),
+      // Du plus récent au plus ancien, comme sur l'accueil.
+      form: recentForm(fixtures, teamId, 10),
     };
   }, [fixtures, favourite.id, teamId]);
 
@@ -169,15 +172,15 @@ export function TeamPage() {
 
       <LeaguePosition teamId={teamId} />
 
+      {/* Le même bloc que l'accueil : bilan, buts, frise de forme et dernier résultat, vus par cette équipe. */}
       {stats.played > 0 && (
-        <Card title={leagueOnly ? t.overview.recentSubPartial(stats.played) : t.team.recent(stats.played)}>
-          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span className="figure text-[1.9rem]">{t.team.record(stats.won, stats.drawn, stats.lost)}</span>
-            <span className="text-sm text-muted">{t.team.goals(stats.goalsFor, stats.goalsAgainst)}</span>
-          </p>
-          <RecordBar r={stats} className="mt-3" />
-          {leagueOnly && <p className="mt-3 text-[0.8rem] text-muted">{t.overview.leagueOnly}</p>}
-        </Card>
+        <FormOverview
+          stats={stats}
+          form={split.form}
+          latest={split.form[0] ?? null}
+          fullSeason={provider?.coverage.fullSeason ?? true}
+          leagueOnly={leagueOnly}
+        />
       )}
 
       {!isFavourite && split.meetings.length > 0 && (
