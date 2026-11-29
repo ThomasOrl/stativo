@@ -57,6 +57,49 @@ function CompetitionPicker({ list, selectedId, onSelect }: { list: ClubCompetiti
   );
 }
 
+/**
+ * Sur desktop, le même choix en liste verticale dans la colonne de droite : la place permet
+ * d'afficher la position du club dans chaque compétition. Même état d'URL (?c=) que le sélecteur mobile.
+ */
+function CompetitionList({ list, selectedId, onSelect }: { list: ClubCompetition[]; selectedId: string; onSelect: (id: string) => void }) {
+  const { t } = useI18n();
+  return (
+    <Card title={t.standings.competitions} flush>
+      <ul className="divide-y divide-line">
+        {list.map((c) => {
+          const active = c.id === selectedId;
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => onSelect(c.id)}
+                aria-pressed={active}
+                className={clsx(
+                  'flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors sm:px-5',
+                  active ? 'bg-accent/8' : 'hover:bg-card-hi',
+                )}
+              >
+                <ClubLogo src={c.logo} name={c.name} className="size-7" />
+                <span className={clsx('min-w-0 flex-1 truncate text-[0.95rem]', active && 'font-medium')} title={c.name}>
+                  {c.name}
+                </span>
+                {c.position !== null ? (
+                  <span className="shrink-0 text-right">
+                    <span className={clsx('figure block text-xl', active && 'text-accent')}>{t.ordinal(c.position)}</span>
+                    {c.tableSize && <span className="block text-[0.7rem] text-muted">{t.competitions.of(c.tableSize)}</span>}
+                  </span>
+                ) : (
+                  c.stage && <span className="max-w-32 shrink-0 text-right text-[0.8rem] leading-snug text-muted">{c.stage}</span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
 /* ---------- Position du club ---------- */
 
 function PositionCard({ competition, table, row }: { competition: ClubCompetition; table: StandingTable; row: StandingRow }) {
@@ -263,50 +306,74 @@ export function SeasonPage() {
         <EmptyState>{t.standings.noCompetition}</EmptyState>
       </Card>
     );
-  } else if (standingsQuery.isPending) {
-    body = <SeasonSkeleton />;
-  } else if (standingsQuery.isError) {
-    body = (
-      <Card title={t.standings.loadError}>
-        <ErrorState error={standingsQuery.error} onRetry={() => void standingsQuery.refetch()} />
-      </Card>
-    );
   } else {
-    const tables = standingsQuery.data.data.filter((tb) => tb.rows.length > 0);
-    const clubTable = tables.find((tb) => tb.rows.some((r) => r.team.id === club.id));
-    const clubRow = clubTable?.rows.find((r) => r.team.id === club.id);
-    body =
-      tables.length === 0 ? (
-        <Card>
-          <EmptyState>{t.standings.noTable}</EmptyState>
+    // Le classement (contenu principal) à gauche, et à partir de xl une colonne de droite qui reste
+    // visible au défilement : choix de la compétition et position du club. Sur téléphone, une seule
+    // pile (position puis classement) : les colonnes sont « contents » et l'ordre suit les classes order-*.
+    let main: ReactNode;
+    let position: ReactNode = null;
+    if (standingsQuery.isPending) {
+      main = <Skeleton className="h-[28rem] rounded-card" />;
+      position = <Skeleton className="h-40 rounded-hero" />;
+    } else if (standingsQuery.isError) {
+      main = (
+        <Card title={t.standings.loadError}>
+          <ErrorState error={standingsQuery.error} onRetry={() => void standingsQuery.refetch()} />
         </Card>
-      ) : (
-        <div className="flex flex-col gap-7">
-          {clubTable && clubRow ? (
+      );
+    } else {
+      const tables = standingsQuery.data.data.filter((tb) => tb.rows.length > 0);
+      const clubTable = tables.find((tb) => tb.rows.some((r) => r.team.id === club.id));
+      const clubRow = clubTable?.rows.find((r) => r.team.id === club.id);
+      if (tables.length === 0) {
+        main = (
+          <Card>
+            <EmptyState>{t.standings.noTable}</EmptyState>
+          </Card>
+        );
+      } else {
+        position =
+          clubTable && clubRow ? (
             <PositionCard competition={selected} table={clubTable} row={clubRow} />
           ) : (
             <p className="px-1 text-sm text-muted">{t.standings.notInTable(club.name)}</p>
-          )}
-          {/* Le groupe du club d'abord, puis les autres. */}
-          {[...tables]
-            .sort((a, b) => Number(b === clubTable) - Number(a === clubTable))
-            .map((tb, i) => (
-              <StandingsTable
-                key={tb.group ?? 'table'}
-                table={tb}
-                title={tb.group ? `${selected.name}, ${tb.group}` : t.standings.table(selected.name)}
-                clubId={club.id}
-                view={view}
-                action={i === 0 ? <ViewToggle view={view} onChange={setView} /> : undefined}
-              />
-            ))}
-        </div>
-      );
+          );
+        // Le groupe du club d'abord, puis les autres.
+        main = [...tables]
+          .sort((a, b) => Number(b === clubTable) - Number(a === clubTable))
+          .map((tb, i) => (
+            <StandingsTable
+              key={tb.group ?? 'table'}
+              table={tb}
+              title={tb.group ? `${selected.name}, ${tb.group}` : t.standings.table(selected.name)}
+              clubId={club.id}
+              view={view}
+              action={i === 0 ? <ViewToggle view={view} onChange={setView} /> : undefined}
+            />
+          ));
+      }
+    }
+
+    body = (
+      <div className="flex flex-col gap-7 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-6">
+        <div className="order-2 flex flex-col gap-7 xl:order-none">{main}</div>
+        <aside className="contents xl:sticky xl:top-28 xl:flex xl:flex-col xl:gap-7">
+          <div className="hidden xl:block">
+            <CompetitionList list={list} selectedId={selected.id} onSelect={select} />
+          </div>
+          {position && <div className="order-1 xl:order-none">{position}</div>}
+        </aside>
+      </div>
+    );
   }
 
   return (
     <Page title={t.nav.season} subtitle={t.standings.subtitle(seasonLabel(season))}>
-      {list.length > 1 && selected && <CompetitionPicker list={list} selectedId={selected.id} onSelect={select} />}
+      {list.length > 1 && selected && (
+        <div className="xl:hidden">
+          <CompetitionPicker list={list} selectedId={selected.id} onSelect={select} />
+        </div>
+      )}
       {body}
     </Page>
   );

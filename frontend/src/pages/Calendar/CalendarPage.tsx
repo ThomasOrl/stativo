@@ -114,7 +114,7 @@ function MonthGrid({ month, fixtures, clubId, canPrev, canNext, onShift, todayKe
                     {first ? (
                       <Link
                         to={`/match/${first.id}`}
-                        className="flex h-14 flex-col items-center gap-0.5 rounded-xl bg-card-hi/60 pt-1 transition-colors hover:bg-card-hi active:bg-card-hi"
+                        className="flex h-14 flex-col items-center gap-0.5 rounded-xl bg-card-hi/60 pt-1 transition-colors hover:bg-card-hi active:bg-card-hi xl:h-18 xl:gap-1.5"
                         aria-label={t.calendar.dayMatch(
                           opponentOf(first, clubId).name,
                           formatDate(first.kickoff, { weekday: 'long', day: 'numeric', month: 'long' }),
@@ -122,14 +122,14 @@ function MonthGrid({ month, fixtures, clubId, canPrev, canNext, onShift, todayKe
                       >
                         {number}
                         <span className="relative">
-                          <ClubLogo src={opponentOf(first, clubId).logo} name={opponentOf(first, clubId).name} className="size-6" />
+                          <ClubLogo src={opponentOf(first, clubId).logo} name={opponentOf(first, clubId).name} className="size-6 xl:size-8" />
                           {isLive(first.status) && (
                             <span className="live-dot absolute -top-0.5 -right-0.5 size-2 rounded-full bg-live ring-2 ring-card" aria-hidden="true" />
                           )}
                         </span>
                       </Link>
                     ) : (
-                      <div className="flex h-14 flex-col items-center pt-1" aria-current={isToday ? 'date' : undefined}>
+                      <div className="flex h-14 flex-col items-center pt-1 xl:h-18" aria-current={isToday ? 'date' : undefined}>
                         {number}
                       </div>
                     )}
@@ -228,28 +228,34 @@ export function CalendarPage() {
     body = (
       <>
         {competitions.length > 1 && <CompetitionFilter list={competitions} selected={competition} onSelect={(c) => update({ c })} />}
-        <MonthGrid
-          month={month}
-          fixtures={fixtures}
-          clubId={club.id}
-          canPrev={!!range && month > range.first}
-          canNext={!!range && month < range.last}
-          onShift={(delta) => update({ m: shiftMonth(month, delta) })}
-          todayKey={dayKeyOf(new Date(now))}
-        />
-        <Card title={t.calendar.matchesOf(monthName)} flush>
-          {inMonth.length === 0 ? (
-            <div className="px-4 py-3 sm:px-5">
-              <EmptyState>{competition ? t.calendar.noMatchFilter : t.calendar.noMatch}</EmptyState>
-            </div>
-          ) : (
-            <ul className="divide-y divide-line">
-              {inMonth.map((f) => (
-                <MatchRow key={f.id} fixture={f} clubId={club.id} />
-              ))}
-            </ul>
-          )}
-        </Card>
+        {/* À partir de xl, la grille à gauche et la liste du mois à droite ; le décalage aligne le haut de
+            la grille sur la liste, dont le titre est posé au-dessus de la carte. */}
+        <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-6">
+          <div className="xl:pt-9">
+            <MonthGrid
+              month={month}
+              fixtures={fixtures}
+              clubId={club.id}
+              canPrev={!!range && month > range.first}
+              canNext={!!range && month < range.last}
+              onShift={(delta) => update({ m: shiftMonth(month, delta) })}
+              todayKey={dayKeyOf(new Date(now))}
+            />
+          </div>
+          <Card title={t.calendar.matchesOf(monthName)} flush>
+            {inMonth.length === 0 ? (
+              <div className="px-4 py-3 sm:px-5">
+                <EmptyState>{competition ? t.calendar.noMatchFilter : t.calendar.noMatch}</EmptyState>
+              </div>
+            ) : (
+              <ul className="divide-y divide-line">
+                {inMonth.map((f) => (
+                  <MatchRow key={f.id} fixture={f} clubId={club.id} />
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
       </>
     );
   }
