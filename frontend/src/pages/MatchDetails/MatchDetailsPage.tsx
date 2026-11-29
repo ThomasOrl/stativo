@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Card, Unavailable } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { LiveIndicator } from '@/components/common/LiveIndicator';
+import { LineupPitch } from '@/components/matches/LineupPitch';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useFixture } from '@/hooks/useFootballData';
@@ -232,7 +233,7 @@ function Stats({ s }: { s: MatchStatistics | null }) {
 
 /* ---------- Compositions ---------- */
 
-function LineupList({ lineup, teamName }: { lineup: Lineup; teamName: string }) {
+function LineupList({ lineup, teamName, highlight }: { lineup: Lineup; teamName: string; highlight: boolean }) {
   const { t } = useI18n();
   return (
     <div>
@@ -241,6 +242,7 @@ function LineupList({ lineup, teamName }: { lineup: Lineup; teamName: string }) 
         {lineup.formation ?? t.match.formationUnavailable}
         {lineup.coach && `, ${t.match.coach(lineup.coach)}`}
       </p>
+      <LineupPitch lineup={lineup} teamName={teamName} highlight={highlight} />
       <ul className="space-y-1.5 text-sm">
         {lineup.startXI.map((p) => (
           <li key={p.id} className="flex gap-3">
@@ -394,10 +396,10 @@ export function MatchDetailsPage() {
             </div>
             <div className="grid gap-8 sm:grid-cols-2">
               <div className={lineupSide === 'home' ? '' : 'max-sm:hidden'}>
-                <LineupList lineup={home} teamName={f.home.name} />
+                <LineupList lineup={home} teamName={f.home.name} highlight={f.home.id === club.id} />
               </div>
               <div className={lineupSide === 'away' ? '' : 'max-sm:hidden'}>
-                <LineupList lineup={away} teamName={f.away.name} />
+                <LineupList lineup={away} teamName={f.away.name} highlight={f.away.id === club.id} />
               </div>
             </div>
           </>
