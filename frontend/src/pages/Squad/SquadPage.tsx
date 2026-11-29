@@ -6,6 +6,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Card } from '@/components/common/Card';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { PlayerSheet } from '@/components/squad/PlayerSheet';
+import { SquadTable, type SquadSort } from '@/components/squad/SquadTable';
 import { Page } from '@/components/layout/Page';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useSquadReport } from '@/hooks/useFootballData';
@@ -14,7 +15,7 @@ import { useI18n } from '@/i18n';
 
 const POSITIONS: Position[] = ['GK', 'DEF', 'MID', 'FWD'];
 type Filter = Position | 'all';
-type Sort = 'apps' | 'goals';
+type Sort = SquadSort;
 
 const isFilter = (v: string | null): v is Filter => v === 'all' || POSITIONS.includes(v as Position);
 const played = (p: SquadPlayer) => p.starts + p.cameOn;
@@ -208,26 +209,39 @@ export function SquadPage() {
           </div>
         </dl>
         <PositionFilter value={filter} onChange={(p) => update({ p })} />
-        {groups.map((g, i) => (
-          <Card
-            key={g.key}
-            title={g.key === 'none' ? t.squad.positions.none : t.squad.positions[g.key]}
-            action={i === 0 ? <SortToggle value={sort} onChange={(s) => update({ s })} /> : undefined}
-            flush
-          >
-            {g.players.length === 0 ? (
-              <div className="px-4 py-3 sm:px-5">
-                <EmptyState>{t.squad.noPlayer}</EmptyState>
-              </div>
-            ) : (
-              <ul className="divide-y divide-line">
-                {g.players.map((p) => (
-                  <PlayerRow key={p.id} player={p} onOpen={hasProfile(p) ? () => openSheet(p.id) : undefined} />
-                ))}
-              </ul>
-            )}
-          </Card>
-        ))}
+        {/* Desktop : un seul tableau, une colonne par chiffre. */}
+        <div className="hidden xl:block">
+          <SquadTable
+            groups={groups}
+            sort={sort}
+            onSort={(s) => update({ s })}
+            openFor={(p) => (hasProfile(p) ? () => openSheet(p.id) : undefined)}
+            showGroupRows={filter === 'all'}
+          />
+        </div>
+        {/* Téléphone et tablette : une liste par poste. */}
+        <div className="flex flex-col gap-6 xl:hidden">
+          {groups.map((g, i) => (
+            <Card
+              key={g.key}
+              title={g.key === 'none' ? t.squad.positions.none : t.squad.positions[g.key]}
+              action={i === 0 ? <SortToggle value={sort} onChange={(s) => update({ s })} /> : undefined}
+              flush
+            >
+              {g.players.length === 0 ? (
+                <div className="px-4 py-3 sm:px-5">
+                  <EmptyState>{t.squad.noPlayer}</EmptyState>
+                </div>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {g.players.map((p) => (
+                    <PlayerRow key={p.id} player={p} onOpen={hasProfile(p) ? () => openSheet(p.id) : undefined} />
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ))}
+        </div>
       </>
     );
   }
