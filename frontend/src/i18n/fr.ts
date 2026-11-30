@@ -5,7 +5,7 @@ export const fr: Messages = {
   name: 'Français',
   nav: {
     dashboard: 'Accueil',
-    season: 'Saison',
+    standings: 'Classement',
     calendar: 'Calendrier',
     champions: 'Champions',
     squad: 'Effectif',
@@ -231,7 +231,9 @@ export const fr: Messages = {
     clear: 'Effacer mes préférences',
   },
   standings: {
-    subtitle: (season) => `Classements, saison ${season}`,
+    title: 'Classement',
+    featuredElsewhere: (name) => `${name} : classement dans l’onglet Champions`,
+    subtitle: (season) => `Saison ${season}`,
     competitions: 'Compétitions',
     loadError: 'Le classement n’a pas pu se charger',
     loading: 'Chargement du classement',
@@ -291,6 +293,9 @@ export const fr: Messages = {
     match: (home, away) => `${home} contre ${away}`,
     loadError: 'Les matchs n’ont pas pu se charger',
     loading: 'Chargement des matchs',
+    viewLabel: 'Afficher',
+    views: { matches: 'Matchs', table: 'Classement' },
+    tableSubtitle: 'Tous les clubs au classement',
   },
   squad: {
     subtitle: (n) => `D’après les compositions des ${n} derniers matchs`,

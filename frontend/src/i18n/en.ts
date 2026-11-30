@@ -12,7 +12,7 @@ function ordinal(n: number): string {
 export const en = {
   locale: 'en-GB',
   name: 'English',
-  nav: { dashboard: 'Dashboard', season: 'Season', calendar: 'Calendar', champions: 'Champions', squad: 'Squad', settings: 'Settings', main: 'Main' },
+  nav: { dashboard: 'Dashboard', standings: 'Standings', calendar: 'Calendar', champions: 'Champions', squad: 'Squad', settings: 'Settings', main: 'Main' },
   common: {
     notAvailable: 'Not available',
     notProvided: 'This information is not provided by the data source',
@@ -232,7 +232,9 @@ export const en = {
     clear: 'Clear my preferences',
   },
   standings: {
-    subtitle: (season: string) => `Standings, season ${season}`,
+    title: 'Standings',
+    featuredElsewhere: (name: string) => `${name}: table in the Champions tab`,
+    subtitle: (season: string) => `Season ${season}`,
     competitions: 'Competitions',
     loadError: 'The standings could not load',
     loading: 'Loading standings',
@@ -292,6 +294,9 @@ export const en = {
     match: (home: string, away: string) => `${home} against ${away}`,
     loadError: 'The matches could not load',
     loading: 'Loading matches',
+    viewLabel: 'Show',
+    views: { matches: 'Matches', table: 'Table' },
+    tableSubtitle: 'Every club in the table',
   },
   squad: {
     subtitle: (n: number) => `From the lineups of the last ${n} matches`,

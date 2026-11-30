@@ -1,4 +1,4 @@
-import { CalendarDays, History, LayoutDashboard, Settings, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { CalendarDays, LayoutDashboard, ListOrdered, Settings, Trophy, Users, type LucideIcon } from 'lucide-react';
 import type { Messages } from '@/i18n/en';
 
 export interface NavItem {
@@ -9,7 +9,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', labelKey: 'dashboard', icon: LayoutDashboard },
-  { to: '/season', labelKey: 'season', icon: History },
+  { to: '/standings', labelKey: 'standings', icon: ListOrdered },
   { to: '/calendar', labelKey: 'calendar', icon: CalendarDays },
   { to: '/champions-league', labelKey: 'champions', icon: Trophy },
   { to: '/squad', labelKey: 'squad', icon: Users },

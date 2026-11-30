@@ -116,7 +116,7 @@ export function TeamPage() {
   const back = (
     <button
       type="button"
-      onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/season'))}
+      onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/standings'))}
       className="-ml-1 inline-flex min-h-11 items-center gap-1.5 self-start px-1 text-sm text-muted hover:text-ink"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />

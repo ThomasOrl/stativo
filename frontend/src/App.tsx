@@ -12,7 +12,7 @@ import { ChampionsPage } from '@/pages/Champions/ChampionsPage';
 import { DashboardPage } from '@/pages/Dashboard/DashboardPage';
 import { MatchDetailsPage } from '@/pages/MatchDetails/MatchDetailsPage';
 import { TeamPage } from '@/pages/Team/TeamPage';
-import { SeasonPage } from '@/pages/Season/SeasonPage';
+import { StandingsPage } from '@/pages/Standings/StandingsPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
 import { SquadPage } from '@/pages/Squad/SquadPage';
 import { WelcomePage } from '@/pages/Welcome/WelcomePage';
@@ -49,7 +49,9 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { index: true, element: <DashboardPage /> },
-          { path: 'season', element: <SeasonPage /> },
+          { path: 'standings', element: <StandingsPage /> },
+          // L'ancien onglet Saison (favoris, écrans d'accueil) mène au classement.
+          { path: 'season', element: <Navigate to="/standings" replace /> },
           { path: 'calendar', element: <CalendarPage /> },
           { path: 'champions-league', element: <ChampionsPage /> },
           // L'ancien onglet Stats (favoris, écrans d'accueil) mène à son remplaçant.

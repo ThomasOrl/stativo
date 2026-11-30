@@ -5,7 +5,7 @@ export const es: Messages = {
   name: 'Español',
   nav: {
     dashboard: 'Inicio',
-    season: 'Temporada',
+    standings: 'Tabla',
     calendar: 'Calendario',
     champions: 'Champions',
     squad: 'Plantilla',
@@ -230,7 +230,9 @@ export const es: Messages = {
     clear: 'Borrar mis preferencias',
   },
   standings: {
-    subtitle: (season) => `Clasificaciones, temporada ${season}`,
+    title: 'Clasificación',
+    featuredElsewhere: (name) => `${name}: clasificación en la pestaña Champions`,
+    subtitle: (season) => `Temporada ${season}`,
     competitions: 'Competiciones',
     loadError: 'No se pudo cargar la clasificación',
     loading: 'Cargando la clasificación',
@@ -290,6 +292,9 @@ export const es: Messages = {
     match: (home, away) => `${home} contra ${away}`,
     loadError: 'No se han podido cargar los partidos',
     loading: 'Cargando partidos',
+    viewLabel: 'Mostrar',
+    views: { matches: 'Partidos', table: 'Clasificación' },
+    tableSubtitle: 'Todos los clubes en la clasificación',
   },
   squad: {
     subtitle: (n) => `Según las alineaciones de los últimos ${n} partidos`,

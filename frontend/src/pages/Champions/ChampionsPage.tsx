@@ -9,6 +9,7 @@ import { ClubLogo } from '@/components/common/ClubLogo';
 import { LiveIndicator } from '@/components/common/LiveIndicator';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { Page } from '@/components/layout/Page';
+import { useClubStandings } from '@/components/standings/Standings';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useCompetitionFixtures, useProviderInfo } from '@/hooks/useFootballData';
 import { useNow } from '@/hooks/useNow';
@@ -157,6 +158,32 @@ function DayList({
   );
 }
 
+/* ---------- Matchs ou classement ---------- */
+
+type CupView = 'matches' | 'table';
+
+function ViewSwitch({ view, onChange }: { view: CupView; onChange: (v: CupView) => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex gap-1 rounded-xl bg-card-hi p-1 sm:max-w-sm" role="group" aria-label={t.cup.viewLabel}>
+      {(['matches', 'table'] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          onClick={() => onChange(v)}
+          aria-pressed={view === v}
+          className={clsx(
+            'h-11 min-w-0 flex-1 truncate rounded-lg px-2 text-sm transition-colors',
+            view === v ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted hover:text-ink',
+          )}
+        >
+          {t.cup.views[v]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /* ---------- Page ---------- */
 
 function ChampionsSkeleton() {
@@ -170,8 +197,8 @@ function ChampionsSkeleton() {
 }
 
 /**
- * Les matchs du jour de la compétition vedette de la source (la Ligue des champions chez SportScore),
- * pour tous les clubs : le club favori ne filtre rien, son match est seulement mis en avant.
+ * La compétition vedette de la source (la Ligue des champions chez SportScore), pour tous les clubs :
+ * les matchs du jour (?d=) ou le classement (?v=table). Le club favori ne filtre rien, il est seulement mis en avant.
  */
 export function ChampionsPage() {
   const club = useSelectedClub();
@@ -194,17 +221,42 @@ export function ChampionsPage() {
   const notice =
     !isDayKey(requested) && fallback && fallback !== todayKey ? (fallback > todayKey ? t.cup.nextDay : t.cup.lastDay)(longDay(fallback, t.locale)) : null;
   const select = (d: string) => setParams({ d }, { replace: true });
+  const view: CupView = params.get('v') === 'table' ? 'table' : 'matches';
+  // Le jour choisi est gardé quand on passe au classement, pour le retrouver au retour.
+  const changeView = (v: CupView) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (v === 'table') next.set('v', 'table');
+        else next.delete('v');
+        return next;
+      },
+      { replace: true },
+    );
+  const standings = useClubStandings(
+    featured ? { id: featured.id, name: featured.name, logo: fixtures?.[0]?.competition.logo ?? null } : undefined,
+    season,
+    club,
+  );
 
   const logo = fixtures?.[0]?.competition.logo ?? null;
   const subtitle = featured ? (
     <span className="inline-flex items-center gap-2">
       {logo && <ClubLogo kind="competition" src={logo} name={featured.name} className="size-4" />}
-      {t.cup.subtitle}
+      {view === 'table' ? t.cup.tableSubtitle : t.cup.subtitle}
     </span>
   ) : null;
 
   let body: ReactNode;
-  if (providerPending || (featured && query.isPending)) {
+  if (featured && view === 'table') {
+    // Même disposition que l'onglet Classement : le tableau à gauche, la position du club à droite à partir de xl.
+    body = (
+      <div className="flex flex-col gap-7 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-6">
+        <div className="order-2 flex flex-col gap-7 xl:order-none">{standings.main}</div>
+        {standings.position && <div className="order-1 xl:sticky xl:top-28 xl:order-none">{standings.position}</div>}
+      </div>
+    );
+  } else if (providerPending || (featured && query.isPending)) {
     body = <ChampionsSkeleton />;
   } else if (!featured) {
     body = (
@@ -256,6 +308,7 @@ export function ChampionsPage() {
 
   return (
     <Page title={t.cup.title} subtitle={subtitle}>
+      {featured && <ViewSwitch view={view} onChange={changeView} />}
       {body}
     </Page>
   );
