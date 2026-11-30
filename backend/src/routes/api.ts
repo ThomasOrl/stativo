@@ -75,6 +75,10 @@ export function apiRouter(service: FootballService): Router {
     res.json(await service.getStandings(id(req.params.id), season(req.query.season, current())));
   });
 
+  r.get('/competitions/:id/fixtures', async (req, res) => {
+    res.json(await service.getCompetitionFixtures(id(req.params.id), season(req.query.season, current())));
+  });
+
   r.get('/competitions/:id/topscorers', async (req, res) => {
     res.json(await service.getTopScorers(id(req.params.id), season(req.query.season, current())));
   });

@@ -230,6 +230,7 @@ export class ApiFootballProvider implements FootballProvider {
       currentSeason: seasonForDate(new Date()),
       attribution: null,
       coverage: { fullSeason: true, previousSeasons: true, squads: true },
+      featuredCompetition: { id: '2', name: 'UEFA Champions League' },
     };
   }
 
@@ -309,6 +310,11 @@ export class ApiFootballProvider implements FootballProvider {
 
   async getClubFixtures(clubId: string, season: number): Promise<Fixture[]> {
     const fixtures = await this.get<RawFixture[]>('/fixtures', { team: clubId, season });
+    return fixtures.map(toFixture).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  }
+
+  async getCompetitionFixtures(competitionId: string, season: number): Promise<Fixture[]> {
+    const fixtures = await this.get<RawFixture[]>('/fixtures', { league: competitionId, season });
     return fixtures.map(toFixture).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   }
 

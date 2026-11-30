@@ -272,6 +272,11 @@ export interface ProviderInfo {
     previousSeasons: boolean;
     squads: boolean;
   };
+  /**
+   * Compétition de l'onglet dédié, ouverte à tous les clubs quel que soit le club favori
+   * (la Ligue des champions chez SportScore, une coupe fictive en démo), ou null si la source n'en propose pas.
+   */
+  featuredCompetition: { id: string; name: string } | null;
 }
 
 export interface ApiMeta {

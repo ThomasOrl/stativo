@@ -28,6 +28,8 @@ export interface FootballProvider {
   getClubFixtures(clubId: string, season: number): Promise<Fixture[]>;
   getFixture(fixtureId: string): Promise<FixtureDetail | null>;
   getStandings(competitionId: string, season: number): Promise<StandingTable[]>;
+  /** Tous les matchs connus d'une compétition, tous clubs confondus, triés par coup d'envoi. */
+  getCompetitionFixtures(competitionId: string, season: number): Promise<Fixture[]>;
   /** Meilleurs buteurs de la compétition, du premier au dernier ; vide si la source n'en a pas. */
   getTopScorers(competitionId: string, season: number): Promise<TopScorer[]>;
   /** Fiche d'un joueur, ou null si la source ne le connaît pas. */

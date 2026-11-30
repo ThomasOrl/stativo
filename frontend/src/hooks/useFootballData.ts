@@ -17,7 +17,7 @@ export const queryKeys = {
   squad: (id: string, season: number) => ['clubs', id, 'squad', season] as const,
   player: (id: string) => ['players', id] as const,
   standings: (id: string, season: number) => ['competitions', id, 'standings', season] as const,
-  topScorers: (id: string, season: number) => ['competitions', id, 'topscorers', season] as const,
+  competitionFixtures: (id: string, season: number) => ['competitions', id, 'fixtures', season] as const,
 };
 
 export function useProviderInfo() {
@@ -80,12 +80,14 @@ export function useStandings(competitionId: string | undefined, season: number) 
   });
 }
 
-export function useTopScorers(competitionId: string | undefined, season: number) {
+/** Matchs de toute une compétition ; rafraîchis vite pendant un direct, comme le calendrier du club. */
+export function useCompetitionFixtures(competitionId: string | undefined, season: number) {
   return useQuery({
-    queryKey: queryKeys.topScorers(competitionId ?? '', season),
-    queryFn: ({ signal }) => competitionService.topScorers(competitionId!, season, signal),
+    queryKey: queryKeys.competitionFixtures(competitionId ?? '', season),
+    queryFn: ({ signal }) => competitionService.fixtures(competitionId!, season, signal),
     enabled: Boolean(competitionId),
-    staleTime: 30 * 60_000,
+    refetchInterval: (q) => refreshIntervalFor(q.state.data?.data),
+    staleTime: 20_000,
   });
 }
 

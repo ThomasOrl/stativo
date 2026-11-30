@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createBrowserRouter, Link } from 'react-router';
+import { createBrowserRouter, Link, Navigate } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { RequireClub } from '@/components/layout/RequireClub';
@@ -8,13 +8,13 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { I18nProvider, useI18n } from '@/i18n';
 import { ApiError } from '@/services/footballApi';
 import { CalendarPage } from '@/pages/Calendar/CalendarPage';
+import { ChampionsPage } from '@/pages/Champions/ChampionsPage';
 import { DashboardPage } from '@/pages/Dashboard/DashboardPage';
 import { MatchDetailsPage } from '@/pages/MatchDetails/MatchDetailsPage';
 import { TeamPage } from '@/pages/Team/TeamPage';
 import { SeasonPage } from '@/pages/Season/SeasonPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
 import { SquadPage } from '@/pages/Squad/SquadPage';
-import { StatsPage } from '@/pages/Stats/StatsPage';
 import { WelcomePage } from '@/pages/Welcome/WelcomePage';
 
 const queryClient = new QueryClient({
@@ -51,7 +51,9 @@ const router = createBrowserRouter([
           { index: true, element: <DashboardPage /> },
           { path: 'season', element: <SeasonPage /> },
           { path: 'calendar', element: <CalendarPage /> },
-          { path: 'statistics', element: <StatsPage /> },
+          { path: 'champions-league', element: <ChampionsPage /> },
+          // L'ancien onglet Stats (favoris, écrans d'accueil) mène à son remplaçant.
+          { path: 'statistics', element: <Navigate to="/champions-league" replace /> },
           { path: 'squad', element: <SquadPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'match/:fixtureId', element: <MatchDetailsPage /> },

@@ -1,4 +1,4 @@
-import type { Fixture, StandingRow, StandingTable } from '@shared/domain';
+import type { Fixture } from '@shared/domain';
 import { finishedFixtures } from './fixtureService';
 
 export type Result = 'W' | 'D' | 'L';
@@ -85,47 +85,4 @@ export function recentForm(fixtures: Fixture[], clubId: string, count: number): 
     .map((f) => fromClubPerspective(f, clubId))
     .filter((m): m is ClubPerspective => m !== null)
     .slice(0, count);
-}
-
-/** Matchs terminés, du plus ancien au plus récent, pour les graphiques qui se lisent de gauche à droite. */
-export function chronological(fixtures: Fixture[], clubId: string): ClubPerspective[] {
-  return recentForm(fixtures, clubId, Infinity).reverse();
-}
-
-export interface LeagueComparison {
-  row: StandingRow;
-  teams: number;
-  /** 1 = meilleure attaque. Les équipes à égalité de buts partagent le même rang. */
-  attackRank: number;
-  /** 1 = défense qui a encaissé le moins de buts. */
-  defenseRank: number;
-  pointsPerMatch: number | null;
-  leaguePointsPerMatch: number | null;
-  goalsPerMatch: number | null;
-  leagueGoalsPerMatch: number | null;
-}
-
-/** Comment le club se situe par rapport au reste de son championnat, ou null s'il n'y figure pas. */
-export function compareWithLeague(table: StandingTable, clubId: string): LeagueComparison | null {
-  const row = table.rows.find((r) => r.team.id === clubId);
-  if (!row) return null;
-  const rows = table.rows;
-  const played = rows.reduce((s, r) => s + r.played, 0);
-  const per = (n: number, d: number) => (d > 0 ? n / d : null);
-  return {
-    row,
-    teams: rows.length,
-    attackRank: 1 + rows.filter((r) => r.goalsFor > row.goalsFor).length,
-    defenseRank: 1 + rows.filter((r) => r.goalsAgainst < row.goalsAgainst).length,
-    pointsPerMatch: per(row.points, row.played),
-    leaguePointsPerMatch: per(
-      rows.reduce((s, r) => s + r.points, 0),
-      played,
-    ),
-    goalsPerMatch: per(row.goalsFor, row.played),
-    leagueGoalsPerMatch: per(
-      rows.reduce((s, r) => s + r.goalsFor, 0),
-      played,
-    ),
-  };
 }

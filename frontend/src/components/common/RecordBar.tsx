@@ -17,23 +17,3 @@ export function RecordBar({ r, className }: { r: Record3; className?: string }) 
     </span>
   );
 }
-
-/** Légende de RecordBar, affichée une seule fois par liste. */
-export function RecordLegend({ labels }: { labels: { W: string; D: string; L: string } }) {
-  return (
-    <span className="flex items-center gap-3 text-[0.75rem] text-muted">
-      <span className="flex items-center gap-1.5">
-        <span className="h-1 w-3 rounded-full bg-ink" aria-hidden="true" />
-        {labels.W}
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="h-1 w-3 rounded-full bg-faint" aria-hidden="true" />
-        {labels.D}
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="h-1 w-3 rounded-full bg-line" aria-hidden="true" />
-        {labels.L}
-      </span>
-    </span>
-  );
-}

@@ -85,6 +85,10 @@ export class FootballService {
     );
   }
 
+  getCompetitionFixtures(competitionId: string, season: number) {
+    return this.wrap(`competition-fixtures:${competitionId}:${season}`, fixturesTtl, () => this.provider.getCompetitionFixtures(competitionId, season));
+  }
+
   getStandings(competitionId: string, season: number) {
     return this.wrap(`standings:${competitionId}:${season}`, 15 * MIN, () => this.provider.getStandings(competitionId, season));
   }

@@ -81,6 +81,8 @@ export class DemoProvider implements FootballProvider {
       currentSeason: seasonForDate(this.now()),
       attribution: null,
       coverage: { fullSeason: true, previousSeasons: true, squads: true },
+      // Coupe continentale fictive : jamais de vrais clubs en démo.
+      featuredCompetition: { id: 'demo-ccc', name: DEMO_COMPETITIONS['demo-ccc']!.name },
     };
   }
 
@@ -128,6 +130,16 @@ export class DemoProvider implements FootballProvider {
     if (!s) return [];
     const now = this.now();
     return s.fixtures.filter((f) => (f.homeId === clubId || f.awayId === clubId) && this.isVisible(f, s, now)).map((f) => this.toFixture(f, now));
+  }
+
+  async getCompetitionFixtures(competitionId: string, season: number): Promise<Fixture[]> {
+    const s = this.season(season);
+    if (!s) return [];
+    const now = this.now();
+    return s.fixtures
+      .filter((f) => f.competitionId === competitionId && this.isVisible(f, s, now))
+      .map((f) => this.toFixture(f, now))
+      .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   }
 
   async getFixture(fixtureId: string): Promise<FixtureDetail | null> {

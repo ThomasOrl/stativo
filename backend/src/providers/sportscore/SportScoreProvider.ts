@@ -59,6 +59,13 @@ import {
 
 const MIN = 60_000;
 
+/** Avancement d'un match, pour départager deux copies du même match : terminé > en cours (minute) > à venir. */
+function progress(f: Fixture): number {
+  if (f.status === 'finished') return 1000;
+  if (f.status === 'scheduled' || f.status === 'postponed' || f.status === 'cancelled') return 0;
+  return 1 + (f.minute ?? 0);
+}
+
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export class SportScoreProvider implements FootballProvider {
@@ -82,6 +89,7 @@ export class SportScoreProvider implements FootballProvider {
       currentSeason: seasonForDate(new Date()),
       attribution: { text: 'Powered by SportScore', href: 'https://sportscore.com/' },
       coverage: { fullSeason: false, previousSeasons: false, squads: false },
+      featuredCompetition: { id: 'uefa-champions-league', name: 'UEFA Champions League' },
     };
   }
 
@@ -253,6 +261,32 @@ export class SportScoreProvider implements FootballProvider {
       lineups: mapLineups(m.lineups, m.home_slug, m.away_slug),
       statistics: mapStatistics(m.stats),
     };
+  }
+
+  /**
+   * SportScore n'a pas de liste de matchs par compétition (le widget « matches » ne donne que le jour même,
+   * toutes compétitions, 50 au plus, sans filtre). On part donc des clubs du classement et de leurs calendriers
+   * (déjà en cache pour le reste de l'app) : chaque match y figure deux fois, une par équipe.
+   * La couverture suit la fenêtre de chaque club (environ 15 matchs passés et 8 à venir).
+   */
+  async getCompetitionFixtures(competitionId: string, season: number): Promise<Fixture[]> {
+    if (season !== this.info().currentSeason) return [];
+    const raw = await this.standings(competitionId);
+    if (!raw) return [];
+    const slugs = [...new Set(raw.tables.flatMap((t) => t.rows.map((r) => r.team_slug)))];
+    const schedules = await Promise.allSettled(slugs.map((slug) => this.schedule(slug)));
+    const byId = new Map<string, Fixture>();
+    for (const r of schedules) {
+      if (r.status !== 'fulfilled' || !r.value) continue;
+      for (const m of r.value.matches) {
+        if (m.competition_slug !== competitionId) continue;
+        const f = mapMatch(m);
+        const prev = byId.get(f.id);
+        // Les deux copies peuvent venir de caches d'âges différents : on garde la plus avancée.
+        if (!prev || progress(f) > progress(prev)) byId.set(f.id, f);
+      }
+    }
+    return [...byId.values()].sort((a, b) => a.kickoff.localeCompare(b.kickoff) || a.home.name.localeCompare(b.home.name));
   }
 
   async getStandings(competitionId: string, _season: number): Promise<StandingTable[]> {
