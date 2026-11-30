@@ -8,6 +8,7 @@ import { Card, Unavailable } from '@/components/common/Card';
 import { ClubLogo } from '@/components/common/ClubLogo';
 import { LiveIndicator } from '@/components/common/LiveIndicator';
 import { LineupPitch } from '@/components/matches/LineupPitch';
+import { ShareMatchButton } from '@/components/matches/ShareMatchButton';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useFixture } from '@/hooks/useFootballData';
@@ -323,7 +324,7 @@ export function MatchDetailsPage() {
     <button
       type="button"
       onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
-      className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
+      className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-ink"
     >
       <ArrowLeft className="size-4" aria-hidden="true" />
       {t.common.back}
@@ -333,7 +334,7 @@ export function MatchDetailsPage() {
   if (query.isPending) {
     return (
       <div className="flex flex-col gap-5">
-        {back}
+        <div>{back}</div>
         <Skeleton className="h-72 rounded-hero" />
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
           <Skeleton className="h-80 rounded-card" />
@@ -344,8 +345,8 @@ export function MatchDetailsPage() {
   }
   if (query.isError) {
     return (
-      <div>
-        {back}
+      <div className="flex flex-col gap-4">
+        <div>{back}</div>
         <Card title={t.match.loadError}>
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />
           <Link to="/" className="text-sm text-accent hover:underline">
@@ -362,13 +363,16 @@ export function MatchDetailsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         {back}
-        <p className="mb-4 text-xs text-muted">
+        <ShareMatchButton fixture={f} favouriteId={club.id} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <MatchHeader f={f} clubId={club.id} />
+        <p className="px-1 text-right text-xs text-muted">
           {isLive(f.status) ? t.match.refreshing : t.match.updated} {formatRelative(query.data.meta.fetchedAt)}
         </p>
       </div>
-      <MatchHeader f={f} clubId={club.id} />
       <div className="lg:hidden">
         <Segmented label={t.match.sections} value={tab} options={TAB_IDS.map((id) => ({ id, label: t.match.tabs[id] }))} onChange={setTab} />
       </div>

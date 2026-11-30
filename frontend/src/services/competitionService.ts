@@ -1,4 +1,4 @@
-import type { ClubCompetition, Fixture, StandingTable } from '@shared/domain';
+import type { ClubCompetition, Fixture, StandingTable, TopScorer } from '@shared/domain';
 import { apiGet } from './footballApi';
 
 export const competitionService = {
@@ -9,6 +9,9 @@ export const competitionService = {
   /** Tous les matchs connus de la compétition, tous clubs confondus. */
   fixtures: (competitionId: string, season: number, signal?: AbortSignal) =>
     apiGet<Fixture[]>(`/competitions/${encodeURIComponent(competitionId)}/fixtures`, { season }, signal),
+  /** Meilleurs buteurs de la compétition (le top 20 chez SportScore). */
+  topScorers: (competitionId: string, season: number, signal?: AbortSignal) =>
+    apiGet<TopScorer[]>(`/competitions/${encodeURIComponent(competitionId)}/topscorers`, { season }, signal),
 };
 
 const ORDER = { league: 0, continental: 1, cup: 2, supercup: 3, other: 4 } as const;

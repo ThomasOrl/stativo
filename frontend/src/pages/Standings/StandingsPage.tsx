@@ -9,7 +9,9 @@ import { ClubLogo } from '@/components/common/ClubLogo';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { Page } from '@/components/layout/Page';
 import { useSelectedClub } from '@/context/ClubContext';
+import { SegmentedButtons } from '@/components/common/SegmentedButtons';
 import { useClubStandings } from '@/components/standings/Standings';
+import { TopScorers } from '@/components/standings/TopScorers';
 import { useClubCompetitions, useProviderInfo } from '@/hooks/useFootballData';
 import { useCurrentSeason } from '@/hooks/useSeason';
 import { useI18n } from '@/i18n';
@@ -101,6 +103,8 @@ function SeasonSkeleton() {
   );
 }
 
+type StandingsView = 'table' | 'scorers';
+
 export function StandingsPage() {
   const club = useSelectedClub();
   const season = useCurrentSeason();
@@ -118,7 +122,20 @@ export function StandingsPage() {
   const selected = list.find((c) => c.id === params.get('c')) ?? list[0];
   const { main, position } = useClubStandings(selected, season, club);
 
-  const select = (id: string) => setParams({ c: id }, { replace: true });
+  // Classement ou buteurs (?v=scorers) : la vue est gardée quand on change de compétition, et inversement.
+  const view: StandingsView = params.get('v') === 'scorers' ? 'scorers' : 'table';
+  const update = (key: 'c' | 'v', value: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value === null) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
+  const select = (id: string) => update('c', id);
+  const changeView = (v: StandingsView) => update('v', v === 'scorers' ? 'scorers' : null);
 
   // Le club joue la compétition vedette : un lien mène à son classement dans l'onglet dédié.
   const featuredLink = featuredEntry && (
@@ -153,14 +170,17 @@ export function StandingsPage() {
     // pile (position puis classement) : les colonnes sont « contents » et l'ordre suit les classes order-*.
     body = (
       <div className="flex flex-col gap-7 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-6">
-        <div className="order-2 flex flex-col gap-7 xl:order-none">{main}</div>
+        <div className="order-2 flex flex-col gap-7 xl:order-none">
+          {view === 'scorers' ? <TopScorers competition={selected} season={season} clubId={club.id} /> : main}
+        </div>
         <aside className="contents xl:sticky xl:top-28 xl:flex xl:flex-col xl:gap-7">
           {list.length > 1 && (
             <div className="hidden xl:block">
               <CompetitionList list={list} selectedId={selected.id} onSelect={select} />
             </div>
           )}
-          {position && <div className="order-1 xl:order-none">{position}</div>}
+          {/* Sur téléphone, la vue Buteurs ne montre que les buteurs ; la colonne de droite reste sur desktop. */}
+          {position && <div className={clsx('order-1 xl:order-none', view === 'scorers' && 'max-xl:hidden')}>{position}</div>}
           {featuredLink && <div className="order-3 -mt-3 xl:order-none xl:mt-0">{featuredLink}</div>}
         </aside>
       </div>
@@ -173,6 +193,18 @@ export function StandingsPage() {
         <div className="xl:hidden">
           <CompetitionPicker list={list} selectedId={selected.id} onSelect={select} />
         </div>
+      )}
+      {selected && (
+        <SegmentedButtons
+          label={t.standings.viewLabel}
+          value={view}
+          onChange={changeView}
+          options={[
+            { id: 'table', label: t.standings.views.table },
+            { id: 'scorers', label: t.standings.views.scorers },
+          ]}
+          className="sm:max-w-sm"
+        />
       )}
       {body}
     </Page>

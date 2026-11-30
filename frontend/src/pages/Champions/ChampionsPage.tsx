@@ -9,7 +9,9 @@ import { ClubLogo } from '@/components/common/ClubLogo';
 import { LiveIndicator } from '@/components/common/LiveIndicator';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/States';
 import { Page } from '@/components/layout/Page';
+import { SegmentedButtons } from '@/components/common/SegmentedButtons';
 import { useClubStandings } from '@/components/standings/Standings';
+import { TopScorers } from '@/components/standings/TopScorers';
 import { useSelectedClub } from '@/context/ClubContext';
 import { useCompetitionFixtures, useProviderInfo } from '@/hooks/useFootballData';
 import { useNow } from '@/hooks/useNow';
@@ -158,31 +160,7 @@ function DayList({
   );
 }
 
-/* ---------- Matchs ou classement ---------- */
-
-type CupView = 'matches' | 'table';
-
-function ViewSwitch({ view, onChange }: { view: CupView; onChange: (v: CupView) => void }) {
-  const { t } = useI18n();
-  return (
-    <div className="flex gap-1 rounded-xl bg-card-hi p-1 sm:max-w-sm" role="group" aria-label={t.cup.viewLabel}>
-      {(['matches', 'table'] as const).map((v) => (
-        <button
-          key={v}
-          type="button"
-          onClick={() => onChange(v)}
-          aria-pressed={view === v}
-          className={clsx(
-            'h-11 min-w-0 flex-1 truncate rounded-lg px-2 text-sm transition-colors',
-            view === v ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted hover:text-ink',
-          )}
-        >
-          {t.cup.views[v]}
-        </button>
-      ))}
-    </div>
-  );
-}
+type CupView = 'matches' | 'table' | 'scorers';
 
 /* ---------- Page ---------- */
 
@@ -221,39 +199,42 @@ export function ChampionsPage() {
   const notice =
     !isDayKey(requested) && fallback && fallback !== todayKey ? (fallback > todayKey ? t.cup.nextDay : t.cup.lastDay)(longDay(fallback, t.locale)) : null;
   const select = (d: string) => setParams({ d }, { replace: true });
-  const view: CupView = params.get('v') === 'table' ? 'table' : 'matches';
+  const requestedView = params.get('v');
+  const view: CupView = requestedView === 'table' || requestedView === 'scorers' ? requestedView : 'matches';
   // Le jour choisi est gardé quand on passe au classement, pour le retrouver au retour.
   const changeView = (v: CupView) =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (v === 'table') next.set('v', 'table');
-        else next.delete('v');
+        if (v === 'matches') next.delete('v');
+        else next.set('v', v);
         return next;
       },
       { replace: true },
     );
-  const standings = useClubStandings(
-    featured ? { id: featured.id, name: featured.name, logo: fixtures?.[0]?.competition.logo ?? null } : undefined,
-    season,
-    club,
-  );
+  const featuredRef = featured ? { id: featured.id, name: featured.name, logo: fixtures?.[0]?.competition.logo ?? null } : undefined;
+  const standings = useClubStandings(featuredRef, season, club);
 
   const logo = fixtures?.[0]?.competition.logo ?? null;
   const subtitle = featured ? (
     <span className="inline-flex items-center gap-2">
       {logo && <ClubLogo kind="competition" src={logo} name={featured.name} className="size-4" />}
-      {view === 'table' ? t.cup.tableSubtitle : t.cup.subtitle}
+      {view === 'table' ? t.cup.tableSubtitle : view === 'scorers' ? t.cup.scorersSubtitle : t.cup.subtitle}
     </span>
   ) : null;
 
   let body: ReactNode;
-  if (featured && view === 'table') {
-    // Même disposition que l'onglet Classement : le tableau à gauche, la position du club à droite à partir de xl.
+  if (featuredRef && view !== 'matches') {
+    // Même disposition que l'onglet Classement : le tableau (ou les buteurs) à gauche, la position du club à droite
+    // à partir de xl. Sur téléphone, la vue Buteurs ne montre que les buteurs.
     body = (
       <div className="flex flex-col gap-7 xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start xl:gap-x-6">
-        <div className="order-2 flex flex-col gap-7 xl:order-none">{standings.main}</div>
-        {standings.position && <div className="order-1 xl:sticky xl:top-28 xl:order-none">{standings.position}</div>}
+        <div className="order-2 flex flex-col gap-7 xl:order-none">
+          {view === 'scorers' ? <TopScorers competition={featuredRef} season={season} clubId={club.id} /> : standings.main}
+        </div>
+        {standings.position && (
+          <div className={clsx('order-1 xl:sticky xl:top-28 xl:order-none', view === 'scorers' && 'max-xl:hidden')}>{standings.position}</div>
+        )}
       </div>
     );
   } else if (providerPending || (featured && query.isPending)) {
@@ -308,7 +289,15 @@ export function ChampionsPage() {
 
   return (
     <Page title={t.cup.title} subtitle={subtitle}>
-      {featured && <ViewSwitch view={view} onChange={changeView} />}
+      {featured && (
+        <SegmentedButtons
+          label={t.cup.viewLabel}
+          value={view}
+          onChange={changeView}
+          options={(['matches', 'table', 'scorers'] as const).map((id) => ({ id, label: t.cup.views[id] }))}
+          className="sm:max-w-md"
+        />
+      )}
       {body}
     </Page>
   );
