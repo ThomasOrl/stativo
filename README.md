@@ -1,15 +1,52 @@
-# STATIVO
+# Stativo
 
 > Your club. Your stats. Your passion.
 
-STATIVO builds a personal football dashboard around one favourite club.
+Stativo is a personal football dashboard built around one favourite club: its next match, recent form, standings, calendar, squad and the Champions League, with real data. It is designed for phones first and installs on the home screen as a web app.
+
+**Live:** https://stativo.onrender.com (free hosting: the first visit after a quiet night can take about a minute to wake the server)
+
+*"Stativo" is Italian for goalpost; the logo is a goal seen from the front, in its real 3:1 proportions.*
+
+## Features
+
+- **Dashboard:** next match with a countdown or the live score, recent results, form (wins, draws, losses, goals), the club's position in each competition.
+- **Match page:** timeline of goals, cards and substitutions, lineups drawn on a pitch, and a share button that renders a 1080 × 1350 image card for the native share sheet.
+- **Standings:** every competition the club plays in, with qualification and relegation zones, a position card and top scorers.
+- **Calendar:** month grid with the opponent's crest on match days, filters by competition.
+- **Champions League:** each match day for every club, the full table and top scorers, the favourite club highlighted.
+- **Squad:** rebuilt from recent lineups and match events (starts, appearances off the bench, goals, cards), with a player sheet for each player.
+- **Team pages:** the same views from any other club's point of view, plus head-to-head meetings.
+- **Three languages:** French, English and Spanish, detected from the device and switchable at any time.
+- **Club identity:** the interface takes the colours of the chosen club, adjusted so text stays readable in light and dark themes.
+
+## Stack
+
+| Layer | Tools |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, React Router |
+| Backend | Node.js 24, Express 5, TypeScript (run with `tsx`) |
+| Quality | Vitest (61 tests), strict TypeScript, ESLint and Prettier |
+| Hosting | Render (one service serves the API and the built frontend) |
+
+## Engineering choices
+
+- **One domain model for both apps.** `shared/domain.ts` defines matches, clubs, standings and players once. Providers map their raw data into it, so the frontend never depends on a provider's format.
+- **Swappable data providers.** A `FootballProvider` interface has three implementations: SportScore (live data), a demo world of fictional clubs, and an API-Football adapter.
+- **The browser never calls the provider.** Requests go through the backend, which caches responses with durations that follow the match clock (30 s during a live match) and serves the last known data when the provider fails.
+- **Missing data is never shown as zero.** Unavailable figures are `null` and render as "not available"; demo data is always labelled.
+- **Working around the source's limits.** SportScore has no club search, no squads and no per-competition fixture list. The app builds the club directory from league tables, the squad from lineups, and competition fixtures from each club's schedule.
+- **Mobile first and accessible.** Built for a 390 px screen, with 44 px touch targets, text contrast of at least 4.5:1, screen reader labels, and layouts that stay usable with text enlarged to 200%.
+- **Colour that stays legible.** Each club's accent colour is derived from its kit and only lightened or darkened until it reaches 4.5:1 contrast on every surface it is used on.
 
 ## Getting started
 
+Requires Node.js 24 or later.
+
 ```bash
 npm install
-cp backend/.env.example backend/.env   # already done for local dev
-npm run dev                            # API on :4000, web app on :5173
+cp backend/.env.example backend/.env
+npm run dev            # API on :4000, web app on :5173
 ```
 
 Open http://localhost:5173 and choose a club.
@@ -17,62 +54,52 @@ Open http://localhost:5173 and choose a club.
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Runs the backend and the frontend together |
-| `npm test` | Unit tests (statistics, club colours, demo match clock) |
+| `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript checks for both apps |
-| `npm run build` | Production build of the frontend |
+| `npm run lint` | ESLint and Prettier (run `npm run lint:install` once first) |
+| `npm run build` | Production build |
+| `npm start` | Serves the API and the built frontend on one port |
 
-### Previewing a live match
-
-Set `DEMO_LIVE_MATCH=true` in `backend/.env` and restart. Each demo league's next
-matchday then kicks off 20 minutes before server start, so the dashboard shows a
-live score that updates on its own.
-
-## Mobile first
-
-STATIVO is designed for phones first (390 px reference), and desktop builds on that:
-
-- bottom navigation with large touch targets, and a sticky header that keeps the club visible;
-- the live score or countdown sits between the two crests, so the next match fits on one screen;
-- tabs on the match page (Timeline, Stats, Lineups);
-- installable on the home screen (web manifest, icons, safe areas). There is no offline mode yet.
+To preview a live match without waiting for one, use the demo provider and set `DEMO_LIVE_MATCH=true` in `backend/.env`.
 
 ## Data sources
 
-The backend chooses the provider with `FOOTBALL_PROVIDER` in `backend/.env`.
+The backend picks the provider with `FOOTBALL_PROVIDER` in `backend/.env`.
 
-- **`sportscore`** (default): real data from [SportScore](https://sportscore.com/). It is free and needs no key, with about 10,000 requests a day per IP. Its terms require a visible "Powered by SportScore" link, which the app shows on every page.
-  - Covers recent and upcoming matches, live scores, league tables, match events and lineups.
-  - Does not cover full-season history, past seasons, squads, venues or detailed match statistics.
-  - Onboarding lists the leagues in `backend/src/config/sportscore.ts`.
-- **`demo`**: a deterministic world of **fictional** clubs. Every screen is labelled "Demo".
-- **`api-football`**: requires `API_FOOTBALL_KEY`. The adapter is not verified yet.
+- **`sportscore`** (default): real data from [SportScore](https://sportscore.com/), free and without a key. Its terms require a visible "Powered by SportScore" link, shown on every page. It covers recent and upcoming matches, live scores, league tables, match events and lineups for the Premier League, La Liga, Serie A, Bundesliga, Ligue 1 and Eredivisie, plus the Champions League. It does not cover past seasons, official squads or detailed match statistics, and the app says so instead of guessing.
+- **`demo`**: a deterministic world of fictional clubs, labelled "Demo" on every screen.
+- **`api-football`**: requires `API_FOOTBALL_KEY`; the adapter is not verified yet.
 
-The browser never calls the provider directly. The backend caches responses, with TTLs that follow the match clock, and serves the last known data if the provider is temporarily unavailable.
-
-## Architecture
+## Project structure
 
 ```
-shared/domain.ts        Normalized domain model shared by both apps (null = unavailable)
+shared/domain.ts         Domain model shared by both apps (null = unavailable)
 backend/src
-  providers/            FootballProvider interface, demo world, API-Football adapter
-  services/             FootballService: caching + provenance metadata
-  cache/                In-memory TTL cache with request de-duplication
-  routes/ middleware/   REST API (/api/...) and error handling
+  providers/             FootballProvider interface, SportScore, demo world, API-Football
+  services/              Caching service, squad report built from lineups
+  config/                Browsable leagues, club kit colours, environment
+  routes/ middleware/    REST API (/api/...) and error handling
+  web.ts                 Serves the built frontend with a strict Content Security Policy
 frontend/src
-  services/             API client, fixture/competition/statistics logic
-  context/              ClubContext (favourite club), ThemeContext (club colours → CSS vars)
-  hooks/                TanStack Query hooks with live-aware polling
-  components/           layout, dashboard, club-selector, common
-  pages/                Welcome, Dashboard, MatchDetails, Settings (+ upcoming sections)
+  pages/                 Dashboard, Standings, Calendar, Champions, Squad, Team, Match, Settings
+  components/            Layout, matches, standings, squad, common UI
+  services/              API client and pure logic (statistics, calendar, share card)
+  hooks/                 TanStack Query hooks with live-aware polling
+  context/               Favourite club, theme and club colours
+  i18n/                  English, French and Spanish dictionaries
 ```
 
-Club colours are applied as `--club-*` CSS variables. The accent is adjusted
-automatically so it stays legible on dark surfaces: a navy kit is lightened, and a
-white kit uses its secondary or gold colour.
+## Deployment
+
+`render.yaml` describes the service: `npm run build`, then `npm start`, with a health check on `/api/health`. Every push to `master` deploys automatically. In production a single Express server serves the API and the frontend, with Helmet security headers and long-term caching for hashed assets.
 
 ## Roadmap
 
-- [x] Phase 1: foundation, design system, onboarding, dynamic club themes, dashboard, match details
-- [ ] Phase 2: connect and verify the real provider
-- [ ] Phase 3: season history, calendar, statistics charts, squad and player profiles
-- [ ] Phase 4: accounts and sync (Supabase), performance and polish
+- [x] Dashboard, match pages, onboarding and club themes
+- [x] Real data from SportScore
+- [x] Standings, Calendar, Champions League, Squad and team pages
+- [x] French, English and Spanish
+- [x] Desktop layout, accessibility pass
+- [ ] Pre-match odds from a second data source
+- [ ] Offline mode (service worker)
+- [ ] Accounts and sync across devices
