@@ -57,23 +57,50 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
+function toHsl([r, g, b]: Rgb): [number, number, number] {
+  const [rr, gg, bb] = [r / 255, g / 255, b / 255];
+  const max = Math.max(rr, gg, bb);
+  const min = Math.min(rr, gg, bb);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === rr ? ((gg - bb) / d + (gg < bb ? 6 : 0)) / 6 : max === gg ? ((bb - rr) / d + 2) / 6 : ((rr - gg) / d + 4) / 6;
+  return [h, s, l];
+}
+
+function fromHsl([h, s, l]: [number, number, number]): Rgb {
+  // Formule HSL → RGB standard (CSS Color 4).
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + h * 12) % 12;
+    return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  };
+  return [f(0), f(8), f(4)].map((v) => Math.round(v * 255)) as Rgb;
+}
+
 /**
  * La couleur vive principale du club (dans l'ordre du maillot : primaire, secondaire, accent),
- * rendue lisible sur `surface` en la rapprochant de `towards` (noir sur fond clair, blanc sur
- * fond sombre). Respecter l'ordre du maillot préserve l'identité : le Barça reste bleu en
- * thème sombre au lieu de basculer sur sa troisième couleur.
+ * rendue lisible en la fonçant (thème clair) ou en l'éclaircissant (thème sombre). Respecter
+ * l'ordre du maillot préserve l'identité : le Barça reste bleu en thème sombre au lieu de basculer
+ * sur sa troisième couleur.
  */
-function legibleAccent(colors: Rgb[], towards: Rgb, backgrounds: (accent: Rgb) => Rgb[]): Rgb | null {
+function legibleAccent(colors: Rgb[], direction: 'darker' | 'lighter', backgrounds: (accent: Rgb) => Rgb[]): Rgb | null {
   // Une couleur peu saturée (blanc, noir, gris) ne dit rien du club : on prend la première vraiment vive.
   const main = colors.find((c) => saturation(c) > 0.25);
   if (!main) return null;
-  let rgb = main;
-  // On éclaircit ou on fonce par petits pas (8 %) jusqu'au contraste voulu : la teinte reste
-  // reconnaissable au lieu de sauter vers une autre couleur. 20 pas suffisent pour tout cas réel.
   // L'accent sert de texte (titres, onglet actif) : 4,5:1 sur chaque fond où il se pose, y compris
   // les fonds teintés par l'accent lui-même (voile des cartes vedettes, teinte de l'en-tête).
   const legible = (c: Rgb) => backgrounds(c).every((bg) => contrast(c, bg) >= TEXT_CONTRAST);
-  for (let i = 0; i < 20 && !legible(rgb); i++) rgb = mix(rgb, towards, 0.08);
+  // On ne change que la luminosité, par petits pas, en gardant teinte et saturation : un bleu ciel
+  // devient un bleu franc au lieu d'un gris-bleu (ce que donnerait un mélange avec du noir).
+  const [h, s, l0] = toHsl(main);
+  const step = direction === 'darker' ? -0.02 : 0.02;
+  let rgb = main;
+  for (let l = l0; l > 0 && l < 1 && !legible(rgb);) {
+    l = Math.min(1, Math.max(0, l + step));
+    rgb = fromHsl([h, s, l]);
+  }
   return rgb;
 }
 
@@ -130,9 +157,9 @@ export function resolveClubTheme(colors: ClubColors | null | undefined): Resolve
     : [];
 
   const light =
-    legibleAccent(rgbs, [0, 0, 0], (c) => [LIGHT_SURFACE, mix(LIGHT_SURFACE, c, WASH_LIGHT), mix(LIGHT_BG, c, TINT_LIGHT)]) ?? hexToRgb(BRAND_ACCENT_LIGHT)!;
+    legibleAccent(rgbs, 'darker', (c) => [LIGHT_SURFACE, mix(LIGHT_SURFACE, c, WASH_LIGHT), mix(LIGHT_BG, c, TINT_LIGHT)]) ?? hexToRgb(BRAND_ACCENT_LIGHT)!;
   const dark =
-    legibleAccent(rgbs, [255, 255, 255], (c) => [DARK_SURFACE, mix(DARK_SURFACE, c, WASH_DARK), mix(DARK_BG, c, TINT_DARK)]) ?? hexToRgb(BRAND_ACCENT_DARK)!;
+    legibleAccent(rgbs, 'lighter', (c) => [DARK_SURFACE, mix(DARK_SURFACE, c, WASH_DARK), mix(DARK_BG, c, TINT_DARK)]) ?? hexToRgb(BRAND_ACCENT_DARK)!;
   const kit = rgbs.length ? rgbs : [hexToRgb(BRAND_ACCENT_LIGHT)!, hexToRgb(BRAND_ACCENT_DARK)!];
 
   return {
