@@ -133,6 +133,22 @@
 }
 
 @layer utilities {
+  /*
+   * Compact controls (iOS-sized pills and segments) keep their look but get a 44 px hit area:
+   * an invisible box centred on the control, never smaller than the control itself.
+   */
+  .touch-target {
+    position: relative;
+  }
+  .touch-target::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
   .tabular {
     font-variant-numeric: tabular-nums;
   }

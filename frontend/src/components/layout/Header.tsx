@@ -44,7 +44,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => void queryClient.invalidateQueries()}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs text-muted transition-colors hover:text-ink"
+            className="touch-target flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs text-muted transition-colors hover:text-ink"
             title={lastSync ? t.header.lastSync(new Date(lastSync).toLocaleString(t.locale)) : undefined}
             aria-label={t.header.refresh(synced)}
           >

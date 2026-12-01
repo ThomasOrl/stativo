@@ -84,7 +84,7 @@ export function ClubSearch({ onSelect, selected = null, autoFocus }: Props) {
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="absolute top-1/2 right-1 grid size-10 -translate-y-1/2 place-items-center rounded-full text-faint hover:text-ink"
+            className="absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-full text-faint hover:text-ink"
             aria-label={t.picker.clear}
           >
             <X className="size-4.5" aria-hidden="true" />

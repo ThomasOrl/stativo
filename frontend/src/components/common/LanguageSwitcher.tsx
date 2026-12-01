@@ -15,7 +15,7 @@ export function LanguageSwitcher({ compact = false, className }: { compact?: boo
           lang={code}
           onClick={() => setLang(code)}
           className={clsx(
-            'rounded-md text-sm transition-colors',
+            'touch-target rounded-md text-sm transition-colors',
             compact ? 'h-8 min-w-10 px-2 text-xs' : 'h-8 px-3',
             lang === code ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted',
           )}

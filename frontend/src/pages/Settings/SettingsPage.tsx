@@ -66,7 +66,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={() => setChanging((v) => !v)}
-            className="h-9 shrink-0 rounded-full border border-line px-3.5 text-sm font-medium transition-colors hover:bg-card-hi"
+            className="touch-target h-9 shrink-0 rounded-full border border-line px-3.5 text-sm font-medium transition-colors hover:bg-card-hi"
             aria-expanded={changing}
           >
             {changing ? t.settings.cancel : t.settings.change}
@@ -91,7 +91,10 @@ export function SettingsPage() {
                   role="radio"
                   aria-checked={appearance === a.id}
                   onClick={() => setAppearance(a.id)}
-                  className={clsx('h-8 rounded-md px-3.5 text-sm transition-colors', appearance === a.id ? 'bg-card font-medium shadow-xs' : 'text-muted')}
+                  className={clsx(
+                    'touch-target h-8 rounded-md px-3.5 text-sm transition-colors',
+                    appearance === a.id ? 'bg-card font-medium shadow-xs' : 'text-muted',
+                  )}
                 >
                   {a.label}
                 </button>

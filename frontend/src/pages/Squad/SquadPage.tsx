@@ -105,7 +105,7 @@ function SortToggle({ value, onChange }: { value: Sort; onChange: (s: Sort) => v
           type="button"
           onClick={() => onChange(s)}
           aria-pressed={value === s}
-          className={clsx('h-8 rounded-md px-3 transition-colors', value === s ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted')}
+          className={clsx('touch-target h-8 rounded-md px-3 transition-colors', value === s ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted')}
         >
           {s === 'apps' ? t.squad.byApps : t.squad.byGoals}
         </button>

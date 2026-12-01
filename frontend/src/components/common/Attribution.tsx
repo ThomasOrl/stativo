@@ -7,7 +7,7 @@ export function Attribution({ className }: { className?: string }) {
   if (!data?.attribution) return null;
   return (
     <p className={clsx('text-xs text-subtle', className)}>
-      <a href={data.attribution.href} target="_blank" rel="noopener" className="underline-offset-2 hover:text-muted hover:underline">
+      <a href={data.attribution.href} target="_blank" rel="noopener" className="touch-target inline-block underline-offset-2 hover:text-muted hover:underline">
         {data.attribution.text}
       </a>
     </p>

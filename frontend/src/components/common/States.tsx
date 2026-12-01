@@ -29,7 +29,7 @@ export function ErrorState({ error, onRetry, compact }: { error: unknown; onRetr
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-sm font-medium hover:bg-card-hi"
+          className="touch-target inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-sm font-medium hover:bg-card-hi"
         >
           <RotateCw className="size-3.5" aria-hidden="true" />
           {t.common.tryAgain}

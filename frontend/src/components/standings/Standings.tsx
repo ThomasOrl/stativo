@@ -87,7 +87,7 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => voi
           type="button"
           onClick={() => onChange(v)}
           aria-pressed={view === v}
-          className={clsx('h-8 rounded-md px-3 transition-colors', view === v ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted')}
+          className={clsx('touch-target h-8 rounded-md px-3 transition-colors', view === v ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted')}
         >
           {v === 'points' ? t.standings.viewPoints : t.standings.viewRecord}
         </button>

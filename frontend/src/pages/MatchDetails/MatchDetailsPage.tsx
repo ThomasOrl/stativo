@@ -318,7 +318,7 @@ function Segmented<T extends string>({
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
           className={clsx(
-            'min-h-9 truncate rounded-lg px-3 text-sm transition-colors',
+            'min-h-11 truncate rounded-lg px-3 text-sm transition-colors',
             value === o.id ? 'bg-card font-medium text-ink shadow-xs' : 'text-muted active:text-ink',
           )}
         >
