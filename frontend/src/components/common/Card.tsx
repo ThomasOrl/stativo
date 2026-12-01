@@ -20,7 +20,7 @@ export function Card({ title, action, children, className, bodyClassName, flush 
   return (
     <section className={clsx('min-w-0', className)}>
       {(title || action) && (
-        <header className="mb-2 flex min-h-7 items-end justify-between gap-3 px-1">
+        <header className="mb-2 flex min-h-7 flex-wrap items-end justify-between gap-x-3 gap-y-2 px-1">
           {title && <h2 className="text-[0.95rem] font-semibold">{title}</h2>}
           {action}
         </header>

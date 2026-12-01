@@ -230,6 +230,8 @@ export const fr: Messages = {
     deviceText:
       'Ton club, ta langue et ton thème sont enregistrés uniquement dans ce navigateur. Les comptes et la synchronisation entre appareils arriveront plus tard.',
     clear: 'Effacer mes préférences',
+    clearConfirm: 'Ton club sera retiré de cet appareil et tu en choisiras un nouveau. La langue et le thème sont conservés.',
+    clearConfirmAction: 'Effacer',
   },
   standings: {
     title: 'Classement',

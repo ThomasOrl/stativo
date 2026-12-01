@@ -231,6 +231,8 @@ export const en = {
     device: 'On this device',
     deviceText: 'Your club, language and theme are saved in this browser only. Accounts and sync across devices will come later.',
     clear: 'Clear my preferences',
+    clearConfirm: 'Your club will be removed from this device and you will choose one again. Language and theme are kept.',
+    clearConfirmAction: 'Clear',
   },
   standings: {
     title: 'Standings',

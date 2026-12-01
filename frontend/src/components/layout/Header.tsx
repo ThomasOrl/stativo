@@ -23,7 +23,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-club-tint/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl supports-backdrop-filter:bg-club-tint/75">
       <div className="club-stripe h-[3px]" aria-hidden="true" />
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-10 lg:py-4">
+      <div className="@container mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-10 lg:py-4">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <ClubLogo src={club.logo} name={club.name} className="size-9 sm:size-10" />
           <div className="min-w-0">
@@ -49,7 +49,7 @@ export function Header() {
             aria-label={t.header.refresh(synced)}
           >
             <RefreshCw className={fetching ? 'size-3.5 animate-spin motion-reduce:animate-none' : 'size-3.5'} aria-hidden="true" />
-            <span className="tabular sm:hidden" aria-hidden="true">
+            <span className="tabular sm:hidden @max-[18rem]:hidden" aria-hidden="true">
               {lastSync ? shortAge(lastSync, t.header.age, now) : '–'}
             </span>
             <span className="hidden sm:inline" aria-hidden="true">

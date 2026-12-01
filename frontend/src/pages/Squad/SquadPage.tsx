@@ -39,21 +39,21 @@ function PlayerRow({ player, onOpen }: { player: SquadPlayer; onOpen?: () => voi
 
   const content = (
     <>
-      <span className="figure w-8 shrink-0 text-right text-xl text-muted">{player.number ?? '–'}</span>
+      <span className="figure w-8 shrink-0 text-right text-xl text-muted @max-[18rem]:w-auto @max-[18rem]:text-base">{player.number ?? '–'}</span>
       <div className="min-w-0 flex-1">
         <p className={clsx('text-[0.95rem]', !benchOnly && 'font-medium text-ink')}>{player.name}</p>
         <p className="mt-0.5 text-[0.8rem] text-muted">{details.join(', ')}</p>
       </div>
       {player.goals > 0 && (
         <p className="shrink-0 text-right">
-          <span className="figure block text-2xl text-ink">{player.goals}</span>
+          <span className="figure block text-2xl text-ink @max-[18rem]:text-xl">{player.goals}</span>
           <span className="text-[0.7rem] text-muted">{t.squad.goals(player.goals)}</span>
         </p>
       )}
       {onOpen && <ChevronRight className="size-4 shrink-0 text-faint" aria-hidden="true" />}
     </>
   );
-  const row = clsx('flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left sm:px-5', benchOnly && 'text-muted');
+  const row = clsx('flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left sm:px-5 @max-[18rem]:gap-2 @max-[18rem]:px-3', benchOnly && 'text-muted');
 
   return (
     <li>
@@ -233,7 +233,7 @@ export function SquadPage() {
                   <EmptyState>{t.squad.noPlayer}</EmptyState>
                 </div>
               ) : (
-                <ul className="divide-y divide-line">
+                <ul className="@container divide-y divide-line">
                   {g.players.map((p) => (
                     <PlayerRow key={p.id} player={p} onOpen={hasProfile(p) ? () => openSheet(p.id) : undefined} />
                   ))}

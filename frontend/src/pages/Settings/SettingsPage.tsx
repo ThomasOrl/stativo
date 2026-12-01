@@ -24,6 +24,7 @@ export function SettingsPage() {
   const { t } = useI18n();
   const [changing, setChanging] = useState(false);
   const [setting, setSetting] = useState<ClubSummary | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -49,9 +50,9 @@ export function SettingsPage() {
   return (
     <Page title={t.settings.title}>
       <Card title={t.settings.yourClub} flush>
-        <div className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-center gap-3.5 px-4 py-4 sm:px-5">
           <ClubLogo src={club.logo} name={club.name} className="size-11" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-[9rem]">
             <p className="truncate font-semibold">{club.name}</p>
             <p className="truncate text-[0.8rem] text-muted">
               {[
@@ -77,11 +78,11 @@ export function SettingsPage() {
 
       <Card title={t.settings.appearance} flush>
         <div className="divide-y divide-line">
-          <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
             <span className="text-[0.95rem]">{t.settings.language}</span>
             <LanguageSwitcher compact />
           </div>
-          <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
             <span className="text-[0.95rem]">{t.settings.theme}</span>
             <div className="flex rounded-lg bg-card-hi p-0.5" role="radiogroup" aria-label={t.settings.theme}>
               {appearances.map((a) => (
@@ -111,9 +112,39 @@ export function SettingsPage() {
 
       <Card title={t.settings.device} flush>
         <p className="px-4 pt-4 text-sm text-muted sm:px-5">{t.settings.deviceText}</p>
-        <button type="button" onClick={reset} className="w-full px-4 py-3.5 text-left text-[0.95rem] text-loss transition-colors hover:bg-card-hi sm:px-5">
-          {t.settings.clear}
-        </button>
+        {confirming ? (
+          // Confirmation sur place, comme une feuille d'action iOS : l'effacement ne se fait pas d'un seul toucher.
+          <div className="mt-3 border-t border-line px-4 py-4 sm:px-5" role="group" aria-labelledby="clear-confirm">
+            <p id="clear-confirm" className="text-[0.95rem]">
+              {t.settings.clearConfirm}
+            </p>
+            <div className="mt-3.5 flex gap-2.5">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setConfirming(false)}
+                className="h-11 flex-1 rounded-full border border-line text-[0.95rem] font-medium transition-colors hover:bg-card-hi"
+              >
+                {t.settings.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={reset}
+                className="h-11 flex-1 rounded-full border border-loss/40 text-[0.95rem] font-semibold text-loss transition-colors hover:bg-card-hi"
+              >
+                {t.settings.clearConfirmAction}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="w-full px-4 py-3.5 text-left text-[0.95rem] text-loss transition-colors hover:bg-card-hi sm:px-5"
+          >
+            {t.settings.clear}
+          </button>
+        )}
       </Card>
       {setting && <ClubSetup club={setting} onDone={() => navigate('/', { state: { fromSetup: true } })} />}
     </Page>

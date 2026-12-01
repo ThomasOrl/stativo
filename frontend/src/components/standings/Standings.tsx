@@ -45,7 +45,7 @@ function PositionCard({ competition, table, row }: { competition: StandingsCompe
 
   return (
     <section
-      className="club-band club-wash overflow-hidden rounded-hero border border-line px-5 py-5 pl-7 shadow-hero sm:px-8 sm:py-6 sm:pl-10"
+      className="club-band club-wash @container overflow-hidden rounded-hero border border-line px-5 py-5 pl-7 shadow-hero sm:px-8 sm:py-6 sm:pl-10"
       aria-labelledby="position-heading"
     >
       <div className="flex items-center gap-2.5">
@@ -54,7 +54,7 @@ function PositionCard({ competition, table, row }: { competition: StandingsCompe
           {table.group ? `${competition.name}, ${table.group}` : competition.name}
         </h2>
       </div>
-      <dl className="mt-5 grid grid-cols-3 gap-3">
+      <dl className="mt-5 grid grid-cols-3 gap-3 @max-[16rem]:grid-cols-2">
         <div className="flex min-w-0 flex-col-reverse justify-end gap-1.5">
           <dt className="text-[0.75rem] text-muted">{t.standings.position(table.rows.length)}</dt>
           <dd className="figure text-[2.5rem] sm:text-5xl">{t.ordinal(row.rank)}</dd>
@@ -106,89 +106,92 @@ function StandingsTable({ table, title, clubId, view, action }: { table: Standin
 
   return (
     <Card title={title} action={action} flush>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-[0.75rem] text-muted">
-            <th scope="col" className="py-2.5 pr-3 pl-4 text-right font-normal whitespace-nowrap sm:pl-5">
-              {t.standings.rank}
-            </th>
-            {/* w-full + max-w-0 : la colonne équipe prend la largeur libre et tronque les noms trop longs. */}
-            <th scope="col" className="w-full max-w-0 py-2.5 text-left font-normal">
-              {t.standings.team}
-            </th>
-            <th scope="col" className={clsx(num, pointsCol, 'font-normal')}>
-              {t.standings.played}
-            </th>
-            <th scope="col" className={clsx(num, recordCol, 'font-normal')}>
-              {t.standings.won}
-            </th>
-            <th scope="col" className={clsx(num, recordCol, 'font-normal')}>
-              {t.standings.drawn}
-            </th>
-            <th scope="col" className={clsx(num, recordCol, 'font-normal')}>
-              {t.standings.lost}
-            </th>
-            <th scope="col" className={clsx('px-1.5 text-right tabular font-normal whitespace-nowrap', recordCol)}>
-              {t.standings.goals}
-            </th>
-            <th scope="col" className={clsx('px-1.5 text-right tabular font-normal whitespace-nowrap', pointsCol)}>
-              {t.standings.goalDiff}
-            </th>
-            <th scope="col" className="py-2.5 pr-4 pl-2 text-right font-normal sm:pr-5">
-              {t.standings.points}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {table.rows.map((r, i) => {
-            const isClub = r.team.id === clubId;
-            const zoneStarts = hasZones && (i === 0 || table.rows[i - 1]!.zone !== r.zone);
-            return (
-              <Fragment key={r.team.id}>
-                {zoneStarts && (
-                  <tr>
-                    <th
-                      scope="colgroup"
-                      colSpan={9}
-                      className="border-t border-line bg-card-hi/50 px-4 py-1.5 text-left text-[0.75rem] font-normal text-muted sm:px-5"
-                    >
-                      {zoneLabel(r.zone, t)}
-                    </th>
+      {/* Texte agrandi : le tableau garde sa largeur minimale et défile dans sa carte, la page ne déborde pas. */}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[19rem] text-sm">
+          <thead>
+            <tr className="text-[0.75rem] text-muted">
+              <th scope="col" className="py-2.5 pr-3 pl-4 text-right font-normal whitespace-nowrap sm:pl-5">
+                {t.standings.rank}
+              </th>
+              {/* w-full + max-w-0 : la colonne équipe prend la largeur libre et tronque les noms trop longs. */}
+              <th scope="col" className="w-full max-w-0 py-2.5 text-left font-normal">
+                {t.standings.team}
+              </th>
+              <th scope="col" className={clsx(num, pointsCol, 'font-normal')}>
+                {t.standings.played}
+              </th>
+              <th scope="col" className={clsx(num, recordCol, 'font-normal')}>
+                {t.standings.won}
+              </th>
+              <th scope="col" className={clsx(num, recordCol, 'font-normal')}>
+                {t.standings.drawn}
+              </th>
+              <th scope="col" className={clsx(num, recordCol, 'font-normal')}>
+                {t.standings.lost}
+              </th>
+              <th scope="col" className={clsx('px-1.5 text-right tabular font-normal whitespace-nowrap', recordCol)}>
+                {t.standings.goals}
+              </th>
+              <th scope="col" className={clsx('px-1.5 text-right tabular font-normal whitespace-nowrap', pointsCol)}>
+                {t.standings.goalDiff}
+              </th>
+              <th scope="col" className="py-2.5 pr-4 pl-2 text-right font-normal sm:pr-5">
+                {t.standings.points}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((r, i) => {
+              const isClub = r.team.id === clubId;
+              const zoneStarts = hasZones && (i === 0 || table.rows[i - 1]!.zone !== r.zone);
+              return (
+                <Fragment key={r.team.id}>
+                  {zoneStarts && (
+                    <tr>
+                      <th
+                        scope="colgroup"
+                        colSpan={9}
+                        className="border-t border-line bg-card-hi/50 px-4 py-1.5 text-left text-[0.75rem] font-normal text-muted sm:px-5"
+                      >
+                        {zoneLabel(r.zone, t)}
+                      </th>
+                    </tr>
+                  )}
+                  <tr className={clsx('border-t border-line', isClub && 'bg-accent/8 font-semibold')} aria-current={isClub ? 'true' : undefined}>
+                    <td className={clsx('relative h-12 py-2 pr-3 pl-4 text-right tabular sm:pl-5', isClub ? 'text-accent' : 'text-muted')}>
+                      {isClub && <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" />}
+                      {r.rank}
+                    </td>
+                    <td className="w-full max-w-0 p-0">
+                      {/* Le nom ouvre la page de l'équipe : la cellule entière sert de cible (48 px de haut). */}
+                      <Link
+                        to={`/team/${encodeURIComponent(r.team.id)}`}
+                        className="flex h-12 min-w-0 items-center gap-2.5 underline-offset-2 hover:underline"
+                        aria-label={t.team.open(r.team.name)}
+                      >
+                        <ClubLogo src={r.team.logo} name={r.team.name} className="size-5" />
+                        <span className="truncate">{r.team.name}</span>
+                      </Link>
+                    </td>
+                    <td className={clsx(num, pointsCol, !isClub && 'text-muted')}>{r.played}</td>
+                    <td className={clsx(num, recordCol)}>{r.won}</td>
+                    <td className={clsx(num, recordCol)}>{r.drawn}</td>
+                    <td className={clsx(num, recordCol)}>{r.lost}</td>
+                    <td className={clsx('px-1.5 text-right whitespace-nowrap tabular', recordCol, !isClub && 'text-muted')}>
+                      {r.goalsFor}–{r.goalsAgainst}
+                    </td>
+                    <td className={clsx('px-1.5 text-right whitespace-nowrap tabular', pointsCol, !isClub && 'text-muted')}>
+                      {r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff}
+                    </td>
+                    <td className="py-2 pr-4 pl-2 text-right font-semibold tabular sm:pr-5">{r.points}</td>
                   </tr>
-                )}
-                <tr className={clsx('border-t border-line', isClub && 'bg-accent/8 font-semibold')} aria-current={isClub ? 'true' : undefined}>
-                  <td className={clsx('relative h-12 py-2 pr-3 pl-4 text-right tabular sm:pl-5', isClub ? 'text-accent' : 'text-muted')}>
-                    {isClub && <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" />}
-                    {r.rank}
-                  </td>
-                  <td className="w-full max-w-0 p-0">
-                    {/* Le nom ouvre la page de l'équipe : la cellule entière sert de cible (48 px de haut). */}
-                    <Link
-                      to={`/team/${encodeURIComponent(r.team.id)}`}
-                      className="flex h-12 min-w-0 items-center gap-2.5 underline-offset-2 hover:underline"
-                      aria-label={t.team.open(r.team.name)}
-                    >
-                      <ClubLogo src={r.team.logo} name={r.team.name} className="size-5" />
-                      <span className="truncate">{r.team.name}</span>
-                    </Link>
-                  </td>
-                  <td className={clsx(num, pointsCol, !isClub && 'text-muted')}>{r.played}</td>
-                  <td className={clsx(num, recordCol)}>{r.won}</td>
-                  <td className={clsx(num, recordCol)}>{r.drawn}</td>
-                  <td className={clsx(num, recordCol)}>{r.lost}</td>
-                  <td className={clsx('px-1.5 text-right whitespace-nowrap tabular', recordCol, !isClub && 'text-muted')}>
-                    {r.goalsFor}–{r.goalsAgainst}
-                  </td>
-                  <td className={clsx('px-1.5 text-right whitespace-nowrap tabular', pointsCol, !isClub && 'text-muted')}>
-                    {r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff}
-                  </td>
-                  <td className="py-2 pr-4 pl-2 text-right font-semibold tabular sm:pr-5">{r.points}</td>
-                </tr>
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </Card>
   );
 }

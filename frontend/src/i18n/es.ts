@@ -229,6 +229,8 @@ export const es: Messages = {
     device: 'En este dispositivo',
     deviceText: 'Tu club, idioma y tema se guardan solo en este navegador. Las cuentas y la sincronización entre dispositivos llegarán más adelante.',
     clear: 'Borrar mis preferencias',
+    clearConfirm: 'Tu club se quitará de este dispositivo y elegirás uno de nuevo. El idioma y el tema se conservan.',
+    clearConfirmAction: 'Borrar',
   },
   standings: {
     title: 'Clasificación',
