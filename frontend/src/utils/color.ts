@@ -8,6 +8,13 @@ export const BRAND_ACCENT_DARK = '#F5F5F7';
 const LIGHT_SURFACE: Rgb = [255, 255, 255];
 const DARK_SURFACE: Rgb = [21, 21, 23];
 const INK: Rgb = [11, 18, 32];
+/** Contraste minimal d'un texte courant (WCAG AA). */
+const TEXT_CONTRAST = 4.5;
+/** Parts d'accent dans `--club-wash` (sur la carte) et `--club-tint` (sur le fond), par thème : voir index.css. */
+const WASH_LIGHT = 0.06;
+const WASH_DARK = 0.09;
+const TINT_LIGHT = 0.07;
+const TINT_DARK = 0.12;
 
 export function hexToRgb(hex: string): Rgb | null {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
@@ -56,14 +63,17 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
  * fond sombre). Respecter l'ordre du maillot préserve l'identité : le Barça reste bleu en
  * thème sombre au lieu de basculer sur sa troisième couleur.
  */
-function legibleAccent(colors: Rgb[], surface: Rgb, towards: Rgb, min: number): Rgb | null {
+function legibleAccent(colors: Rgb[], towards: Rgb, backgrounds: (accent: Rgb) => Rgb[]): Rgb | null {
   // Une couleur peu saturée (blanc, noir, gris) ne dit rien du club : on prend la première vraiment vive.
   const main = colors.find((c) => saturation(c) > 0.25);
   if (!main) return null;
   let rgb = main;
   // On éclaircit ou on fonce par petits pas (8 %) jusqu'au contraste voulu : la teinte reste
   // reconnaissable au lieu de sauter vers une autre couleur. 20 pas suffisent pour tout cas réel.
-  for (let i = 0; i < 20 && contrast(rgb, surface) < min; i++) rgb = mix(rgb, towards, 0.08);
+  // L'accent sert de texte (titres, onglet actif) : 4,5:1 sur chaque fond où il se pose, y compris
+  // les fonds teintés par l'accent lui-même (voile des cartes vedettes, teinte de l'en-tête).
+  const legible = (c: Rgb) => backgrounds(c).every((bg) => contrast(c, bg) >= TEXT_CONTRAST);
+  for (let i = 0; i < 20 && !legible(rgb); i++) rgb = mix(rgb, towards, 0.08);
   return rgb;
 }
 
@@ -72,10 +82,10 @@ const onColor = (rgb: Rgb) => (contrast(rgb, INK) >= contrast(rgb, [255, 255, 25
 export interface ResolvedClubTheme {
   primary: string;
   secondary: string;
-  /** Accent lisible comme texte sur fond blanc (contraste ≥ 4,5:1). */
+  /** Accent lisible comme texte sur la carte claire et son voile club (contraste ≥ 4,5:1). */
   accentLight: string;
   onAccentLight: string;
-  /** Accent lisible sur fond sombre (contraste ≥ 3:1). */
+  /** Accent lisible comme texte sur la carte sombre et son voile club (contraste ≥ 4,5:1). */
   accentDark: string;
   onAccentDark: string;
   /** Deux couleurs du maillot qui restent visibles en liseré sur la surface de chaque thème. */
@@ -119,8 +129,10 @@ export function resolveClubTheme(colors: ClubColors | null | undefined): Resolve
         .filter((c): c is Rgb => c !== null)
     : [];
 
-  const light = legibleAccent(rgbs, LIGHT_SURFACE, [0, 0, 0], 4.5) ?? hexToRgb(BRAND_ACCENT_LIGHT)!;
-  const dark = legibleAccent(rgbs, DARK_SURFACE, [255, 255, 255], 3) ?? hexToRgb(BRAND_ACCENT_DARK)!;
+  const light =
+    legibleAccent(rgbs, [0, 0, 0], (c) => [LIGHT_SURFACE, mix(LIGHT_SURFACE, c, WASH_LIGHT), mix(LIGHT_BG, c, TINT_LIGHT)]) ?? hexToRgb(BRAND_ACCENT_LIGHT)!;
+  const dark =
+    legibleAccent(rgbs, [255, 255, 255], (c) => [DARK_SURFACE, mix(DARK_SURFACE, c, WASH_DARK), mix(DARK_BG, c, TINT_DARK)]) ?? hexToRgb(BRAND_ACCENT_DARK)!;
   const kit = rgbs.length ? rgbs : [hexToRgb(BRAND_ACCENT_LIGHT)!, hexToRgb(BRAND_ACCENT_DARK)!];
 
   return {
@@ -132,7 +144,7 @@ export function resolveClubTheme(colors: ClubColors | null | undefined): Resolve
     onAccentDark: onColor(dark),
     bandLight: bandColors(kit, LIGHT_SURFACE, light),
     bandDark: bandColors(kit, DARK_SURFACE, dark),
-    tintLight: tint(toHex(light), LIGHT_BG, 0.07),
-    tintDark: tint(toHex(dark), DARK_BG, 0.12),
+    tintLight: tint(toHex(light), LIGHT_BG, TINT_LIGHT),
+    tintDark: tint(toHex(dark), DARK_BG, TINT_DARK),
   };
 }

@@ -195,6 +195,7 @@ export const es: Messages = {
     status: { postponed: 'Aplazado', cancelled: 'Cancelado', unknown: 'Estado desconocido' },
     stat: { possession: 'Posesión', shots: 'Tiros', shotsOnTarget: 'Tiros a puerta', corners: 'Córneres', fouls: 'Faltas' },
     event: {
+      goal: 'Gol',
       assist: (name) => `Asistencia: ${name}`,
       penalty: 'Penalti',
       ownGoal: 'Gol en propia puerta',

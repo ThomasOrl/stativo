@@ -103,10 +103,11 @@ function DayNavigator({ day, days, onSelect, todayKey }: { day: string; days: st
       <button type="button" className={arrow} onClick={() => previous && onSelect(previous)} disabled={!previous} aria-label={t.cup.previous}>
         <ChevronLeft className="size-5" aria-hidden="true" />
       </button>
-      <p className="min-w-0 flex-1 text-center" aria-live="polite">
-        <span className="block truncate text-[1.05rem] font-semibold first-letter:uppercase">{longDay(day, t.locale)}</span>
-        {day === todayKey && <span className="block text-[0.75rem] font-medium text-accent">{t.cup.today}</span>}
-      </p>
+      {/* Le jour affiché est le titre du bloc des matchs (navigation par titres au lecteur d'écran). */}
+      <div className="min-w-0 flex-1 text-center" aria-live="polite">
+        <h2 className="truncate text-[1.05rem] font-semibold first-letter:uppercase">{longDay(day, t.locale)}</h2>
+        {day === todayKey && <p className="text-[0.75rem] font-medium text-accent">{t.cup.today}</p>}
+      </div>
       <button type="button" className={arrow} onClick={() => next && onSelect(next)} disabled={!next} aria-label={t.cup.next}>
         <ChevronRight className="size-5" aria-hidden="true" />
       </button>
@@ -278,7 +279,7 @@ export function ChampionsPage() {
               </ul>
             )}
           </Card>
-          {provider?.coverage.fullSeason === false && <p className="px-1 text-[0.75rem] text-faint">{t.cup.coverage}</p>}
+          {provider?.coverage.fullSeason === false && <p className="px-1 text-[0.75rem] text-subtle">{t.cup.coverage}</p>}
         </section>
         <div className="hidden xl:block">
           <DayList days={days} byDay={byDay} day={day} onSelect={select} todayKey={todayKey} />

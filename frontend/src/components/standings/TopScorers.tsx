@@ -100,7 +100,7 @@ export function TopScorers({ competition, season, clubId }: { competition: Stand
           </tbody>
         </table>
       </Card>
-      <p className="px-1 text-[0.75rem] text-faint">{t.scorers.source(list.length)}</p>
+      <p className="px-1 text-[0.75rem] text-subtle">{t.scorers.source(list.length)}</p>
     </div>
   );
 }

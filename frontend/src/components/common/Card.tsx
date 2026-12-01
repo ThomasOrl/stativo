@@ -34,7 +34,7 @@ export function Card({ title, action, children, className, bodyClassName, flush 
 export function Unavailable({ label }: { label?: string }) {
   const { t } = useI18n();
   return (
-    <span className="text-sm font-normal text-faint" title={t.common.notProvided}>
+    <span className="text-sm font-normal text-subtle" title={t.common.notProvided}>
       {label ?? t.common.notAvailable}
     </span>
   );

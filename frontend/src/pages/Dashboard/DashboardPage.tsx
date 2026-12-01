@@ -105,6 +105,8 @@ export function DashboardPage() {
 
   return (
     <div className={GRID}>
+      {/* Titre de page pour la navigation par titres : visuellement, l'en-tête montre déjà le club. */}
+      <h1 className="sr-only">{club.name}</h1>
       <div className={LEFT}>
         <div className="order-1 xl:order-none">
           <NextMatchHero fixture={derived.featured} clubId={club.id} />

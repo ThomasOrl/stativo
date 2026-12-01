@@ -78,7 +78,7 @@ export function ClubSearch({ onSelect, selected = null, autoFocus }: Props) {
           autoFocus={autoFocus === 'desktop' ? hasFinePointer() : autoFocus}
           enterKeyHint="search"
           autoComplete="off"
-          className="h-12 w-full rounded-xl border border-line bg-card pr-11 pl-10 text-base text-ink transition-colors placeholder:text-faint focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="h-12 w-full rounded-xl border border-line bg-card pr-11 pl-10 text-base text-ink transition-colors placeholder:text-subtle focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {searching && (
           <button

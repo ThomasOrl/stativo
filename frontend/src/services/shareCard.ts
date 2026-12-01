@@ -16,6 +16,7 @@ const C = {
   line: '#e4e7ec',
   ink: '#0b1220',
   muted: '#5b6576',
+  subtle: '#677181',
   faint: '#98a1ae',
   live: '#e11d48',
   chip: '#f1f3f6',
@@ -267,7 +268,7 @@ export async function renderShareCard(fixture: Fixture, favouriteId: string, lab
   drawWordmark(ctx, card.x + 64, 1222);
   if (labels.footer) {
     setFont(ctx, 500, 26);
-    ctx.fillStyle = C.faint;
+    ctx.fillStyle = C.subtle;
     ctx.textAlign = 'right';
     ctx.fillText(wrap(ctx, labels.footer, 460, 1)[0] ?? '', card.x + card.w - 64, 1214);
   }

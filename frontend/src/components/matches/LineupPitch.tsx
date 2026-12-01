@@ -76,7 +76,7 @@ export function LineupPitch({ lineup, teamName, highlight }: Props) {
           </div>
         ))}
       </div>
-      <figcaption className="mt-2 text-[0.75rem] text-faint">
+      <figcaption className="mt-2 text-[0.75rem] text-subtle">
         {t.match.pitchHint}
         {layout.unplaced.length > 0 && ` ${t.match.pitchUnplaced(layout.unplaced.map((p) => p.name).join(', '))}`}
       </figcaption>

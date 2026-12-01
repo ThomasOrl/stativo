@@ -24,7 +24,7 @@ function Standing({ c }: { c: ClubCompetition }) {
       </span>
     );
   }
-  return <span className="text-xs text-faint">{t.competitions.noPosition}</span>;
+  return <span className="text-xs text-subtle">{t.competitions.noPosition}</span>;
 }
 
 export function CompetitionOverview({ competitions }: { competitions: ClubCompetition[] }) {

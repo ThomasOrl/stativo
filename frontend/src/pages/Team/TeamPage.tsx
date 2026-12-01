@@ -201,7 +201,7 @@ export function TeamPage() {
             <Card flush>
               <MatchList fixtures={lists[view].items} teamId={teamId} empty={lists[view].empty} />
             </Card>
-            <p className="px-1 text-[0.75rem] text-faint">{t.team.window}</p>
+            <p className="px-1 text-[0.75rem] text-subtle">{t.team.window}</p>
           </section>
         </div>
 

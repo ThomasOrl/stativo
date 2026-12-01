@@ -26,7 +26,7 @@ const played = (p: SquadPlayer) => p.starts + p.cameOn;
 
 /** Un zéro reste un vrai zéro (il a été compté), seulement atténué pour laisser ressortir les chiffres. */
 function Count({ value, strong }: { value: number; strong?: boolean }) {
-  return <span className={clsx(value === 0 ? 'text-faint' : strong ? 'font-medium text-ink' : 'text-ink')}>{value}</span>;
+  return <span className={clsx(value === 0 ? 'text-muted' : strong ? 'font-medium text-ink' : 'text-ink')}>{value}</span>;
 }
 
 /**

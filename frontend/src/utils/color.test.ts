@@ -22,8 +22,15 @@ describe('resolveClubTheme', () => {
     ]) {
       const t = resolveClubTheme(colors);
       expect(contrast(hexToRgb(t.accentLight)!, white)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(hexToRgb(t.accentDark)!, darkCard)).toBeGreaterThanOrEqual(3);
+      expect(contrast(hexToRgb(t.accentDark)!, darkCard)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('keeps a dark red accent readable as small text on the club wash in dark mode', () => {
+    const accent = hexToRgb(resolveClubTheme({ primary: '#C8102E', secondary: '#FFFFFF' }).accentDark)!;
+    const wash = darkCard.map((v, i) => v + (accent[i]! - v) * 0.09) as [number, number, number];
+    expect(contrast(accent, darkCard)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(accent, wash)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps the main kit colour in dark mode instead of a third colour', () => {

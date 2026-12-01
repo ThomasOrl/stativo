@@ -197,6 +197,7 @@ export const en = {
     status: { postponed: 'Postponed', cancelled: 'Cancelled', unknown: 'Status unknown' },
     stat: { possession: 'Possession', shots: 'Shots', shotsOnTarget: 'Shots on target', corners: 'Corners', fouls: 'Fouls' },
     event: {
+      goal: 'Goal',
       assist: (name: string) => `Assist: ${name}`,
       penalty: 'Penalty',
       ownGoal: 'Own goal',

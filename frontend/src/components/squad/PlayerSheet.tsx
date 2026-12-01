@@ -124,7 +124,7 @@ export function PlayerSheet({ player, matches, onClose }: Props) {
             <>
               <h3 className="mb-2 px-1 text-[0.8rem] text-muted">{t.player.detailed(data.competition)}</h3>
               <DetailedStats stats={data.stats} />
-              <p className="mt-2 px-1 text-[0.75rem] text-faint">{t.player.detailedHint}</p>
+              <p className="mt-2 px-1 text-[0.75rem] text-subtle">{t.player.detailedHint}</p>
             </>
           ) : (
             <EmptyState>{t.player.noStats}</EmptyState>

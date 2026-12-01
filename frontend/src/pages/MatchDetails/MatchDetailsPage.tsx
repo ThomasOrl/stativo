@@ -31,6 +31,8 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
   const started = f.status !== 'scheduled' && f.score.home !== null;
   return (
     <section className="club-band club-wash overflow-hidden rounded-hero border border-line shadow-hero">
+      {/* Titre de page pour la navigation par titres : les équipes sont déjà visibles sous forme de liens. */}
+      <h1 className="sr-only">{`${f.home.name} – ${f.away.name}`}</h1>
       <p className="truncate px-5 pt-5 pl-7 text-[0.8rem] text-muted sm:px-8 sm:pl-10">
         {f.competition.name}
         {f.competition.round && `, ${f.competition.round}`}
@@ -60,7 +62,7 @@ function MatchHeader({ f, clubId }: { f: FixtureDetail; clubId: string }) {
                     {f.score.away}
                   </>
                 ) : (
-                  <span className="text-2xl font-normal tracking-normal text-faint">{t.common.vsShort}</span>
+                  <span className="text-2xl font-normal tracking-normal text-subtle">{t.common.vsShort}</span>
                 )}
               </p>
               {f.penalties && <p className="text-xs text-muted">{t.match.penalties(f.penalties.home, f.penalties.away)}</p>}
@@ -116,6 +118,9 @@ function describe(e: MatchEvent, t: Messages): { main: string; sub: string | nul
   }
 }
 
+/** Le type de l'événement n'est montré que par l'icône : un but sans passeur doit aussi se lire au lecteur d'écran. */
+const isGoal = (e: MatchEvent) => e.type === 'goal' || e.type === 'penalty-goal';
+
 function Timeline({ f }: { f: FixtureDetail }) {
   const { t } = useI18n();
   if (f.status === 'scheduled') return <EmptyState>{t.match.eventsLater}</EmptyState>;
@@ -136,7 +141,10 @@ function Timeline({ f }: { f: FixtureDetail }) {
                 {EVENT_ICON[e.type]}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{main}</p>
+                <p className="text-sm font-medium">
+                  {isGoal(e) && <span className="sr-only">{t.match.event.goal}, </span>}
+                  {main}
+                </p>
                 {sub && <p className="text-xs text-muted">{sub}</p>}
               </div>
               <ClubLogo src={team.logo} name={team.name} className="size-5" />
@@ -155,19 +163,33 @@ function Timeline({ f }: { f: FixtureDetail }) {
               <div className={clsx('min-w-0 text-right', !home && 'invisible')}>
                 {home && (
                   <>
-                    <p className="truncate text-sm font-medium">{main}</p>
+                    <p className="truncate text-sm font-medium">
+                      <span className="sr-only">
+                        {minute(e)} {isGoal(e) && `${t.match.event.goal}, `}
+                        {(home ? f.home : f.away).name}:{' '}
+                      </span>
+                      {main}
+                    </p>
                     {sub && <p className="truncate text-xs text-muted">{sub}</p>}
                   </>
                 )}
               </div>
               <div className="relative z-10 mx-auto flex flex-col items-center gap-0.5 rounded-lg bg-card px-1 py-1">
                 <span aria-hidden="true">{EVENT_ICON[e.type]}</span>
-                <span className="tabular text-xs text-muted">{minute(e)}</span>
+                <span className="tabular text-xs text-muted" aria-hidden="true">
+                  {minute(e)}
+                </span>
               </div>
               <div className={clsx('min-w-0', home && 'invisible')}>
                 {!home && (
                   <>
-                    <p className="truncate text-sm font-medium">{main}</p>
+                    <p className="truncate text-sm font-medium">
+                      <span className="sr-only">
+                        {minute(e)} {isGoal(e) && `${t.match.event.goal}, `}
+                        {(home ? f.home : f.away).name}:{' '}
+                      </span>
+                      {main}
+                    </p>
                     {sub && <p className="truncate text-xs text-muted">{sub}</p>}
                   </>
                 )}
@@ -249,7 +271,7 @@ function LineupList({ lineup, teamName, highlight }: { lineup: Lineup; teamName:
           <li key={p.id} className="flex gap-3">
             <span className="tabular w-6 shrink-0 text-right text-muted">{p.number ?? ''}</span>
             <span className="truncate">{p.name}</span>
-            <span className="ml-auto text-xs text-faint">{p.position}</span>
+            <span className="ml-auto text-xs text-subtle">{p.position}</span>
           </li>
         ))}
       </ul>
