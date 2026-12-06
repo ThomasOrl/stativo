@@ -1,6 +1,6 @@
 import type { ApiSuccess, Fixture, ProviderInfo } from '../../../shared/domain';
 import { isLive } from '../../../shared/domain';
-import { MemoryCache } from '../cache/MemoryCache';
+import { MemoryCache, type LoadOptions } from '../cache/MemoryCache';
 import { buildSquadReport } from './squadReport';
 import type { FootballProvider } from '../providers/FootballProvider';
 
@@ -34,8 +34,8 @@ export class FootballService {
 
   // Toutes les routes passent par ici : la clé de cache décide de ce qui est partagé entre
   // utilisateurs, et `fetchedAt` remonte l'âge réel de la donnée, même servie depuis le cache.
-  private async wrap<T>(key: string, ttl: number | ((v: T) => number), load: () => Promise<T>, clubId?: string): Promise<ApiSuccess<T>> {
-    const { value, fetchedAt } = await this.cache.getOrLoad(key, ttl, load);
+  private async wrap<T>(key: string, ttl: number | ((v: T) => number), load: () => Promise<T>, clubId?: string, options?: LoadOptions): Promise<ApiSuccess<T>> {
+    const { value, fetchedAt, refreshing } = await this.cache.getOrLoad(key, ttl, load, options);
     const info = this.provider.info();
     const notice = clubId ? (this.provider.clubNotice?.(clubId) ?? undefined) : undefined;
     return {
@@ -44,6 +44,7 @@ export class FootballService {
         source: info.source,
         isDemo: info.isDemo,
         fetchedAt: fetchedAt.toISOString(),
+        ...(refreshing ? { refreshing } : {}),
         ...(notice ? { notice } : {}),
       },
     };
@@ -80,13 +81,24 @@ export class FootballService {
   getFixture(id: string) {
     return this.wrap(
       `fixture:${id}`,
-      (f) => (f && f.status !== 'finished' ? (isLive(f.status) ? 30 * SEC : 5 * MIN) : 6 * HOUR),
+      // Un match terminé ne bouge plus : le garder un jour évite de tout redemander pour l'effectif.
+      (f) => (f && f.status !== 'finished' ? (isLive(f.status) ? 30 * SEC : 5 * MIN) : 24 * HOUR),
       () => this.provider.getFixture(id),
     );
   }
 
+  /**
+   * Recalcul lent (un calendrier par club, une dizaine de secondes) : une version expirée depuis
+   * moins de 12 h est servie tout de suite, marquée `refreshing`, pendant le recalcul en arrière-plan.
+   */
   getCompetitionFixtures(competitionId: string, season: number) {
-    return this.wrap(`competition-fixtures:${competitionId}:${season}`, fixturesTtl, () => this.provider.getCompetitionFixtures(competitionId, season));
+    return this.wrap(
+      `competition-fixtures:${competitionId}:${season}`,
+      fixturesTtl,
+      () => this.provider.getCompetitionFixtures(competitionId, season),
+      undefined,
+      { staleWhileRevalidateMs: 12 * HOUR },
+    );
   }
 
   getStandings(competitionId: string, season: number) {
@@ -120,6 +132,8 @@ export class FootballService {
         return buildSquadReport(details, id);
       },
       id,
+      // Même principe que les matchs d'une compétition : l'effectif bouge peu, on ne fait pas attendre.
+      { staleWhileRevalidateMs: 24 * HOUR },
     );
   }
 

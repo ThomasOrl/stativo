@@ -5,6 +5,9 @@ import { competitionService, sortCompetitions } from '@/services/competitionServ
 import { fixtureService, refreshIntervalFor } from '@/services/fixtureService';
 import { playerService } from '@/services/playerService';
 
+/** Le backend a servi une version en cache pendant qu'il recalcule : on revient la chercher quelques secondes plus tard. */
+const REFRESHING_POLL_MS = 8_000;
+
 export const queryKeys = {
   provider: ['provider'] as const,
   search: (q: string) => ['clubs', 'search', q] as const,
@@ -97,7 +100,7 @@ export function useCompetitionFixtures(competitionId: string | undefined, season
     queryKey: queryKeys.competitionFixtures(competitionId ?? '', season),
     queryFn: ({ signal }) => competitionService.fixtures(competitionId!, season, signal),
     enabled: Boolean(competitionId),
-    refetchInterval: (q) => refreshIntervalFor(q.state.data?.data),
+    refetchInterval: (q) => (q.state.data?.meta.refreshing ? REFRESHING_POLL_MS : refreshIntervalFor(q.state.data?.data)),
     staleTime: 20_000,
   });
 }
@@ -130,6 +133,7 @@ export function useSquadReport(clubId: string, season: number) {
   return useQuery({
     queryKey: queryKeys.squad(clubId, season),
     queryFn: ({ signal }) => playerService.squadReport(clubId, season, signal),
+    refetchInterval: (q) => (q.state.data?.meta.refreshing ? REFRESHING_POLL_MS : false),
     staleTime: 10 * 60_000,
   });
 }

@@ -8,6 +8,16 @@ export interface Cached<T> {
   value: T;
   /** Moment où la valeur a été récupérée auprès du fournisseur. */
   fetchedAt: Date;
+  /** La valeur a expiré et un rechargement tourne en arrière-plan (mode `staleWhileRevalidateMs`). */
+  refreshing?: boolean;
+}
+
+export interface LoadOptions {
+  /**
+   * Pendant combien de temps, après expiration, on peut encore servir la valeur tout de suite
+   * pendant qu'on la recharge en arrière-plan. Réservé aux calculs lents (dizaines d'appels au fournisseur).
+   */
+  staleWhileRevalidateMs?: number;
 }
 
 /**
@@ -27,11 +37,23 @@ export class MemoryCache {
     private readonly staleForMs = 24 * 60 * 60 * 1000,
   ) {}
 
-  async getOrLoad<T>(key: string, ttlMs: number | ((value: T) => number), load: () => Promise<T>): Promise<Cached<T>> {
+  async getOrLoad<T>(key: string, ttlMs: number | ((value: T) => number), load: () => Promise<T>, options: LoadOptions = {}): Promise<Cached<T>> {
     const now = Date.now();
     const hit = this.entries.get(key) as Entry<T> | undefined;
     if (hit && hit.expiresAt > now) return { value: hit.value, fetchedAt: new Date(hit.storedAt) };
 
+    // Valeur expirée mais encore utilisable : on la sert tout de suite et on recharge sans faire attendre.
+    const swr = options.staleWhileRevalidateMs ?? 0;
+    if (hit && now - hit.expiresAt < swr) {
+      // L'échec d'un rechargement en arrière-plan n'a personne à prévenir : la prochaine demande réessaiera.
+      this.load(key, ttlMs, load, hit).catch(() => {});
+      return { value: hit.value, fetchedAt: new Date(hit.storedAt), refreshing: true };
+    }
+
+    return this.load(key, ttlMs, load, hit);
+  }
+
+  private load<T>(key: string, ttlMs: number | ((value: T) => number), load: () => Promise<T>, hit: Entry<T> | undefined): Promise<Cached<T>> {
     // Une requête identique est déjà en route : on attend sa réponse au lieu d'en lancer une deuxième.
     const pending = this.inflight.get(key) as Promise<Cached<T>> | undefined;
     if (pending) return pending;

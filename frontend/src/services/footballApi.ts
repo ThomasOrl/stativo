@@ -17,6 +17,20 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Délai maximal d'une requête. Sur iPhone, une requête en cours quand l'app passe en arrière-plan peut ne
+ * jamais aboutir : sans délai, TanStack Query attendrait cette requête indéfiniment au lieu d'en relancer
+ * une, et l'écran resterait figé (par exemple sur la minute d'un match terminé depuis).
+ */
+const REQUEST_TIMEOUT_MS = 25_000;
+
+function withTimeout(signal: AbortSignal | undefined): AbortSignal {
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  if (!signal) return timeout;
+  // `AbortSignal.any` manque sur les Safari antérieurs à 17.4 : on garde alors le signal de l'appelant.
+  return typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : signal;
+}
+
 export async function apiGet<T>(path: string, params?: Record<string, string | number | undefined>, signal?: AbortSignal): Promise<ApiSuccess<T>> {
   const query = params
     ? '?' +
@@ -29,9 +43,10 @@ export async function apiGet<T>(path: string, params?: Record<string, string | n
 
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}${query}`, { signal, headers: { Accept: 'application/json' } });
+    res = await fetch(`${BASE}${path}${query}`, { signal: withTimeout(signal), headers: { Accept: 'application/json' } });
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    // Abandon voulu par TanStack Query (page quittée, requête remplacée) : rien à signaler.
+    if (err instanceof DOMException && err.name === 'AbortError' && signal?.aborted) throw err;
     throw new ApiError(0, 'network_error', 'Stativo cannot reach its server. Check that the backend is running, then try again.');
   }
 

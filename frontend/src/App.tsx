@@ -27,6 +27,13 @@ const queryClient = new QueryClient({
   },
 });
 
+// Retour au premier plan (app rouverte sur iPhone) : on relance les données périmées de l'écran en annulant
+// les requêtes restées en suspens pendant la mise en veille. Le rafraîchissement au focus de TanStack Query,
+// lui, attendrait ces requêtes et laisserait un score figé.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void queryClient.refetchQueries({ type: 'active', stale: true }, { cancelRefetch: true });
+});
+
 function NotFound() {
   const { t } = useI18n();
   return (

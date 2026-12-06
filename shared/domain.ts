@@ -284,6 +284,8 @@ export interface ApiMeta {
   isDemo: boolean;
   /** Moment où le backend a obtenu ces données auprès du fournisseur (ISO). */
   fetchedAt: string;
+  /** Données servies depuis le cache alors qu'une version plus récente est en cours de calcul : à redemander bientôt. */
+  refreshing?: boolean;
   /** Renseigné quand on sait que les données de ce club sont incomplètes. */
   notice?: DataNotice;
 }
