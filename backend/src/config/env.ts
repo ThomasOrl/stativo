@@ -23,6 +23,8 @@ export const env = {
     baseUrl: process.env.SPORTSCORE_BASE_URL?.trim() || 'https://sportscore.com',
     userAgent: process.env.SPORTSCORE_USER_AGENT?.trim() || 'stativo/0.1',
   },
+  /** Adresse publique fournie par Render ; absente en local, où il n'y a rien à garder éveillé. */
+  publicUrl: process.env.RENDER_EXTERNAL_URL?.trim() || null,
   demoLiveMatch: process.env.DEMO_LIVE_MATCH === 'true',
 } as const;
 

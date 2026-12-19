@@ -2,6 +2,7 @@ import compression from 'compression';
 import cors from 'cors';
 import express from 'express';
 import { env } from './config/env';
+import { keepAwake } from './keepAwake';
 import { errorHandler, notFound } from './middleware/errors';
 import { ApiFootballProvider } from './providers/apiFootball/ApiFootballProvider';
 import { DemoProvider } from './providers/demo/DemoProvider';
@@ -38,4 +39,5 @@ app.listen(env.port, () => {
   const info = provider.info();
   console.log(`[stativo-api] listening on http://localhost:${env.port} · provider: ${info.label}${info.isDemo ? ' (DEMO)' : ''}`);
   if (web) console.log('[stativo-api] serving the frontend build from frontend/dist');
+  if (env.publicUrl) keepAwake(env.publicUrl);
 });
